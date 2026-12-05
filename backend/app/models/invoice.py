@@ -250,7 +250,7 @@ class InvoiceLineItem(Base):
     quantity: Mapped[Decimal | None] = mapped_column(Numeric(12, 4), nullable=True)
     unit_price: Mapped[Decimal | None] = mapped_column(Numeric(14, 4), nullable=True)
     tax_amount: Mapped[Decimal | None] = mapped_column(Numeric(14, 2), nullable=True)
-    line_total: Mapped[Decimal] = mapped_column(Numeric(14, 2), nullable=False)
+    line_total: Mapped[Decimal | None] = mapped_column(Numeric(14, 2), nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,

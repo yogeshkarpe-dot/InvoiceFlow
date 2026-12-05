@@ -128,5 +128,6 @@ def test_alembic_initial_migration_compiles_offline_sql() -> None:
         "CREATE TABLE audit_events",
         "uq_invoices_workspace_vendor_invnum",
         "uq_vendors_demo_normalized_name",
+        "ALTER TABLE invoice_line_items ALTER COLUMN line_total DROP NOT NULL",
     ):
         assert expected in generated_sql

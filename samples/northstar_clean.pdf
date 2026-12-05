@@ -1,0 +1,58 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [4 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 5 0 R >>
+endobj
+5 0 obj
+<< /Length 929 >>
+stream
+BT
+/F1 11 Tf
+50 760 Td
+16 TL
+(INVOICE) Tj T*
+(Vendor: Northstar Cloud Hosting LLC) Tj T*
+(Tax ID: 00-0000101) Tj T*
+(Email: billing@northstar-cloud.example) Tj T*
+(Address: 100 Harbor Way, Suite 200, Fictional City, FC 90001) Tj T*
+(------------------------------------------------------------) Tj T*
+(Invoice Number: INV-2026-1042) Tj T*
+(Invoice Date: 2026-11-15) Tj T*
+(Due Date: 2026-12-15) Tj T*
+(Currency: USD) Tj T*
+(PO Number: PO-449) Tj T*
+(Payment Terms: Net 30) Tj T*
+(------------------------------------------------------------) Tj T*
+(Line Items:) Tj T*
+(1. Managed Kubernetes Cluster \(Nov 2026\) | Qty: 1 | Unit: 1200.00 | Total: 1200.00) Tj T*
+(2. Automated Encrypted Backup Storage | Qty: 4 | Unit: 50.00 | Total: 200.00) Tj T*
+(------------------------------------------------------------) Tj T*
+(Subtotal: 1400.00 USD) Tj T*
+(Tax: 140.00 USD) Tj T*
+(Discount: 0.00 USD) Tj T*
+(Total Due: 1540.00 USD) Tj T*
+ET
+endstream
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000121 00000 n 
+0000000191 00000 n 
+0000000317 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+1297
+%%EOF

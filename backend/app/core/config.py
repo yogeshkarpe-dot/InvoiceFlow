@@ -24,11 +24,16 @@ class Settings(BaseSettings):
 
     GEMINI_API_KEY: str = ""
     GEMINI_MODEL: str = "gemini-2.5-flash"
+    GEMINI_TIMEOUT_MS: int = 30_000
+    GEMINI_MAX_RETRIES: int = 1
 
     OPERATOR_PASSCODE: str = "change-me-in-production"
     AUTH_SECRET: str = "dev-only-secret-change-in-production"
+    OPERATOR_TOKEN_TTL_SECONDS: int = 28_800
+    ALLOW_LOCAL_DEV_UNAUTHENTICATED_EXTRACTION: bool = False
 
     MAX_UPLOAD_BYTES: int = 5_242_880
+    MAX_PDF_PAGES: int = 5
     MAX_LIVE_STORAGE_BYTES: int = 524_288_000
     AUTO_SEED_DEMO_ON_STARTUP: bool = True
 
@@ -39,6 +44,13 @@ class Settings(BaseSettings):
     @property
     def alembic_database_url(self) -> str:
         return self.DIRECT_DATABASE_URL.strip() or self.DATABASE_URL
+
+    @property
+    def is_local_dev_extraction_allowed(self) -> bool:
+        return (
+            self.APP_ENV.strip().lower() == "development"
+            and self.ALLOW_LOCAL_DEV_UNAUTHENTICATED_EXTRACTION
+        )
 
 
 @lru_cache

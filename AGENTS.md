@@ -4,8 +4,8 @@
 
 **InvoiceFlow AI** is an independently developed portfolio application demonstrating AI-powered invoice intake, structured extraction, deterministic accounting verification, duplicate detection, human-in-the-loop review, approval/rejection workflows, audit logging, and CSV export for small businesses and accounting firms.
 
-> **Current Phase:** Database Schema, Migrations, Synthetic Seed & Transactional Approval Persistence Implemented.
-> Remaining API routes (upload, Gemini extraction, validation, search, CSV export) and frontend workflows will follow [docs/TASKS.md](docs/TASKS.md).
+> **Current Phase:** Invoice Extraction Engine (`GeminiExtractionProvider` + `DemoExtractionProvider`), Auth/Rate-Limit Access Controls, File Validation & Synthetic PDF Fixtures Implemented.
+> Remaining deterministic validation, duplicate-detection, invoice review/export endpoints, and frontend UI workflows will follow [docs/TASKS.md](docs/TASKS.md).
 
 ## 2. Core Constraints (Non-Negotiable)
 
@@ -45,15 +45,15 @@ InvoiceFlow/
 ├── .github/workflows/       # CI lint, test, typecheck, and build
 ├── samples/                 # Synthetic sample invoices (non-PII fixtures)
 ├── backend/                 # FastAPI modular monolith
-│   ├── alembic/             # Initial schema migration 0001_initial_schema
+│   ├── alembic/             # Migrations 0001_initial_schema -> 0002_nullable_line_total
 │   ├── app/
-│   │   ├── api/routes/
-│   │   ├── core/
+│   │   ├── api/             # deps + auth, demo, health, invoices routes
+│   │   ├── core/            # config, errors, logging, rate_limit, security
 │   │   ├── db/
-│   │   ├── demo/            # Idempotent synthetic demo seed
+│   │   ├── demo/            # Synthetic seed & documented demo fixtures
 │   │   ├── models/          # Vendor, Invoice, InvoiceLineItem, InvoiceDocument, AuditEvent
-│   │   ├── schemas/
-│   │   ├── services/        # Audit event & transactional approval helpers
+│   │   ├── schemas/         # auth, extraction, health Pydantic schemas
+│   │   ├── services/        # file_validation, extraction_provider, gemini_extractor, demo_extractor, audit, approval
 │   │   └── main.py
 │   └── tests/
 └── frontend/                # React + Vite + Tailwind + shadcn/ui SPA
@@ -84,15 +84,15 @@ All contributors and AI agents working in this repository **must** follow these 
 ### 5.3 Security, Privacy & Data Handling
 - **Never hardcode secrets & never commit environment files containing secrets:** Keep `GEMINI_API_KEY`, `DATABASE_URL`, `DIRECT_DATABASE_URL`, `OPERATOR_PASSCODE`, and `AUTH_SECRET` strictly in runtime environment variables or untracked `.env` files. Commit only sanitized `.env.example` templates.
 - **Use parameterized database operations:** Use SQLAlchemy 2.0 ORM queries and bound parameters exclusively (`text(...).bindparams(...)` if raw SQL is ever needed). Never interpolate user input or search strings directly into SQL.
-- **Treat uploaded document content as untrusted data:** Validate file size (`<= 5 MB`) and magic bytes (`application/pdf`, `image/png`, `image/jpeg`, `image/webp`); never execute shell/PDF rendering binaries on uploads; serve previews with `X-Content-Type-Options: nosniff` and sandboxed headers; strip null bytes and enforce schema/length bounds on AI-extracted text; neutralize CSV formula injection (`CWE-1236`) on text cells starting with `=`, `+`, `-`, `@`, `\t`, or `\r`.
+- **Treat uploaded document content as untrusted data:** Validate file size (`<= 5 MB`), magic bytes + container structure (`application/pdf`, `image/png`, `image/jpeg`), and PDF page limit (`<= 5` pages via `pypdf`); never execute shell/PDF rendering binaries on uploads; never persist original uploaded files in MVP; serve demo assets with `X-Content-Type-Options: nosniff` and `Content-Security-Policy: default-src 'none'; sandbox`; strip null bytes and enforce schema/length bounds on AI-extracted text; never log document contents or API credentials; neutralize CSV formula injection (`CWE-1236`) on text cells starting with `=`, `+`, `-`, `@`, `\t`, or `\r`.
 - **Never expose one visitor's data to another visitor:** Strictly partition `is_demo = true` synthetic data from `is_demo = false` live data on every query. Interactive Public Demo edits and sample extractions must remain isolated in each visitor's browser `sessionStorage` and never mutate shared database rows.
-- **Never allow anonymous unrestricted AI API usage:** Unauthenticated requests run strictly in Public Demo Mode (`is_demo = true` reads + rate-limited zero-cost `/api/v1/demo/extract-sample` replay). Live Gemini API calls (`/api/v1/invoices/upload`, `/retry-extraction`) require valid Operator authentication and rate limiting.
+- **Never allow anonymous unrestricted AI API usage:** Unauthenticated requests run strictly in Public Demo Mode (`DemoExtractionProvider` serving documented synthetic fixtures via `/api/v1/demo/extract-sample`). Live Gemini API extraction (`/api/v1/invoices/upload`) requires valid Operator Bearer authentication (or explicit local development opt-in `APP_ENV=development` + `ALLOW_LOCAL_DEV_UNAUTHENTICATED_EXTRACTION=true`) and IP rate limiting.
 - **Cross-origin auth & document previews:** Use `Authorization: Bearer <token>` (stored in `sessionStorage`, returned by `POST /api/v1/auth/login`) rather than cross-site cookies across `*.pages.dev` and `*.onrender.com`. Fetch protected document previews via `fetch()` with the Bearer header and render via Blob URLs (never token query parameters).
 
 ### 5.4 Reliability, Error Handling & UI States
 - **Add appropriate error handling:** Return consistent JSON error envelopes (`{ "error": { "code", "message", "details" } }`) with accurate HTTP status codes, clean handling of Gemini/DB failures (`status = 'failed'` with safe sanitized messages), and zero leaked stack traces or secrets.
 - **Implement loading, empty, success and error states:** Every frontend route and async interaction (Dashboard, Upload/Sample Modal, Split-Screen Review, Invoice History, Audit Log) must explicitly handle loading indicators (including the Render cold-start wake notice), empty states, success confirmations, and actionable error recovery states.
-- **Free-tier resource guardrails:** Run Uvicorn with `--workers 1` (`512 MB` Render RAM limit), exclude `invoice_documents` (`BYTEA`) from list/dashboard queries, process Gemini input in memory via `types.Part.from_bytes`, and enforce a `500 MB` aggregate live-document soft guard under Neon's `1 GB` ceiling.
+- **Free-tier resource guardrails:** Run Uvicorn with `--workers 1` (`512 MB` Render RAM limit), keep original uploaded bytes strictly in memory (`types.Part.from_bytes`) without persisting raw files to disk or `invoice_documents` in MVP, and keep all Gemini usage within the free tier without enabling paid billing.
 
 ## 6. Local Commands Reference
 

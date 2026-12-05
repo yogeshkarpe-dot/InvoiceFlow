@@ -2,7 +2,7 @@
 
 **AI-powered invoice intake, deterministic accounting verification, duplicate detection, and human-in-the-loop review for small businesses and accounting firms.**
 
-> **Project Status:** Database schema (`vendors`, `invoices`, `invoice_line_items`, `invoice_documents`, `audit_events`), Alembic migration (`0001_initial_schema`), synthetic seed (`app.demo.seed`), transactional approval + audit persistence, and automated schema/constraint tests are implemented alongside the frontend/backend scaffolding. Remaining API routes and UI workflows follow [docs/TASKS.md](docs/TASKS.md).
+> **Project Status:** Database schema (`vendors`, `invoices`, `invoice_line_items`, `invoice_documents`, `audit_events`), Alembic migrations (`0001_initial_schema` → `0002_nullable_line_total`), synthetic seed (`app.demo.seed`), extraction provider abstraction (`GeminiExtractionProvider` + `DemoExtractionProvider`), upload security validation (`PDF`/`PNG`/`JPEG`, `<= 5 MB`, `<= 5` PDF pages), auth/rate-limiting, and automated tests are implemented. Remaining validation, duplicate detection, review/export endpoints, and frontend UI workflows follow [docs/TASKS.md](docs/TASKS.md).
 
 ---
 

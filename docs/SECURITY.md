@@ -42,12 +42,12 @@
 
 - **Size Enforcement:** Reject uploads `> 5,242,880` bytes (`5 MB`) before reading full payload into memory (check `Content-Length` if provided and enforce bounded byte counter while reading chunked upload stream).
 - **Allowed Formats (Strict Allowlist):**
-  - `application/pdf` → magic header starts with `%PDF-`
-  - `image/png` → magic bytes `\x89PNG\r\n\x1a\n`
-  - `image/jpeg` → magic bytes `\xff\xd8\xff`
-  - `image/webp` → `RIFF....WEBP`
-- **Explicitly Rejected Formats:** `.svg` (XSS vector), `.html`, `.xml`, `.zip`, `.docx`, executables, or files whose declared extension/MIME disagrees with magic bytes.
-- **Passive Processing Only:** Backend never executes shell tools (`pdftotext`, `ghostscript`, `ImageMagick`) on untrusted uploads — bytes pass strictly to Gemini API (`Part.from_bytes`) and PostgreSQL `BYTEA`.
+  - `application/pdf` → magic header `%PDF-` + valid `pypdf` structure + non-encrypted + `1..5` pages
+  - `image/png` → magic bytes `\x89PNG\r\n\x1a\n` + valid `IHDR` dimensions
+  - `image/jpeg` → magic bytes `\xff\xd8\xff` + valid marker header
+- **Explicitly Rejected Formats:** `.svg` (XSS vector), `.webp`, `.html`, `.xml`, `.zip`, `.docx`, executables, encrypted PDFs, PDFs `> 5` pages, or files whose extension/`Content-Type` disagrees with magic bytes.
+- **Passive In-Memory Processing Only:** Backend never executes shell tools (`pdftotext`, `ghostscript`, `ImageMagick`) and **does not persist original uploaded files** to disk or database in MVP — bytes pass strictly in memory to Gemini API (`Part.from_bytes`) and are discarded immediately after extraction.
+- **Zero Sensitive Logging:** Never log uploaded document bytes, extracted vendor/invoice text, or `GEMINI_API_KEY`; log only truncated `file_sha256` prefix, MIME type, size, page count, model, and timing.
 - **Safe Serving Headers:** `/invoices/{id}/document` and `/demo/assets/{key}` always set `X-Content-Type-Options: nosniff` and safe `Content-Security-Policy: sandbox` (or `default-src 'none'`) so uploaded files cannot execute scripts in the API origin context.
 
 ---
@@ -55,7 +55,7 @@
 ## 4. AI Safety & Prompt Injection Defenses
 
 1. **Untrusted Input Boundary:** All uploaded file bytes and extracted text/metadata are treated as untrusted external data. Never render extracted fields via raw HTML (`dangerouslySetInnerHTML`) and never concatenate them into SQL strings.
-2. **Schema-Locked Output:** Gemini receives `response_mime_type="application/json"` and `response_schema=GeminiInvoiceExtraction`, preventing arbitrary markdown/script structures from entering business logic. Responses are strictly validated via Pydantic v2 before persistence.
+2. **Schema-Locked Output:** Gemini receives `response_mime_type="application/json"` and `response_schema=GeminiWireInvoiceSchema`, preventing arbitrary markdown/script structures from entering business logic. Responses are strictly validated into `ExtractedInvoiceData` via Pydantic v2 before persistence.
 3. **No Invented Data:** Prompt instructions and schema enforce `null` when fields are missing or illegible—never guessing missing numbers, dates, or currencies.
 4. **Post-Extraction Sanitization:**
    - Strings stripped of null bytes (`\x00`) and bounded to column max lengths before PostgreSQL insertion.

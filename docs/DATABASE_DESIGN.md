@@ -213,7 +213,7 @@ Ordered billing lines belonging to an invoice.
 | `quantity` | `NUMERIC(12,4)` | YES | `NULL` | Supports fractional hours/units |
 | `unit_price` | `NUMERIC(14,4)` | YES | `NULL` | Supports sub-cent unit pricing |
 | `tax_amount` | `NUMERIC(14,2)` | YES | `NULL` | Optional line-level tax |
-| `line_total` | `NUMERIC(14,2)` | NO | — | Extended line amount |
+| `line_total` | `NUMERIC(14,2)` | YES | `NULL` | Extended line amount (`NULL` if omitted on document; never invented) |
 | `created_at` | `TIMESTAMPTZ` | NO | `now()` | Created timestamp |
 | `updated_at` | `TIMESTAMPTZ` | NO | `now()` | Updated timestamp |
 
@@ -223,7 +223,7 @@ Ordered billing lines belonging to an invoice.
 ---
 
 ### 3.4 `invoice_documents`
-Separated binary storage table (`1:1` with live uploaded `invoices`) so list/dashboard queries never touch `BYTEA` memory on Render's `512 MB` RAM plan.
+Separated binary storage table (`1:1` schema capability for future phases). **MVP Policy:** Original uploaded files are processed strictly in memory and **not persisted** in `invoice_documents` in this MVP.
 
 | Column | Type | Nullable | Default | Constraints / Notes |
 | :--- | :--- | :--- | :--- | :--- |
@@ -269,7 +269,7 @@ Neon Free provides **1 GB** total storage:
 
 ## 5. Migrations & Seeding Policy
 
-1. **Alembic Initial Migration (`0001_initial_schema`):** Creates all 5 tables (`vendors`, `invoices`, `invoice_line_items`, `invoice_documents`, `audit_events`), `CHECK` constraints, foreign keys, and indexes (including partial unique index `uq_invoices_workspace_vendor_invnum`). `alembic/env.py` imports `app.models` and reads `DIRECT_DATABASE_URL` when configured, falling back to `DATABASE_URL`.
+1. **Alembic Migrations (`0001_initial_schema` → `0002_nullable_line_total`):** Creates all 5 tables (`vendors`, `invoices`, `invoice_line_items`, `invoice_documents`, `audit_events`), `CHECK` constraints, foreign keys, and indexes (including partial unique index `uq_invoices_workspace_vendor_invnum`), with `line_total` nullable so omitted line values are never invented. `alembic/env.py` imports `app.models` and reads `DIRECT_DATABASE_URL` when configured, falling back to `DATABASE_URL`.
 2. **Idempotent Demo Seed (`python -m app.demo.seed`):**
    - Uses deterministic `uuid5` identifiers per synthetic record so repeated runs update/preserve rows cleanly without duplicates.
    - Seeds 6 fictional vendors (`.example` contact domains) and 8 synthetic invoices across Sept–Nov 2026 (`USD` primary + `EUR` sample), covering `approved`, `needs_review`, `rejected`, a deterministic math-mismatch invoice (`TOTAL_MISMATCH`), and a near-duplicate invoice pair (`INV-MES-2026-410` vs OCR-variant `INV-MES-2026-41O`), plus line items and `audit_events`.

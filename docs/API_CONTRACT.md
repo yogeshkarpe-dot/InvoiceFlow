@@ -145,12 +145,12 @@ Standard error codes: `UNAUTHORIZED`, `FORBIDDEN`, `NOT_FOUND`, `CONFLICT`, `PAY
 
 #### `GET /api/v1/demo/samples`
 - **Auth:** Public
-- **200 Response:** Lists the 3 pre-bundled synthetic sample invoices (`sample_key`, `title`, `filename`, `mime_type`, `description`, `scenario_tag`, `asset_url`).
+- **200 Response:** Lists the 4 documented synthetic sample invoices (`sample_key`, `title`, `filename`, `mime_type`, `description`, `scenario_tag`, `asset_url`).
 
 #### `POST /api/v1/demo/extract-sample`
-- **Auth:** Public (Rate-limited: `20` req / min / IP; **never calls Gemini API or mutates DB**)
-- **Request:** `{ "sample_key": "northstar-clean" | "cascade-math-mismatch" | "metro-duplicate" }`
-- **200 Response:** Returns a full synthetic `InvoiceDetail` object constructed by replaying pre-recorded structured extraction JSON through the **live Python deterministic validation engine** and checking duplicates against current `is_demo = true` DB rows, ready for the frontend's browser-local Demo Sandbox. Includes `demo_asset_key` so the frontend `DocumentViewer` loads the synthetic PDF/PNG directly via `GET /api/v1/demo/assets/{asset_key}`.
+- **Auth:** Public (Rate-limited: `20` req / min / IP; uses `DemoExtractionProvider` — **never calls Gemini API or mutates DB**)
+- **Request:** `{ "sample_key": "northstar-clean" | "cascade-supply-eur" | "metro-multipage" | "apex-missing-tax" }`
+- **200 Response:** Returns an `ExtractionResponse` (`is_demo: true`, `metadata.provider: "demo"`, `metadata.model: "demo-fixture-v1"`, `metadata.persisted_original_file: false`, and documented synthetic `extracted_data`). Includes `demo_asset_key` so the frontend `DocumentViewer` loads the synthetic PDF directly via `GET /api/v1/demo/assets/{asset_key}`.
 
 #### `POST /api/v1/demo/validate-sandbox`
 - **Auth:** Public (Rate-limited: `60` req / min / IP; pure stateless CPU check, zero DB writes)
@@ -178,18 +178,16 @@ Standard error codes: `UNAUTHORIZED`, `FORBIDDEN`, `NOT_FOUND`, `CONFLICT`, `PAY
 > **Routing Note:** `GET /api/v1/invoices/export.csv` MUST be declared before `GET /api/v1/invoices/{invoice_id}` in FastAPI.
 
 #### `POST /api/v1/invoices/upload`
-- **Auth:** Operator Required (`401` if unauthenticated)
+- **Auth:** Operator Required (`401` if unauthenticated; or local dev only when `APP_ENV=development` and `ALLOW_LOCAL_DEV_UNAUTHENTICATED_EXTRACTION=true`)
 - **Rate Limit:** `10` uploads / min
-- **Request:** `multipart/form-data` with field `file` (PDF, PNG, JPEG, WEBP; max `5 MB`).
+- **Request:** `multipart/form-data` with field `file` (PDF, PNG, JPEG; max `5 MB`; max `5` PDF pages).
 - **Behavior:**
-  1. Validates file size (`<= 5,242,880` bytes) and magic bytes.
-  2. Checks live `invoice_documents` storage sum `< 500 MB`.
-  3. Computes `file_sha256`.
-  4. Invokes Google Gemini API (`google-genai`) structured JSON extraction and validates the response against `GeminiInvoiceExtraction` (missing/illegible document fields remain `null` and are never invented).
-  5. Resolves canonical vendor, runs deterministic validation (`services/validation.py`) and duplicate detection (`services/duplicate.py`).
-  6. Persists `Invoice`, `InvoiceLineItem` rows, `InvoiceDocument` bytes, and `AuditEvent` records atomically using parameterized ORM operations.
-- **201 Response:** Full `InvoiceDetail` JSON (even when Gemini fails, returns `201` with `status: "failed"` and `extraction_error` populated so the user can inspect/retry in the UI, or `422` if file itself is corrupt/invalid).
-- **Errors:** `401`, `413 PAYLOAD_TOO_LARGE`, `415 UNSUPPORTED_MEDIA_TYPE`, `429 RATE_LIMITED`, `507 STORAGE_QUOTA_REACHED`.
+  1. Streams and validates file size (`1..5,242,880` bytes), magic bytes + container headers, and PDF page count (`<= 5` via `pypdf`).
+  2. Computes `file_sha256` without logging file bytes.
+  3. Invokes `GeminiExtractionProvider` (`google-genai`) structured JSON extraction and validates output into `ExtractedInvoiceData` (`Decimal` / `date`, `null` for omitted fields, prompt-injection defense).
+  4. Persists `Vendor`, `Invoice`, `InvoiceLineItem` rows, and `AuditEvent` atomically using parameterized ORM operations (**original uploaded file bytes are NOT persisted in MVP**).
+- **201 Response:** `ExtractionResponse` (`invoice_id`, `is_demo: false`, `status: "needs_review"`, `source_type: "upload"`, `metadata` with `persisted_original_file: false`, and `extracted_data`).
+- **Errors:** `401 UNAUTHORIZED`, `409 CONFLICT`, `413 PAYLOAD_TOO_LARGE`, `415 UNSUPPORTED_MEDIA_TYPE`, `422 PDF_PAGE_LIMIT_EXCEEDED | PDF_ENCRYPTED | EXTRACTION_INVALID_RESPONSE | EXTRACTION_FAILED`, `429 RATE_LIMITED`, `503 AI_NOT_CONFIGURED`, `504 EXTRACTION_TIMEOUT`.
 
 #### `GET /api/v1/invoices`
 - **Auth:** Optional (scoped by mode)

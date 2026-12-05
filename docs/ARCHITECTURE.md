@@ -123,27 +123,22 @@ sequenceDiagram
     participant Dup as Duplicate Detector
     participant DB as Neon PostgreSQL
 
-    Op->>UI: Drop PDF/Image (<= 5 MB) + Sign-in Token
+    Op->>UI: Drop PDF/PNG/JPEG (<= 5 MB, <= 5 PDF pages) + Sign-in Token
     UI->>API: POST /api/v1/invoices/upload (multipart)
-    API->>API: Check Auth, Rate Limit, 5 MB Cap, Magic Bytes, SHA-256
-    API->>Gem: generate_content(Part.from_bytes, response_schema=InvoiceExtractionSchema)
+    API->>API: Check Auth, Rate Limit, 5 MB Cap, Magic Bytes, PDF Page Limit, SHA-256
+    API->>Gem: generate_content(Part.from_bytes, response_schema=GeminiWireInvoiceSchema)
     alt Gemini Extraction Succeeds
-        Gem-->>API: Validated JSON + confidence
-        API->>Val: validate_invoice(decimal fields & line items)
-        Val-->>API: validation_status + issues[]
-        API->>Dup: find_duplicates(sha256, vendor, number, date, total)
-        Dup-->>API: duplicate_status + matches[]
-        API->>DB: Single transaction: Vendor + Invoice + LineItems + Document + AuditEvents
+        Gem-->>API: Validated JSON -> ExtractedInvoiceData (Decimal/date)
+        API->>DB: Single transaction: Vendor + Invoice + LineItems + AuditEvent (No raw file stored)
         DB-->>API: Committed
-        API-->>UI: 201 Created (InvoiceDetail)
-    else Gemini Fails / Unreadable Document
-        Gem-->>API: Error / Invalid Output
-        API->>DB: Persist Invoice(status='failed') + Document + extraction_failed AuditEvent
-        API-->>UI: 201 or 422 with retry guidance (InvoiceDetail or Error)
+        API-->>UI: 201 Created (ExtractionResponse, persisted_original_file=false)
+    else Gemini Fails / Timeout / Rate Limit / Invalid Schema
+        Gem-->>API: Error (429 / 504 / 422)
+        API-->>UI: Structured JSON Error Envelope (Zero raw bytes or keys logged)
     end
 ```
 
-*(Note on failure persistence: Storing the uploaded `invoice_documents` blob and `status = 'failed'` record when Gemini hits transient `429`/`503` errors allows the operator to click **Retry Extraction** without re-uploading the file!)*
+*(Note: Per MVP scope, original uploaded file bytes are discarded from memory immediately after extraction; only `file_sha256`, `mime_type`, `file_size_bytes`, and `original_filename` are stored.)*
 
 ---
 
@@ -154,18 +149,18 @@ sequenceDiagram
 - **Decision:** Run FastAPI as a single modular monolith processing single-file uploads synchronously per request using `asyncio.to_thread` around blocking SDK/IO calls if needed.
 - **Consequences:** Zero queue infrastructure to deploy or pay for; simple transactional consistency; bounded to single-file `<= 5 MB` uploads rather than bulk ZIP ingestion.
 
-### ADR-02: Inline Gemini Bytes + Bounded PostgreSQL `BYTEA` Storage
-- **Context:** Render free web services wipe local disk on every restart/sleep. Cloudflare R2 requires a payment method on file even for free tier.
+### ADR-02: Ephemeral In-Memory Upload Processing (No Original File Persistence in MVP)
+- **Context:** Render free web services wipe local disk on every restart/sleep, Cloudflare R2 requires a payment method on file, and MVP scope prioritizes zero raw-file retention risk and minimal Neon storage consumption.
 - **Decision:**
-  1. Pass uploaded bytes inline to Gemini via `types.Part.from_bytes(data=..., mime_type=...)` (supported up to `20 MB` without Google Files API cleanup overhead).
-  2. Persist live uploaded files (`<= 5 MB`) inside a dedicated 1:1 `invoice_documents` table (`BYTEA`) with a `500 MB` aggregate live-storage soft guard to stay safely under Neon's `1 GB` limit.
-  3. Serve synthetic demo PDFs/PNGs from committed static assets via `demo_asset_key` so demo data consumes zero `BYTEA` space.
-- **Consequences:** Uploaded invoices remain previewable weeks later across Render sleep/wake cycles at \$0 cost and zero external storage dependencies.
+  1. Validate uploaded PDF/PNG/JPEG bytes in memory (`<= 5 MB`, `<= 5` PDF pages via `pypdf`) and pass inline to Gemini via `types.Part.from_bytes(data=..., mime_type=...)`.
+  2. Discard original uploaded file bytes immediately after extraction—do **not** write original uploaded files to disk or `invoice_documents` in this MVP (`persisted_original_file = false`), while preserving `file_sha256` for exact duplicate detection.
+  3. Serve synthetic demo PDFs from committed `samples/` fixtures via `DemoExtractionProvider` and `/api/v1/demo/assets/{asset_key}`.
+- **Consequences:** Zero raw uploaded file storage footprint, zero external object-storage billing, and zero stale document retention risk; if future phases require post-session file previews, `invoice_documents` schema support already exists.
 
-### ADR-03: `google-genai` SDK with Strict Pydantic `response_schema`
-- **Context:** Legacy `google-generativeai` is superseded; free-form text parsing is brittle.
-- **Decision:** Use the official `google-genai` SDK with `response_mime_type="application/json"`, `response_schema=GeminiInvoiceExtraction`, and `temperature=0.1`. Model name is configurable via `GEMINI_MODEL` (defaulting to `gemini-2.5-flash`).
-- **Consequences:** Guaranteed JSON structure matching Pydantic field types; model upgrades require only a single env var update.
+### ADR-03: `ExtractionProvider` Abstraction & `google-genai` Strict Schema Validation
+- **Context:** Legacy `google-generativeai` is superseded; free-form text parsing is brittle; Public Demo Mode must never pretend to call live AI.
+- **Decision:** Define `ExtractionProvider` with two explicit implementations: `GeminiExtractionProvider` (`google-genai` SDK with `response_mime_type="application/json"`, `response_schema=GeminiWireInvoiceSchema`, `temperature=0.1`, converted into Pydantic `ExtractedInvoiceData` with `Decimal`/`date` types) and `DemoExtractionProvider` (documented synthetic fixtures from `samples/`). Model ID is configurable via `GEMINI_MODEL`.
+- **Consequences:** Clean testability with mocked AI clients, clear separation between synthetic demo playback and live AI inference, and strict `null` preservation on omitted fields.
 
 ### ADR-04: Pure Python `Decimal` Validation Separate from AI
 - **Context:** LLMs hallucinate arithmetic and miss subtle rounding or date inconsistencies.

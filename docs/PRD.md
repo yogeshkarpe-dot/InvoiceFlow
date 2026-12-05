@@ -28,9 +28,9 @@ Provide an executive overview of invoice volume, review backlog, approved spend,
 **Priority:** P0 | **Requirement:** Core #2  
 Enable uploading single PDF or image invoices with pre-flight client validation and hardened server validation.
 
-- **AC-02.1:** Accepts `.pdf`, `.png`, `.jpg`/`.jpeg`, and `.webp` files via drag-and-drop or file picker.
+- **AC-02.1:** Accepts `.pdf`, `.png`, and `.jpg`/`.jpeg` files via drag-and-drop or file picker.
 - **AC-02.2:** Rejects files larger than `5 MB` on the client immediately and enforces `413 Payload Too Large` on the backend.
-- **AC-02.3:** Backend inspects file magic bytes and rejects mismatched/unsupported formats with `415 Unsupported Media Type`.
+- **AC-02.3:** Backend inspects file magic bytes + container structure (rejecting mismatched/unsupported formats with `415 Unsupported Media Type`) and limits PDFs to `<= 5` pages (`422 PDF_PAGE_LIMIT_EXCEEDED`).
 - **AC-02.4:** Displays upload + AI extraction progress state (`Uploading -> Extracting -> Validating`) and wakes sleeping Render/Neon gracefully without cryptic errors.
 - **AC-02.5:** Unauthenticated visitors in Public Demo Mode see the upload dropzone clearly gated with `"Sign in as Operator to upload custom files"` alongside one-click **Try Synthetic Sample Invoice** buttons.
 
@@ -38,11 +38,11 @@ Enable uploading single PDF or image invoices with pre-flight client validation 
 **Priority:** P0 | **Requirement:** Core #3  
 Extract structured invoice data using Google Gemini API JSON schema output.
 
-- **AC-03.1:** Backend sends raw file bytes inline via `google-genai` (`types.Part.from_bytes`) with `response_mime_type="application/json"` and a strict Pydantic `response_schema`, validating the parsed response against the Pydantic schema before persistence.
-- **AC-03.2:** Extraction prompt and schema forbid inventing or guessing missing fields; any absent or illegible attribute returns `null` rather than fabricated defaults.
-- **AC-03.3:** Stores `ai_model`, `ai_prompt_version`, `ai_confidence` (`0.000`–`1.000`), and `raw_extraction_json` on the invoice record.
-- **AC-03.4:** If Gemini fails (timeout, 429 rate limit, malformed/schema-invalid output, non-invoice document), persists invoice with `status = 'failed'` (if file stored) or returns structured error with retry capability (`POST /api/v1/invoices/{id}/retry-extraction`), and logs `invoice.extraction_failed`.
-- **AC-03.5:** Successful extraction transitions status to `needs_review` and triggers validation (`FR-06`) and duplicate detection (`FR-07`) automatically before returning.
+- **AC-03.1:** Backend extracts via `ExtractionProvider` (`GeminiExtractionProvider` for live Operator/local-dev extraction; `DemoExtractionProvider` for deterministic synthetic fixtures), sending raw bytes inline via `google-genai` (`types.Part.from_bytes`) with `response_mime_type="application/json"` and `response_schema=GeminiWireInvoiceSchema`, then validating into `ExtractedInvoiceData` via Pydantic v2.
+- **AC-03.2:** Extraction prompt and schema forbid inventing or guessing missing fields and treat embedded PDF/image instructions as untrusted passive data; any absent or illegible attribute returns `null` rather than fabricated defaults.
+- **AC-03.3:** Stores `ai_model`, `ai_prompt_version`, `ai_confidence` (`0.000`–`1.000`), and `raw_extraction_json` on the invoice record; **original uploaded files are NOT persisted to disk or database in MVP** (only `file_sha256`, `file_size_bytes`, `mime_type`, and `original_filename` metadata are stored).
+- **AC-03.4:** If Gemini fails (timeout `504`, rate limit `429`, invalid response `422`, missing config `503`), returns a structured JSON error envelope for user retry without leaking document bytes or API credentials.
+- **AC-03.5:** Successful extraction creates the invoice (`status = 'needs_review'`) and returns structured extraction metadata ready for deterministic validation (`FR-06`) and duplicate detection (`FR-07`).
 
 ### FR-04: Vendor and Invoice Information Extraction
 **Priority:** P0 | **Requirement:** Core #4  
@@ -130,7 +130,7 @@ Ensure public visitors experience the full workflow safely on synthetic data wit
 
 - **AC-13.1:** Visiting the deployed site without logging in immediately enters **Public Demo Mode** with a visible top banner (`"Public Demo Mode — Synthetic Invoices"`), an **Operator Sign In** button, and a **Reset Demo** button.
 - **AC-13.2:** Loads >= 6 seeded synthetic invoices representing every scenario: valid pending (`needs_review`), math mismatch (`validation_status = 'failed'`), potential duplicate (`duplicate_status = 'potential_duplicate'`), approved (`approved` across multiple months for charts), and rejected (`rejected`).
-- **AC-13.3:** Provides a **Try Sample Invoice Extraction** modal with 3 synthetic sample invoices (both PDF and PNG samples) that executes `POST /api/v1/demo/extract-sample` (deterministic extraction replay + live Python validation/duplicate check, zero Gemini cost) and loads the result into the visitor's browser `sessionStorage` sandbox.
+- **AC-13.3:** Provides a **Try Sample Invoice Extraction** modal with documented synthetic sample invoices (`northstar-clean`, `cascade-supply-eur`, `metro-multipage`, `apex-missing-tax`) that executes `POST /api/v1/demo/extract-sample` via `DemoExtractionProvider` (explicitly fixture-backed, zero Gemini cost) and loads the result into the visitor's browser `sessionStorage` sandbox.
 - **AC-13.4:** Visitors can edit fields/line items, re-run deterministic validation (`/api/v1/demo/validate-sandbox`), approve, reject, inspect audit events, and export CSV locally inside their isolated browser sandbox without interfering with other visitors or Neon writes.
 - **AC-13.5:** Clicking **Reset Demo** clears `sessionStorage` overrides and restores the pristine seeded dataset.
 

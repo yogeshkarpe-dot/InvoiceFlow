@@ -90,14 +90,21 @@ Runs on every push & PR to `main`:
 ### `backend/.env.example`
 ```ini
 APP_ENV=development
+APP_NAME=InvoiceFlow AI
+LOG_LEVEL=INFO
 DATABASE_URL=postgresql+psycopg://postgres:postgres@localhost:5432/invoiceflow
 DIRECT_DATABASE_URL=
-GEMINI_API_KEY=your_google_ai_studio_key
+CORS_ORIGINS=http://localhost:5173
+GEMINI_API_KEY=
 GEMINI_MODEL=gemini-2.5-flash
+GEMINI_TIMEOUT_MS=30000
+GEMINI_MAX_RETRIES=1
 OPERATOR_PASSCODE=change-me-in-production
 AUTH_SECRET=replace-with-64-char-random-hex
-CORS_ORIGINS=http://localhost:5173
+OPERATOR_TOKEN_TTL_SECONDS=28800
+ALLOW_LOCAL_DEV_UNAUTHENTICATED_EXTRACTION=false
 MAX_UPLOAD_BYTES=5242880
+MAX_PDF_PAGES=5
 MAX_LIVE_STORAGE_BYTES=524288000
 AUTO_SEED_DEMO_ON_STARTUP=true
 ```

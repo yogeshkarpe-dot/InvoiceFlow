@@ -48,10 +48,10 @@ stateDiagram-v2
 **Goal:** Experience AI extraction, deterministic math detection, editing, approval/rejection, and CSV export safely without consuming Gemini quota or mutating Neon.
 
 1. Visitor clicks **Upload / Try Sample** in the top bar.
-2. Because visitor is unauthenticated, the modal highlights **Try Synthetic Sample Invoice** (3 scenarios: *Northstar Clean Invoice*, *Cascade Math Mismatch*, *Metro Potential Duplicate*) while noting that custom uploads require Operator Sign-In.
-3. Visitor clicks **Cascade Math Mismatch**.
-4. Frontend calls `POST /api/v1/demo/extract-sample` with `{ "sample_key": "cascade-math-mismatch" }`.
-5. Backend replays synthetic structured JSON, runs Python deterministic validation (`LINE_MATH_MISMATCH` / `TOTAL_MISMATCH`), checks duplicates against `is_demo = true`, and returns `InvoiceDetail`.
+2. Because visitor is unauthenticated, the modal highlights **Try Synthetic Sample Invoice** (documented synthetic fixtures: *Northstar Clean*, *Cascade Supply EUR*, *Metro Multipage*, *Apex Missing Tax*) while noting that custom uploads require Operator Sign-In.
+3. Visitor clicks **Apex Missing Tax** (or **Cascade Supply EUR**).
+4. Frontend calls `POST /api/v1/demo/extract-sample` with `{ "sample_key": "apex-missing-tax" }`.
+5. Backend invokes `DemoExtractionProvider` (documented synthetic fixture output, zero Gemini calls), ready for deterministic validation and duplicate checks in the visitor's browser `sessionStorage` Demo Sandbox.
 6. Frontend saves the sample invoice into the visitor's browser `sessionStorage` Demo Sandbox and navigates to `/invoices/:id`.
 7. In the Split-Screen Review Workbench:
    - Left pane renders the synthetic PDF/PNG from `/api/v1/demo/assets/...`.
@@ -70,9 +70,9 @@ stateDiagram-v2
 
 1. Operator clicks **Operator Sign In** in the header and enters `OPERATOR_PASSCODE`.
 2. Frontend calls `POST /api/v1/auth/login`. Backend verifies passcode in constant time and returns a short-lived Bearer token; frontend stores it in `sessionStorage`, switches badge to **Operator Workspace**, and reloads live data (`is_demo = false`).
-3. Operator opens **Upload Invoice** and drags in `acme_hosting_nov.pdf` (`320 KB`).
+3. Operator opens **Upload Invoice** and drags in `northstar_nov_2026.pdf` (`320 KB`, `<= 5` pages).
 4. Client verifies extension + `<= 5 MB` size and submits `POST /api/v1/invoices/upload`.
-5. Backend validates size & magic bytes, verifies live `invoice_documents` sum `< 500 MB`, computes SHA-256, calls Google Gemini `generate_content` with `Part.from_bytes` + `response_schema`, runs deterministic validation + duplicate detection, and commits `Vendor`, `Invoice`, `InvoiceLineItem[]`, `InvoiceDocument`, and `AuditEvent[]` in one transaction.
+5. Backend validates size, magic bytes + container structure, and PDF page count (`<= 5`), computes SHA-256, calls Google Gemini `generate_content` with `Part.from_bytes` + `GeminiWireInvoiceSchema`, validates with Pydantic `ExtractedInvoiceData`, and commits `Vendor`, `Invoice`, `InvoiceLineItem[]`, and `AuditEvent[]` in one transaction without storing raw file bytes.
 6. Frontend redirects straight to `/invoices/:id` (Split-Screen Review Workbench).
 
 ---
