@@ -1,10 +1,10 @@
 import hashlib
 import uuid
-from datetime import UTC, date
+from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 
 import pytest
-from sqlalchemy import select
+from sqlalchemy import select, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -41,12 +41,14 @@ def pg_session() -> Session:
         yield session
     finally:
         session.rollback()
+        session.expire_all()
         try:
-            for inv_id in created_invoice_ids:
+            for inv_id in reversed(created_invoice_ids):
                 inv = session.get(Invoice, inv_id)
                 if inv is not None:
                     session.delete(inv)
-            for vendor_id in created_vendor_ids:
+            session.flush()
+            for vendor_id in reversed(created_vendor_ids):
                 vendor = session.get(Vendor, vendor_id)
                 if vendor is not None:
                     session.delete(vendor)
@@ -77,8 +79,17 @@ def _create_invoice(
     status: str = InvoiceStatus.NEEDS_REVIEW.value,
     validation_status: str = ValidationStatus.PASSED.value,
     duplicate_status: str = DuplicateStatus.NONE.value,
+    duplicate_of_invoice_id: uuid.UUID | None = None,
     file_sha256: str | None = None,
     currency: str | None = "USD",
+    invoice_date: date | None = date(2026, 12, 1),
+    due_date: date | None = date(2026, 12, 31),
+    subtotal_amount: Decimal | None = Decimal("100.00"),
+    tax_amount: Decimal | None = Decimal("10.00"),
+    discount_amount: Decimal | None = Decimal("0.00"),
+    total_amount: Decimal | None = Decimal("110.00"),
+    reviewed_at: datetime | None = None,
+    with_matching_line_item: bool = False,
 ) -> Invoice:
     unique_token = uuid.uuid4().hex
     digest = file_sha256 or hashlib.sha256(unique_token.encode()).hexdigest()
@@ -96,31 +107,71 @@ def _create_invoice(
         invoice_number_normalized=(
             normalize_invoice_number(invoice_number) if invoice_number else None
         ),
-        invoice_date=date(2026, 12, 1),
-        due_date=date(2026, 12, 31),
+        invoice_date=invoice_date,
+        due_date=due_date,
         currency=currency,
-        subtotal_amount=Decimal("100.00"),
-        tax_amount=Decimal("10.00"),
-        discount_amount=Decimal("0.00"),
-        total_amount=Decimal("110.00"),
+        subtotal_amount=subtotal_amount,
+        tax_amount=tax_amount,
+        discount_amount=discount_amount,
+        total_amount=total_amount,
         ai_confidence=Decimal("0.975"),
         validation_status=validation_status,
         duplicate_status=duplicate_status,
+        duplicate_of_invoice_id=duplicate_of_invoice_id,
+        reviewed_at=reviewed_at,
     )
     session.add(invoice)
     session.flush()
+    if with_matching_line_item and subtotal_amount is not None:
+        session.add(
+            InvoiceLineItem(
+                invoice_id=invoice.id,
+                line_order=1,
+                description="Standard line item",
+                quantity=Decimal("1.0000"),
+                unit_price=subtotal_amount.quantize(Decimal("0.0001")),
+                tax_amount=tax_amount,
+                line_total=subtotal_amount,
+            )
+        )
+        session.flush()
     session.info["created_invoice_ids"].append(invoice.id)
     return invoice
 
 
+def _assert_semantic_utc(
+    dt: datetime,
+    *,
+    expected_instant: datetime | None = None,
+    min_utc: datetime | None = None,
+    max_utc: datetime | None = None,
+) -> None:
+    """Verify TIMESTAMPTZ value is timezone-aware and semantically equivalent to UTC."""
+    assert dt.tzinfo is not None
+    assert dt.utcoffset() is not None
+    as_utc = dt.astimezone(UTC)
+    assert as_utc.utcoffset() == timedelta(0)
+    assert dt == as_utc
+    if expected_instant is not None:
+        assert dt == expected_instant.astimezone(UTC)
+    if min_utc is not None:
+        assert as_utc >= min_utc - timedelta(seconds=5)
+    if max_utc is not None:
+        assert as_utc <= max_utc + timedelta(seconds=5)
+
+
 def test_pg_uuid_utc_timestamps_and_decimal_precision(pg_session: Session) -> None:
     suffix = uuid.uuid4().hex[:8]
+    before_utc = datetime.now(UTC)
+    explicit_reviewed_at = datetime(2026, 12, 1, 15, 45, 30, 123456, tzinfo=UTC)
+
     vendor = _create_vendor(pg_session, is_demo=False, name=f"Precision Vendor {suffix}")
     invoice = _create_invoice(
         pg_session,
         is_demo=False,
         vendor_id=vendor.id,
         invoice_number=f"INV-{suffix}",
+        reviewed_at=explicit_reviewed_at,
     )
     line_item = InvoiceLineItem(
         invoice_id=invoice.id,
@@ -148,12 +199,16 @@ def test_pg_uuid_utc_timestamps_and_decimal_precision(pg_session: Session) -> No
     )
     pg_session.add_all([line_item, doc, audit])
     pg_session.commit()
+    after_utc = datetime.now(UTC)
 
+    pg_session.expire_all()
     fetched_inv = pg_session.get(Invoice, invoice.id)
     assert fetched_inv is not None
     assert isinstance(fetched_inv.id, uuid.UUID)
-    assert fetched_inv.created_at.tzinfo == UTC
-    assert fetched_inv.updated_at.tzinfo == UTC
+    _assert_semantic_utc(fetched_inv.created_at, min_utc=before_utc, max_utc=after_utc)
+    _assert_semantic_utc(fetched_inv.updated_at, min_utc=before_utc, max_utc=after_utc)
+    assert fetched_inv.reviewed_at is not None
+    _assert_semantic_utc(fetched_inv.reviewed_at, expected_instant=explicit_reviewed_at)
     assert fetched_inv.total_amount == Decimal("110.00")
     assert fetched_inv.ai_confidence == Decimal("0.975")
 
@@ -164,6 +219,58 @@ def test_pg_uuid_utc_timestamps_and_decimal_precision(pg_session: Session) -> No
     assert fetched_item.quantity == Decimal("12.3456")
     assert fetched_item.unit_price == Decimal("8.1234")
     assert fetched_item.line_total == Decimal("100.29")
+
+    # Verify PostgreSQL session configured to UTC preserves zero UTC offset across ZoneInfo/UTC
+    pg_session.execute(text("SET LOCAL TIME ZONE 'UTC'"))
+    utc_row_created_at = pg_session.scalar(
+        select(Invoice.created_at).where(Invoice.id == invoice.id)
+    )
+    assert utc_row_created_at is not None
+    assert utc_row_created_at.utcoffset() == timedelta(0)
+    _assert_semantic_utc(utc_row_created_at, min_utc=before_utc, max_utc=after_utc)
+
+
+def test_pg_decimal_precision_and_nullable_money_preserved(pg_session: Session) -> None:
+    suffix = uuid.uuid4().hex[:8]
+    vendor = _create_vendor(pg_session, is_demo=False, name=f"Nullable Money Vendor {suffix}")
+    invoice = _create_invoice(
+        pg_session,
+        is_demo=False,
+        vendor_id=vendor.id,
+        invoice_number=f"NULLM-{suffix}",
+        subtotal_amount=Decimal("123456789012.34"),
+        tax_amount=None,
+        discount_amount=None,
+        total_amount=Decimal("123456789012.34"),
+    )
+    item = InvoiceLineItem(
+        invoice_id=invoice.id,
+        line_order=1,
+        description="Omitted totals line item",
+        quantity=Decimal("0.0001"),
+        unit_price=Decimal("9999999999.9999"),
+        tax_amount=None,
+        line_total=None,
+    )
+    pg_session.add(item)
+    pg_session.commit()
+
+    pg_session.expire_all()
+    fetched_inv = pg_session.get(Invoice, invoice.id)
+    assert fetched_inv is not None
+    assert fetched_inv.subtotal_amount == Decimal("123456789012.34")
+    assert fetched_inv.tax_amount is None
+    assert fetched_inv.discount_amount is None
+    assert fetched_inv.total_amount == Decimal("123456789012.34")
+
+    fetched_item = pg_session.scalar(
+        select(InvoiceLineItem).where(InvoiceLineItem.invoice_id == invoice.id)
+    )
+    assert fetched_item is not None
+    assert fetched_item.quantity == Decimal("0.0001")
+    assert fetched_item.unit_price == Decimal("9999999999.9999")
+    assert fetched_item.tax_amount is None
+    assert fetched_item.line_total is None
 
 
 def test_pg_normalized_invoice_number_unique_within_vendor_and_workspace(
@@ -315,24 +422,67 @@ def test_pg_foreign_keys_cascade_and_set_null(pg_session: Session) -> None:
     pg_session.add_all([line_item, doc, audit])
     pg_session.commit()
 
+    # Capture primary keys before deletion so post-commit checks never dereference deleted rows.
+    vendor_id = vendor.id
+    invoice_id = invoice.id
+    line_item_id = line_item.id
+    doc_invoice_id = doc.invoice_id
+    audit_id = audit.id
+
     # Deleting vendor sets invoice.vendor_id to NULL without deleting invoice
     pg_session.delete(vendor)
     pg_session.commit()
-    pg_session.info["created_vendor_ids"].remove(vendor.id)
+    pg_session.info["created_vendor_ids"].remove(vendor_id)
 
     pg_session.expire_all()
-    surviving_inv = pg_session.get(Invoice, invoice.id)
+    surviving_inv = pg_session.get(Invoice, invoice_id)
     assert surviving_inv is not None
     assert surviving_inv.vendor_id is None
 
     # Deleting invoice cascades to line items, document, and audit events
     pg_session.delete(surviving_inv)
     pg_session.commit()
-    pg_session.info["created_invoice_ids"].remove(invoice.id)
+    pg_session.info["created_invoice_ids"].remove(invoice_id)
 
-    assert pg_session.get(InvoiceDocument, invoice.id) is None
-    assert pg_session.get(InvoiceLineItem, line_item.id) is None
-    assert pg_session.get(AuditEvent, audit.id) is None
+    pg_session.expire_all()
+    assert pg_session.get(Invoice, invoice_id) is None
+    assert pg_session.get(InvoiceDocument, doc_invoice_id) is None
+    assert pg_session.get(InvoiceLineItem, line_item_id) is None
+    assert pg_session.get(AuditEvent, audit_id) is None
+
+
+def test_pg_foreign_key_duplicate_of_set_null_on_parent_delete(pg_session: Session) -> None:
+    suffix = uuid.uuid4().hex[:8]
+    vendor = _create_vendor(pg_session, is_demo=False, name=f"Dup FK Vendor {suffix}")
+    original_inv = _create_invoice(
+        pg_session,
+        is_demo=False,
+        vendor_id=vendor.id,
+        invoice_number=f"ORIG-{suffix}",
+        total_amount=Decimal("250.00"),
+    )
+    child_dup_inv = _create_invoice(
+        pg_session,
+        is_demo=False,
+        vendor_id=vendor.id,
+        invoice_number=f"DUP-{suffix}",
+        duplicate_status=DuplicateStatus.POTENTIAL_DUPLICATE.value,
+        duplicate_of_invoice_id=original_inv.id,
+        total_amount=Decimal("250.00"),
+    )
+    pg_session.commit()
+
+    orig_id = original_inv.id
+    child_id = child_dup_inv.id
+
+    pg_session.delete(original_inv)
+    pg_session.commit()
+    pg_session.info["created_invoice_ids"].remove(orig_id)
+
+    pg_session.expire_all()
+    surviving_child = pg_session.get(Invoice, child_id)
+    assert surviving_child is not None
+    assert surviving_child.duplicate_of_invoice_id is None
 
 
 def test_pg_exact_file_hash_duplicate_lookup_isolated_by_workspace(pg_session: Session) -> None:
@@ -374,32 +524,196 @@ def test_pg_exact_file_hash_duplicate_lookup_isolated_by_workspace(pg_session: S
     assert [inv.id for inv in live_matches] == [live_active.id]
 
 
-def test_pg_transactional_invoice_approval_and_rollback(
+def test_pg_approval_blocked_by_failed_validation_precedes_duplicate_gate(
     pg_session: Session,
-    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     suffix = uuid.uuid4().hex[:8]
-    vendor = _create_vendor(pg_session, is_demo=False, name=f"Approval Vendor {suffix}")
+    vendor = _create_vendor(pg_session, is_demo=False, name=f"Validation Gate Vendor {suffix}")
 
+    # Peer invoice creates a genuine near-duplicate condition as well, proving
+    # blocking deterministic math validation still takes strict precedence over duplicate override.
+    _create_invoice(
+        pg_session,
+        is_demo=False,
+        vendor_id=vendor.id,
+        invoice_number=f"PEER-{suffix}",
+        invoice_date=date(2026, 10, 10),
+        subtotal_amount=Decimal("200.00"),
+        tax_amount=Decimal("20.00"),
+        total_amount=Decimal("250.00"),
+        with_matching_line_item=True,
+    )
     failed_inv = _create_invoice(
         pg_session,
         is_demo=False,
         vendor_id=vendor.id,
         invoice_number=f"FAIL-{suffix}",
-        validation_status=ValidationStatus.FAILED.value,
+        invoice_date=date(2026, 10, 11),
+        subtotal_amount=Decimal("100.00"),
+        tax_amount=Decimal("10.00"),
+        discount_amount=Decimal("0.00"),
+        total_amount=Decimal("250.00"),  # Deterministic math mismatch vs expected 110.00
+        with_matching_line_item=True,
+    )
+    pg_session.commit()
+
+    with pytest.raises(AppError) as err_val:
+        approve_invoice_transaction(
+            pg_session,
+            invoice_id=failed_inv.id,
+            is_demo=False,
+            confirm_duplicate_override=True,
+            duplicate_override_reason="Even with duplicate override this must fail math gate",
+        )
+    assert err_val.value.status_code == 409
+    assert err_val.value.code == "VALIDATION_GATE_FAILED"
+
+    pg_session.expire_all()
+    persisted = pg_session.get(Invoice, failed_inv.id)
+    assert persisted is not None
+    assert persisted.status == InvoiceStatus.NEEDS_REVIEW.value
+    assert persisted.reviewed_at is None
+
+
+def test_pg_approval_blocked_by_unresolved_duplicate_and_allows_override(
+    pg_session: Session,
+) -> None:
+    suffix = uuid.uuid4().hex[:8]
+    vendor = _create_vendor(pg_session, is_demo=False, name=f"Duplicate Gate Vendor {suffix}")
+
+    orig_inv = _create_invoice(
+        pg_session,
+        is_demo=False,
+        vendor_id=vendor.id,
+        invoice_number=f"ORIG-D-{suffix}",
+        status=InvoiceStatus.APPROVED.value,
+        invoice_date=date(2026, 11, 20),
+        subtotal_amount=Decimal("300.00"),
+        tax_amount=Decimal("30.00"),
+        discount_amount=Decimal("0.00"),
+        total_amount=Decimal("330.00"),
+        with_matching_line_item=True,
     )
     dup_inv = _create_invoice(
         pg_session,
         is_demo=False,
         vendor_id=vendor.id,
+        invoice_number=f"NEAR-D-{suffix}",
+        invoice_date=date(2026, 11, 21),
+        subtotal_amount=Decimal("300.00"),
+        tax_amount=Decimal("30.00"),
+        discount_amount=Decimal("0.00"),
+        total_amount=Decimal("330.00"),
+        with_matching_line_item=True,
+    )
+    pg_session.commit()
+
+    # Unresolved duplicate blocks approval without explicit confirmation & >= 5 char reason
+    with pytest.raises(AppError) as err_dup:
+        approve_invoice_transaction(pg_session, invoice_id=dup_inv.id, is_demo=False)
+    assert err_dup.value.status_code == 409
+    assert err_dup.value.code == "DUPLICATE_OVERRIDE_REQUIRED"
+
+    with pytest.raises(AppError) as err_short:
+        approve_invoice_transaction(
+            pg_session,
+            invoice_id=dup_inv.id,
+            is_demo=False,
+            confirm_duplicate_override=True,
+            duplicate_override_reason="ok",
+        )
+    assert err_short.value.code == "DUPLICATE_OVERRIDE_REQUIRED"
+
+    pg_session.expire_all()
+    still_pending = pg_session.get(Invoice, dup_inv.id)
+    assert still_pending is not None
+    assert still_pending.status == InvoiceStatus.NEEDS_REVIEW.value
+
+    orig_id = orig_inv.id
+    # Permitted duplicate override approves atomically and persists matched link & override audit
+    approved_dup = approve_invoice_transaction(
+        pg_session,
+        invoice_id=dup_inv.id,
+        is_demo=False,
+        actor_label="AP Lead",
+        confirm_duplicate_override=True,
+        duplicate_override_reason="Distinct branch installation billed separately.",
+    )
+    assert approved_dup.status == InvoiceStatus.APPROVED.value
+    assert approved_dup.duplicate_status == DuplicateStatus.POTENTIAL_DUPLICATE.value
+    assert approved_dup.duplicate_of_invoice_id == orig_id
+
+    events = pg_session.scalars(
+        select(AuditEvent).where(
+            AuditEvent.invoice_id == dup_inv.id,
+            AuditEvent.event_type == "invoice.approved",
+        )
+    ).all()
+    assert len(events) == 1
+    assert events[0].metadata_json["duplicate_override_reason"] == (
+        "Distinct branch installation billed separately."
+    )
+
+
+def test_pg_transactional_invoice_approval_and_rollback(
+    pg_session: Session,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    suffix = uuid.uuid4().hex[:8]
+    failed_vendor = _create_vendor(pg_session, is_demo=False, name=f"Fail Vendor {suffix}")
+    dup_vendor = _create_vendor(pg_session, is_demo=False, name=f"Dup Vendor {suffix}")
+    clean_vendor = _create_vendor(pg_session, is_demo=False, name=f"Clean Vendor {suffix}")
+
+    # Each fixture has an isolated vendor/amount/date and realistic line items so approval
+    # recalculates deterministic validation and duplicate rules independently.
+    failed_inv = _create_invoice(
+        pg_session,
+        is_demo=False,
+        vendor_id=failed_vendor.id,
+        invoice_number=f"FAIL-{suffix}",
+        invoice_date=date(2026, 9, 1),
+        subtotal_amount=Decimal("100.00"),
+        tax_amount=Decimal("10.00"),
+        discount_amount=Decimal("0.00"),
+        total_amount=Decimal("199.00"),  # Blocking TOTAL_MISMATCH vs 110.00
+        with_matching_line_item=True,
+    )
+    _create_invoice(
+        pg_session,
+        is_demo=False,
+        vendor_id=dup_vendor.id,
+        invoice_number=f"DUP-ORIG-{suffix}",
+        status=InvoiceStatus.APPROVED.value,
+        invoice_date=date(2026, 10, 5),
+        subtotal_amount=Decimal("500.00"),
+        tax_amount=Decimal("50.00"),
+        discount_amount=Decimal("0.00"),
+        total_amount=Decimal("550.00"),
+        with_matching_line_item=True,
+    )
+    dup_inv = _create_invoice(
+        pg_session,
+        is_demo=False,
+        vendor_id=dup_vendor.id,
         invoice_number=f"DUP-{suffix}",
-        duplicate_status=DuplicateStatus.POTENTIAL_DUPLICATE.value,
+        invoice_date=date(2026, 10, 6),
+        subtotal_amount=Decimal("500.00"),
+        tax_amount=Decimal("50.00"),
+        discount_amount=Decimal("0.00"),
+        total_amount=Decimal("550.00"),
+        with_matching_line_item=True,
     )
     clean_inv = _create_invoice(
         pg_session,
         is_demo=False,
-        vendor_id=vendor.id,
+        vendor_id=clean_vendor.id,
         invoice_number=f"CLEAN-{suffix}",
+        invoice_date=date(2026, 11, 15),
+        subtotal_amount=Decimal("750.00"),
+        tax_amount=Decimal("75.00"),
+        discount_amount=Decimal("0.00"),
+        total_amount=Decimal("825.00"),
+        with_matching_line_item=True,
     )
     pg_session.commit()
 
@@ -418,10 +732,12 @@ def test_pg_transactional_invoice_approval_and_rollback(
         approve_invoice_transaction(pg_session, invoice_id=dup_inv.id, is_demo=False)
     assert err_dup.value.code == "DUPLICATE_OVERRIDE_REQUIRED"
 
-    # Rollback atomicity: failure during audit event write rolls back status change
+    # Rollback atomicity: flush invoice mutation inside transaction, fail during audit persistence,
+    # and verify PostgreSQL rolls back the invoice status update in a fresh session.
     original_record_audit = invoice_approval.record_audit_event
 
-    def broken_audit(*args, **kwargs):
+    def broken_audit(db: Session, *args, **kwargs):
+        db.flush()
         raise RuntimeError("Simulated audit write failure")
 
     monkeypatch.setattr(invoice_approval, "record_audit_event", broken_audit)
@@ -433,6 +749,19 @@ def test_pg_transactional_invoice_approval_and_rollback(
     assert unchanged is not None
     assert unchanged.status == InvoiceStatus.NEEDS_REVIEW.value
     assert unchanged.reviewed_at is None
+    assert unchanged.reviewed_by is None
+
+    with SessionLocal() as verify_session:
+        fresh_inv = verify_session.get(Invoice, clean_inv.id)
+        assert fresh_inv is not None
+        assert fresh_inv.status == InvoiceStatus.NEEDS_REVIEW.value
+        assert fresh_inv.reviewed_at is None
+        assert (
+            verify_session.scalars(
+                select(AuditEvent).where(AuditEvent.invoice_id == clean_inv.id)
+            ).all()
+            == []
+        )
 
     # Restore audit helper and execute successful atomic approval
     monkeypatch.setattr(invoice_approval, "record_audit_event", original_record_audit)
@@ -446,6 +775,18 @@ def test_pg_transactional_invoice_approval_and_rollback(
     assert approved.status == InvoiceStatus.APPROVED.value
     assert approved.reviewed_by == "Operator"
     assert approved.reviewed_at is not None
+
+    # Idempotent repeated approval preserves single audit event & timestamp
+    repeated = approve_invoice_transaction(
+        pg_session,
+        invoice_id=clean_inv.id,
+        is_demo=False,
+        actor_label="Second Click",
+        notes="Should not overwrite.",
+    )
+    assert repeated.status == InvoiceStatus.APPROVED.value
+    assert repeated.reviewed_by == "Operator"
+    assert repeated.reviewed_at == approved.reviewed_at
 
     audit_events = pg_session.scalars(
         select(AuditEvent).where(
