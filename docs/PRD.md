@@ -1,0 +1,168 @@
+# Product Requirements Document (PRD) — InvoiceFlow AI
+
+**Version:** 1.0  
+**Related Docs:** [BRD.md](BRD.md) | [ARCHITECTURE.md](ARCHITECTURE.md) | [API_CONTRACT.md](API_CONTRACT.md) | [USER_FLOWS.md](USER_FLOWS.md)
+
+---
+
+## 1. Product Vision
+
+Provide small businesses and accounting firms with a fast, trustworthy **AI invoice triage and review cockpit**: drop in a PDF or photo of an invoice, let Google Gemini parse the vendor, header, and line items into structured data, automatically verify every dollar and check for duplicates using deterministic rules, and give a human reviewer a crisp split-screen workspace to inspect, correct, approve, reject, and export clean CSV data.
+
+---
+
+## 2. Functional Requirements & Acceptance Criteria
+
+### FR-01: Invoice Dashboard
+**Priority:** P0 | **Requirement:** Core #1  
+Provide an executive overview of invoice volume, review backlog, approved spend, flagged anomalies, and visual spend trends.
+
+- **AC-01.1:** Displays 4 KPI summary cards: **Total Invoices**, **Needs Review** (count + pending total), **Approved Spend** (scoped to selected currency), and **Flagged Issues** (count of invoices with `validation_status = 'failed'` or `duplicate_status != 'none'`).
+- **AC-01.2:** Renders a **Monthly Spend Trend** chart (Recharts BarChart/AreaChart) showing approved spend grouped by `invoice_date` month in the active currency.
+- **AC-01.3:** Renders a **Status Breakdown** chart (Recharts Donut/Bar) across `needs_review`, `approved`, `rejected`, and `failed`.
+- **AC-01.4:** Renders a **Top Vendors by Approved Spend** horizontal bar chart (top 5 canonical vendors).
+- **AC-01.5:** Displays a **Needs Attention Queue** linking directly to the newest `needs_review` and flagged invoices.
+- **AC-01.6:** Includes a currency selector whenever invoices span multiple ISO currencies; clearly indicates the active currency on all monetary KPIs and charts.
+
+### FR-02: PDF and Image Invoice Upload
+**Priority:** P0 | **Requirement:** Core #2  
+Enable uploading single PDF or image invoices with pre-flight client validation and hardened server validation.
+
+- **AC-02.1:** Accepts `.pdf`, `.png`, `.jpg`/`.jpeg`, and `.webp` files via drag-and-drop or file picker.
+- **AC-02.2:** Rejects files larger than `5 MB` on the client immediately and enforces `413 Payload Too Large` on the backend.
+- **AC-02.3:** Backend inspects file magic bytes and rejects mismatched/unsupported formats with `415 Unsupported Media Type`.
+- **AC-02.4:** Displays upload + AI extraction progress state (`Uploading -> Extracting -> Validating`) and wakes sleeping Render/Neon gracefully without cryptic errors.
+- **AC-02.5:** Unauthenticated visitors in Public Demo Mode see the upload dropzone clearly gated with `"Sign in as Operator to upload custom files"` alongside one-click **Try Synthetic Sample Invoice** buttons.
+
+### FR-03: AI-Powered Structured Invoice Extraction
+**Priority:** P0 | **Requirement:** Core #3  
+Extract structured invoice data using Google Gemini API JSON schema output.
+
+- **AC-03.1:** Backend sends raw file bytes inline via `google-genai` (`types.Part.from_bytes`) with `response_mime_type="application/json"` and a strict Pydantic `response_schema`, validating the parsed response against the Pydantic schema before persistence.
+- **AC-03.2:** Extraction prompt and schema forbid inventing or guessing missing fields; any absent or illegible attribute returns `null` rather than fabricated defaults.
+- **AC-03.3:** Stores `ai_model`, `ai_prompt_version`, `ai_confidence` (`0.000`–`1.000`), and `raw_extraction_json` on the invoice record.
+- **AC-03.4:** If Gemini fails (timeout, 429 rate limit, malformed/schema-invalid output, non-invoice document), persists invoice with `status = 'failed'` (if file stored) or returns structured error with retry capability (`POST /api/v1/invoices/{id}/retry-extraction`), and logs `invoice.extraction_failed`.
+- **AC-03.5:** Successful extraction transitions status to `needs_review` and triggers validation (`FR-06`) and duplicate detection (`FR-07`) automatically before returning.
+
+### FR-04: Vendor and Invoice Information Extraction
+**Priority:** P0 | **Requirement:** Core #4  
+Extract canonicalizable vendor details and complete invoice header metadata.
+
+- **AC-04.1:** Extracts vendor fields: `vendor_name`, `vendor_tax_id` (optional), `vendor_email` (optional), `vendor_address` (optional).
+- **AC-04.2:** Resolves or creates a canonical `vendors` row using normalized vendor name (`BR-11`), preserving `vendor_name_extracted`.
+- **AC-04.3:** Extracts invoice header fields: `invoice_number`, `invoice_date` (`YYYY-MM-DD`), `due_date`, `currency` (3-letter ISO 4217), `po_number`, `payment_terms`, `subtotal_amount`, `tax_amount`, `discount_amount`, `total_amount`.
+
+### FR-05: Individual Line-Item Extraction
+**Priority:** P0 | **Requirement:** Core #5  
+Extract itemized billing rows and preserve line ordering.
+
+- **AC-05.1:** Extracts an ordered array of line items: `line_order`, `description`, `quantity`, `unit_price`, `tax_amount` (optional), `line_total`.
+- **AC-05.2:** Handles invoices with 0 explicitly printed line items gracefully (records warning/check without crashing extraction) and handles multi-line invoices accurately.
+
+### FR-06: Deterministic Invoice Calculation Validation
+**Priority:** P0 | **Requirement:** Core #6  
+Verify arithmetic and required accounting fields deterministically in Python using `Decimal`.
+
+- **AC-06.1:** Checks each line item where `quantity` and `unit_price` are present (`|qty * unit_price - line_total| <= 0.02`).
+- **AC-06.2:** Checks `|sum(line_total) - subtotal_amount| <= 0.05` when line items and subtotal exist.
+- **AC-06.3:** Checks `|subtotal + tax - discount - total_amount| <= 0.05`.
+- **AC-06.4:** Checks required fields (`vendor_name`, `invoice_number`, `invoice_date`, `currency`, `total_amount`), non-negative amounts, and `due_date >= invoice_date`.
+- **AC-06.5:** Sets `validation_status` (`passed`, `warning`, or `failed`) and writes structured `validation_issues_json` entries containing `code`, `severity`, `field`, `message`, `expected`, `actual`, and `difference`.
+- **AC-06.6:** Automatically re-runs on every `PATCH` edit and manual `POST .../validate` action.
+
+### FR-07: Duplicate Invoice Detection
+**Priority:** P0 | **Requirement:** Core #7  
+Detect exact and likely duplicate invoices within the active workspace (`is_demo` scoped).
+
+- **AC-07.1:** Detects **Exact File Duplicate** via `file_sha256` match (`high` severity).
+- **AC-07.2:** Detects **Vendor + Invoice Number Duplicate** via normalized vendor name + normalized invoice number (`high` severity).
+- **AC-07.3:** Detects **Near-Duplicate** via normalized vendor + exact `total_amount` + `invoice_date` within `±3 days` (`medium` severity).
+- **AC-07.4:** Sets `duplicate_status` (`none` or `potential_duplicate`), `duplicate_of_invoice_id`, and `duplicate_details_json` with links to matched invoice(s).
+- **AC-07.5:** Excludes `rejected` invoices from blocking/flagging new uploads as exact file duplicates (Wait—actually flagging against non-rejected invoices allows re-uploading a corrected version after rejecting a bad scan! Let's specify: checks against invoices with `status != 'rejected'`).
+
+### FR-08: Editable Human-Review Interface
+**Priority:** P0 | **Requirement:** Core #8  
+Provide a side-by-side split-screen review interface comparing the source document against editable extracted fields.
+
+- **AC-08.1:** Left pane renders the source PDF (embedded viewer) or image (zoom/fit controls) cleanly on desktop and stacks cleanly on smaller viewports.
+- **AC-08.2:** Right pane provides editable inputs for vendor name, vendor tax ID, invoice number, invoice date, due date, currency, PO number, payment terms, subtotal, tax, discount, and total.
+- **AC-08.3:** Right pane provides an interactive Line Items table where reviewers can edit cells, add a new row, delete a row, and click **Auto-Calculate Totals** (populates line totals / subtotal / total helper, followed by server validation).
+- **AC-08.4:** Displays inline Validation Summary panel (pass/warn/fail with exact expected vs. actual numbers) and Duplicate Alert card with link to the conflicting invoice.
+- **AC-08.5:** Displays Extraction Confidence badge and a raw JSON inspection drawer (for technical/audit transparency).
+- **AC-08.6:** All edit controls become read-only with a locked badge once invoice `status` is `approved` or `rejected`.
+
+### FR-09: Approval and Rejection Workflows
+**Priority:** P0 | **Requirement:** Core #9  
+Enforce controlled status transitions with audit capture.
+
+- **AC-09.1:** **Approve** transitions `needs_review` → `approved`, records `reviewed_by`, `reviewed_at`, optional `review_notes`, and logs `invoice.approved`.
+- **AC-09.2:** **Approve** is blocked (`409 Conflict` + clear UI disabled/error message) if `validation_status == 'failed'`.
+- **AC-09.3:** If `duplicate_status == 'potential_duplicate'`, clicking **Approve** opens a confirmation step requiring explicit acknowledgment and a `duplicate_override_reason` (`>= 5` chars).
+- **AC-09.4:** **Reject** transitions `needs_review` or `failed` → `rejected`, requiring a non-empty `rejection_reason` (`>= 5` chars), and logs `invoice.rejected`.
+
+### FR-10: Invoice History and Search
+**Priority:** P0 | **Requirement:** Core #10  
+Enable fast lookup and filtering across all invoices.
+
+- **AC-10.1:** Paginated table (`page`, `page_size` default 20, max 100) showing invoice number, vendor, invoice date, due date, total + currency, status badge, validation badge, duplicate badge, and actions.
+- **AC-10.2:** Keyword search `q` matches vendor name, invoice number, PO number, or line-item descriptions (case-insensitive).
+- **AC-10.3:** Supports filters for `status`, `validation_status`, `duplicate_status`, `currency`, `date_from`, `date_to`, `min_amount`, `max_amount`, plus sorting by `invoice_date`, `created_at`, `total_amount`, or `vendor_name`.
+
+### FR-11: CSV Export
+**Priority:** P0 | **Requirement:** Core #11  
+Export filtered invoices cleanly for external bookkeeping software.
+
+- **AC-11.1:** **Export CSV** triggers download respecting all current search/filter parameters on Invoice History.
+- **AC-11.2:** Supports two export modes: `summary` (1 row per invoice) and `line_items` (1 row per line item joined with parent invoice metadata).
+- **AC-11.3:** Neutralizes CSV formula injection (`CWE-1236`) by prefixing dangerous leading characters (`=`, `+`, `-`, `@`, `\t`, `\r`) in text fields with `'`.
+- **AC-11.4:** In Public Demo Mode, exporting CSV reflects either the visitor's active Demo Sandbox modifications (client-generated sanitized CSV matching exact backend column format) or backend demo endpoint if unmodified.
+
+### FR-12: Audit Events
+**Priority:** P0 | **Requirement:** Core #12  
+Provide complete operational traceability.
+
+- **AC-12.1:** Every invoice detail view displays an **Audit Trail** timeline ordered newest-first (or toggleable) showing timestamp, actor, event type, and structured summary (including changed field before/after values on edits).
+- **AC-12.2:** Dedicated **Audit Log** page/tab lists recent audit events across the workspace with filtering by `event_type` and `invoice_id`.
+
+### FR-13: Safe Public Demo Mode
+**Priority:** P0 | **Requirement:** Core #13  
+Ensure public visitors experience the full workflow safely on synthetic data with zero risk to API quota or persisted live data.
+
+- **AC-13.1:** Visiting the deployed site without logging in immediately enters **Public Demo Mode** with a visible top banner (`"Public Demo Mode — Synthetic Invoices"`), an **Operator Sign In** button, and a **Reset Demo** button.
+- **AC-13.2:** Loads >= 6 seeded synthetic invoices representing every scenario: valid pending (`needs_review`), math mismatch (`validation_status = 'failed'`), potential duplicate (`duplicate_status = 'potential_duplicate'`), approved (`approved` across multiple months for charts), and rejected (`rejected`).
+- **AC-13.3:** Provides a **Try Sample Invoice Extraction** modal with 3 synthetic sample invoices (both PDF and PNG samples) that executes `POST /api/v1/demo/extract-sample` (deterministic extraction replay + live Python validation/duplicate check, zero Gemini cost) and loads the result into the visitor's browser `sessionStorage` sandbox.
+- **AC-13.4:** Visitors can edit fields/line items, re-run deterministic validation (`/api/v1/demo/validate-sandbox`), approve, reject, inspect audit events, and export CSV locally inside their isolated browser sandbox without interfering with other visitors or Neon writes.
+- **AC-13.5:** Clicking **Reset Demo** clears `sessionStorage` overrides and restores the pristine seeded dataset.
+
+---
+
+## 3. Non-Functional Requirements (NFRs)
+
+| ID | Category | Requirement |
+| :--- | :--- | :--- |
+| **NFR-01** | **Performance & Cold Starts** | Warm API reads `< 500 ms`; extraction `< 10 s`. Frontend pings `/api/v1/health` on startup and displays a non-blocking `"Waking free-tier backend (~30–60s)..."` banner if initial request exceeds `2.5 s`. |
+| **NFR-02** | **Memory Efficiency** | Backend runs cleanly under Render's `512 MB` RAM limit (`1` Uvicorn worker, streaming CSV export, binary `invoice_documents` separated from list queries). |
+| **NFR-03** | **Security** | Bearer token auth for Operator Mode, magic-byte file inspection, rate limiting on auth & demo endpoints, strict CORS allowlist, zero secrets in repo/client bundle. |
+| **NFR-04** | **Accessibility, UI States & Polish** | Clean SaaS aesthetic via shadcn/ui + Tailwind; every view explicitly implements **loading, empty, success, and error states**; keyboard-accessible dialogs, clear status color + text labels (never color-only), responsive desktop + tablet/mobile layouts. |
+| **NFR-05** | **Budget Compliance** | Strict \$0 monthly cloud spend; storage and AI rate-limit guardrails enforced in code. |
+
+---
+
+## 4. UI Navigation & Screen Map
+
+1. **Top Header Bar:** App brand, Mode indicator (`Public Demo Mode` pill or `Operator Workspace` pill), `Wake/Health` indicator, `+ Upload / Try Sample` CTA, `Reset Demo` (in Demo Mode), `Operator Sign In / Sign Out`.
+2. **Primary Navigation (Left Sidebar / Responsive Drawer):**
+   - `Dashboard` (`/`)
+   - `Invoices` (`/invoices`)
+   - `Audit Log` (`/audit`)
+3. **Invoice Review Workbench** (`/invoices/:id`):
+   - Left Pane: PDF/Image Viewer with zoom & download button.
+   - Right Pane: Validation Banner, Duplicate Alert Banner, Editable Header Form, Editable Line Items Table, Approve/Reject Action Bar, Raw AI JSON & Audit Timeline Tabs.
+
+---
+
+## 5. Three-Day MVP Cutline
+
+If schedule pressure occurs during Day 2–3:
+- **Must Ship (P0):** Upload/Sample extraction, Gemini structured JSON, Deterministic validation, Duplicate detection, Split-screen edit & validate, Approve/Reject workflow, Dashboard KPIs + 2 core charts, History search/filter, CSV Summary Export, Invoice Audit Timeline, Safe Public Demo Mode.
+- **Stretch within Day 3 (Cut if needed without breaking core):** `line_items` CSV export mode (keep `summary`), dedicated global Audit Log page (keep per-invoice Audit Trail tab), multi-currency switcher (keep single-currency USD filter badge).

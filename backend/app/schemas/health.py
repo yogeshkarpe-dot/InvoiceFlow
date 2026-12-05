@@ -1,0 +1,14 @@
+from datetime import datetime
+from typing import Literal
+
+from pydantic import BaseModel
+
+
+class HealthResponse(BaseModel):
+    """Liveness and dependency readiness payload for /api/v1/health."""
+
+    status: Literal["ok"]
+    database: Literal["ok", "unavailable"]
+    demo_seeded: bool
+    gemini_configured: bool
+    timestamp: datetime

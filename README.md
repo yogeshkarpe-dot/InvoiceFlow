@@ -1,0 +1,114 @@
+# InvoiceFlow AI
+
+**AI-powered invoice intake, deterministic accounting verification, duplicate detection, and human-in-the-loop review for small businesses and accounting firms.**
+
+> **Project Status:** Initial Monorepo Scaffolding complete (`frontend/`, `backend/`, `docs/`, `samples/`, `.github/workflows/`), including FastAPI health check, CORS, centralized error handling, logging, Alembic/SQLAlchemy wiring, React + Vite + Tailwind + shadcn/ui shell, API client, and automated tests. Business features will follow [docs/TASKS.md](docs/TASKS.md).
+
+---
+
+## Overview
+
+Small businesses and bookkeeping practices waste hours manually typing vendor invoices into spreadsheets while risking arithmetic errors and duplicate payments. **InvoiceFlow AI** automates invoice extraction with **Google Gemini structured JSON output**, then enforces strict **deterministic Python math validation** and **multi-signal duplicate detection** before a human reviewer approves or rejects the bill.
+
+The application is engineered as a **zero-cost ($0), deployable modular monolith** featuring:
+- **Safe Public Demo Mode** out of the box using synthetic invoices (zero login barrier, zero AI quota exposure).
+- **Authenticated Operator Mode** for live PDF/image uploads, real Google Gemini extraction, and persistent PostgreSQL storage.
+
+---
+
+## Core Capabilities
+
+1. **Invoice Dashboard:** KPI summary cards, monthly spend trends, status breakdown, top vendors (Recharts), and flagged-invoice queue.
+2. **PDF & Image Upload:** Drag-and-drop upload (`PDF`, `PNG`, `JPEG`, `WEBP`, up to 5 MB) with magic-byte validation and SHA-256 hashing.
+3. **AI Structured Extraction:** `google-genai` SDK extracting strict Pydantic-validated JSON directly from document bytes.
+4. **Vendor & Header Extraction:** Canonical vendor resolution plus invoice number, issue/due dates, currency, PO number, payment terms, subtotal, tax, discount, and total.
+5. **Line-Item Extraction:** Individual item descriptions, quantities, unit prices, taxes, and line totals.
+6. **Deterministic Math Validation:** Pure Python `Decimal` rules verifying line-item math, subtotal sums, total calculation, date order, and required fields.
+7. **Duplicate Invoice Detection:** Multi-signal detection across exact SHA-256 file hashes, normalized vendor + invoice number pairs, and near-duplicate `(vendor, amount, ±3 day date)` heuristics.
+8. **Split-Screen Human Review UI:** Side-by-side document preview paired with editable header fields, editable line items, validation badges, and duplicate match alerts.
+9. **Approval & Rejection Workflows:** Enforced state transitions (`needs_review` → `approved` / `rejected`), blocking approval when math validation fails and requiring explicit justification for duplicate overrides or rejections.
+10. **Invoice History & Search:** Paginated, sortable table with full-text search and multi-criteria filtering.
+11. **CSV Export:** Accounting-ready `summary` and `line_items` CSV exports respecting active filters with CSV formula-injection neutralization.
+12. **Audit Events:** Append-only timeline tracking uploads, AI extractions, field-level edit diffs, validations, approvals, and rejections.
+13. **Safe Public Demo Mode:** Synthetic seeded invoices + interactive sample extraction + isolated browser sandbox with one-click reset.
+
+---
+
+## Technology Stack & $0 Cloud Infrastructure
+
+| Layer | Technology | Hosting / Tier |
+| :--- | :--- | :--- |
+| **Frontend** | React, TypeScript, Vite, Tailwind CSS, shadcn/ui, Lucide, Recharts | **Cloudflare Pages** (Free) |
+| **Backend** | Python 3.12, FastAPI, Pydantic v2, SQLAlchemy 2.0, Alembic | **Render** (Free Web Service, 512 MB RAM) |
+| **Database** | PostgreSQL 16 (`psycopg` v3) | **Neon** (Free Serverless Postgres, 1 GB) |
+| **AI Extraction** | Google Gemini API (`google-genai`, structured JSON schema) | **Google AI Studio** (Free Tier) |
+| **CI/CD & Repo** | GitHub + GitHub Actions | **GitHub** (Free) |
+
+---
+
+## Safe Public Demo Mode vs. Operator Mode
+
+| Capability | Public Demo Mode (Default) | Operator Mode (Passcode Sign-In) |
+| :--- | :--- | :--- |
+| Browse Dashboard, History, Audit Trail | Yes (seeded synthetic invoices) | Yes (live persistent workspace) |
+| Inspect Split-Screen Review + PDF/PNG | Yes (bundled synthetic assets) | Yes (uploaded documents in Neon) |
+| Try Sample AI Extraction | Yes (safe replay on 3 synthetic samples) | Yes + Arbitrary PDF/Image Upload |
+| Edit, Re-Validate, Approve, Reject | Yes (browser-local `sessionStorage` sandbox + Reset) | Yes (persisted in Neon PostgreSQL) |
+| Export CSV | Yes (reflects sandbox or seeded data) | Yes (live workspace data) |
+| Live Google Gemini API Calls | Blocked (protects quota & privacy) | Enabled |
+
+---
+
+## Documentation Index
+
+| Document | Purpose |
+| :--- | :--- |
+| [AGENTS.md](AGENTS.md) | Engineering rules, stack boundaries, and AI-agent operating instructions |
+| [docs/BRD.md](docs/BRD.md) | Business objectives, personas, business rules, scope, and assumptions |
+| [docs/PRD.md](docs/PRD.md) | Functional requirements, acceptance criteria, UX specs, and NFRs |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Modular monolith design, ADRs, component boundaries, and data flows |
+| [docs/DATABASE_DESIGN.md](docs/DATABASE_DESIGN.md) | PostgreSQL ERD, tables, types, constraints, indexes, and storage budget |
+| [docs/API_CONTRACT.md](docs/API_CONTRACT.md) | REST endpoints, request/response schemas, status codes, and auth headers |
+| [docs/USER_FLOWS.md](docs/USER_FLOWS.md) | End-to-end user journeys, state transitions, and failure flows |
+| [docs/SECURITY.md](docs/SECURITY.md) | Threat model, upload hardening, AI prompt safety, CSV & auth controls |
+| [docs/TEST_PLAN.md](docs/TEST_PLAN.md) | Unit, integration, frontend, and manual QA test strategy |
+| [docs/TASKS.md](docs/TASKS.md) | 3-day execution schedule, dependency graph, and task definitions |
+| [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | Zero-cost cloud provisioning, env vars, CI/CD, and troubleshooting |
+
+---
+
+## Local Development Setup
+
+### Prerequisites
+- **Python 3.12**
+- **Node.js 22+** & `npm`
+- **PostgreSQL 16+** (local instance or free Neon serverless database; backend `/api/v1/health` still starts cleanly and reports `database: "unavailable"` if PostgreSQL is not yet configured)
+
+### 1. Environment Files
+Copy the sanitized templates without committing `.env` files:
+- `backend/.env.example` → `backend/.env`
+- `frontend/.env.example` → `frontend/.env`
+
+### 2. Backend Setup & Run (`backend/`)
+```powershell
+cd backend
+py -V:Astral/CPython3.12.13 -m venv .venv   # On macOS/Linux: python3.12 -m venv .venv
+.\.venv\Scripts\pip.exe install -r requirements-dev.txt
+.\.venv\Scripts\ruff.exe check .
+.\.venv\Scripts\pytest.exe
+.\.venv\Scripts\uvicorn.exe app.main:app --reload --port 8000
+```
+API docs & health endpoint:
+- Health check: `http://localhost:8000/api/v1/health`
+- Swagger UI: `http://localhost:8000/docs`
+
+### 3. Frontend Setup & Run (`frontend/`)
+```powershell
+cd frontend
+npm install
+npx tsc --noEmit
+npm test
+npm run build
+npm run dev
+```
+Frontend dev server: `http://localhost:5173` (verifies live communication with `GET /api/v1/health`).
