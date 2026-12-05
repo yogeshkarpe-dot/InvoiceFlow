@@ -7,6 +7,7 @@ from app.models.enums import (
     ValidationStatus,
 )
 from app.models.invoice import Invoice, InvoiceDocument, InvoiceLineItem
+from app.models.user import PasswordResetToken, RefreshToken, User
 from app.models.vendor import Vendor
 
 __all__ = [
@@ -17,7 +18,10 @@ __all__ = [
     "InvoiceDocument",
     "InvoiceLineItem",
     "InvoiceStatus",
+    "PasswordResetToken",
+    "RefreshToken",
     "SourceType",
+    "User",
     "ValidationStatus",
     "Vendor",
 ]

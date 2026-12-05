@@ -5,15 +5,32 @@ from types import SimpleNamespace
 
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import create_engine, event
+from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.dialects.postgresql import UUID as PG_UUID
+from sqlalchemy.ext.compiler import compiles
+from sqlalchemy.orm import sessionmaker
+from sqlalchemy.pool import StaticPool
 
 from app.api.deps import get_gemini_provider
 from app.core.config import Settings, get_settings
 from app.core.rate_limit import rate_limiter
+from app.db.base import Base
 from app.db.session import get_db
 from app.demo.fixtures import resolve_samples_dir
 from app.main import create_app
 from app.schemas.extraction import ExtractedInvoiceData, ExtractedLineItem
 from app.services.extraction_provider import ExtractionProvider, ProviderExtractionOutput
+
+
+@compiles(PG_UUID, "sqlite")
+def _compile_pg_uuid_sqlite(type_, compiler, **kw):  # pragma: no cover - test shim
+    return "CHAR(36)"
+
+
+@compiles(JSONB, "sqlite")
+def _compile_jsonb_sqlite(type_, compiler, **kw):  # pragma: no cover - test shim
+    return "JSON"
 
 
 class _MockGeminiProvider(ExtractionProvider):
@@ -54,19 +71,58 @@ def _reset_rate_limiter() -> None:
     rate_limiter.reset()
 
 
+def _create_sqlite_session():
+    engine = create_engine(
+        "sqlite://",
+        connect_args={"check_same_thread": False},
+        poolclass=StaticPool,
+    )
+
+    @event.listens_for(engine, "connect")
+    def _enable_sqlite_fks(dbapi_connection, _):
+        dbapi_connection.create_function(
+            "char_length",
+            1,
+            lambda val: len(val) if val is not None else None,
+        )
+        cursor = dbapi_connection.cursor()
+        cursor.execute("PRAGMA foreign_keys=ON")
+        cursor.close()
+
+    saved_defaults = []
+    for table in Base.metadata.tables.values():
+        for col in table.columns:
+            if col.server_default is not None:
+                default_sql = str(getattr(col.server_default, "arg", ""))
+                if "gen_random_uuid" in default_sql or "::jsonb" in default_sql:
+                    saved_defaults.append((col, col.server_default))
+                    col.server_default = None
+    try:
+        Base.metadata.create_all(bind=engine)
+    finally:
+        for col, srv_def in saved_defaults:
+            col.server_default = srv_def
+
+    session_factory = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+    return session_factory(), engine
+
+
 def _build_test_client(settings: Settings, monkeypatch: pytest.MonkeyPatch) -> TestClient:
+    db, _engine = _create_sqlite_session()
     app = create_app()
     app.dependency_overrides[get_settings] = lambda: settings
     app.dependency_overrides[get_gemini_provider] = lambda: _MockGeminiProvider()
-    app.dependency_overrides[get_db] = lambda: object()
+    app.dependency_overrides[get_db] = lambda: db
 
     captured_calls: list[dict] = []
 
-    def fake_persist(db, *, upload, extraction, actor_label):
+    def fake_persist(db, *, upload, extraction, user_id, actor_type, actor_label):
         captured_calls.append(
             {
                 "upload": upload,
                 "extraction": extraction,
+                "user_id": user_id,
+                "actor_type": actor_type,
                 "actor_label": actor_label,
             }
         )
@@ -89,7 +145,6 @@ def _build_test_client(settings: Settings, monkeypatch: pytest.MonkeyPatch) -> T
 def test_public_cannot_trigger_live_gemini_extraction(monkeypatch: pytest.MonkeyPatch) -> None:
     prod_settings = Settings(
         APP_ENV="production",
-        OPERATOR_PASSCODE="strong-operator-pass",
         AUTH_SECRET="0123456789abcdef0123456789abcdef0123456789abcdef",
         ALLOW_LOCAL_DEV_UNAUTHENTICATED_EXTRACTION=True,  # ignored outside development!
     )
@@ -101,22 +156,43 @@ def test_public_cannot_trigger_live_gemini_extraction(monkeypatch: pytest.Monkey
         files={"file": ("northstar_clean.pdf", pdf_bytes, "application/pdf")},
     )
     assert resp.status_code == 401
-    assert resp.json()["error"]["code"] == "UNAUTHORIZED"
+    assert resp.json()["error"]["code"] == "AUTH_REQUIRED"
 
 
-def test_operator_login_and_protected_upload_extraction(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_user_register_login_and_protected_upload_extraction(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     settings = Settings(
         APP_ENV="production",
-        OPERATOR_PASSCODE="strong-operator-pass",
         AUTH_SECRET="0123456789abcdef0123456789abcdef0123456789abcdef",
+        TRUSTED_FRONTEND_BASE_URL="https://invoiceflow.pages.dev",
     )
     client = _build_test_client(settings, monkeypatch)
 
-    bad_login = client.post("/api/v1/auth/login", json={"passcode": "wrong"})
+    reg = client.post(
+        "/api/v1/auth/register",
+        json={
+            "full_name": "Alex Rivera",
+            "email": "Alex.Rivera@Example.com",
+            "password": "StrongPassword2026!",
+        },
+    )
+    assert reg.status_code == 201
+    assert "refresh_token" not in reg.json()
+    assert settings.REFRESH_COOKIE_NAME in reg.cookies
+
+    bad_login = client.post(
+        "/api/v1/auth/login",
+        json={"email": "alex.rivera@example.com", "password": "wrong-password1"},
+    )
     assert bad_login.status_code == 401
 
-    login = client.post("/api/v1/auth/login", json={"passcode": "strong-operator-pass"})
+    login = client.post(
+        "/api/v1/auth/login",
+        json={"email": "alex.rivera@example.com", "password": "StrongPassword2026!"},
+    )
     assert login.status_code == 200
+    assert "refresh_token" not in login.json()
     token = login.json()["access_token"]
 
     session_resp = client.get(
@@ -125,7 +201,8 @@ def test_operator_login_and_protected_upload_extraction(monkeypatch: pytest.Monk
     )
     assert session_resp.status_code == 200
     assert session_resp.json()["authenticated"] is True
-    assert session_resp.json()["mode"] == "operator"
+    assert session_resp.json()["mode"] == "user"
+    assert session_resp.json()["user"]["email"] == "alex.rivera@example.com"
 
     pdf_bytes = (resolve_samples_dir() / "northstar_clean.pdf").read_bytes()
     upload_resp = client.post(
@@ -160,6 +237,7 @@ def test_local_dev_unauthenticated_extraction_when_explicitly_enabled(
     )
     assert resp.status_code == 201
     assert resp.json()["metadata"]["provider"] == "gemini"
+    assert client.captured_persist_calls[0]["user_id"] is not None  # type: ignore[attr-defined]
 
 
 def test_demo_sample_endpoints_and_headers(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -197,7 +275,14 @@ def test_rate_limiting_enforced_on_login_and_upload(monkeypatch: pytest.MonkeyPa
     client = _build_test_client(settings, monkeypatch)
 
     for _ in range(5):
-        assert client.post("/api/v1/auth/login", json={"passcode": "wrong"}).status_code == 401
-    sixth_login = client.post("/api/v1/auth/login", json={"passcode": "wrong"})
+        resp = client.post(
+            "/api/v1/auth/login",
+            json={"email": "rate@example.com", "password": "wrongpassword1"},
+        )
+        assert resp.status_code == 401
+    sixth_login = client.post(
+        "/api/v1/auth/login",
+        json={"email": "rate@example.com", "password": "wrongpassword1"},
+    )
     assert sixth_login.status_code == 429
     assert sixth_login.json()["error"]["code"] == "RATE_LIMITED"

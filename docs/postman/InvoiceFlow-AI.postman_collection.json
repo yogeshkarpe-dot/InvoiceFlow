@@ -1,0 +1,974 @@
+{
+  "info": {
+    "_postman_id": "a7f8c310-1b2e-4f91-9b6c-90a2d4f0c111",
+    "name": "InvoiceFlow AI — Backend Verification Collection",
+    "description": "End-to-end backend verification collection covering all 13 phases: Health, Authentication, User Profile, Invoice Upload, Extraction, Validation, Duplicate Detection, Approval & Rejection, Dashboard, CSV Export, Audit History, Demo Workspace, and Negative / Workspace Isolation Tests.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01. Health",
+      "item": [
+        {
+          "name": "01.1 Health Check (200 OK)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}{{api_prefix}}/health",
+            "description": "Verifies FastAPI liveness, PostgreSQL connectivity (`database: 'ok'`), seeded synthetic demo data (`demo_seeded: true`), and Gemini key readiness. No auth required."
+          },
+          "response": []
+        },
+        {
+          "name": "01.2 OpenAPI Specification (200 OK)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/openapi.json",
+            "description": "Verifies generated OpenAPI 3.1 schema is served without leaking runtime credentials."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "02. Authentication",
+      "item": [
+        {
+          "name": "02.1 Session Status — Anonymous Demo Mode (200 OK)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}{{api_prefix}}/auth/session",
+            "description": "Checks session without Bearer header. Expected: `{ authenticated: false, mode: 'demo', user: null }`."
+          },
+          "response": []
+        },
+        {
+          "name": "02.2 Register User A (201 Created)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const body = pm.response.json();",
+                  "  pm.environment.set('access_token', body.access_token || '');",
+                  "  const csrf = pm.cookies.get('invoiceflow_csrf_token');",
+                  "  if (csrf) pm.environment.set('csrf_token', csrf);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"{{user_a_name}}\",\n  \"email\": \"{{user_a_email}}\",\n  \"password\": \"{{user_a_password}}\"\n}"
+            },
+            "url": "{{base_url}}{{api_prefix}}/auth/register",
+            "description": "Registers User A using env password. Returns short-lived PyJWT `access_token` in JSON (stored in app memory / Postman env), sets HttpOnly `invoiceflow_refresh_token` (`Path=/api/v1/auth`) + `invoiceflow_csrf_token` cookies. Expected: `201 Created` (or `409 EMAIL_ALREADY_REGISTERED` if re-run)."
+          },
+          "response": []
+        },
+        {
+          "name": "02.3 Login User A (200 OK)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const body = pm.response.json();",
+                  "  pm.environment.set('access_token', body.access_token || '');",
+                  "  const csrf = pm.cookies.get('invoiceflow_csrf_token');",
+                  "  if (csrf) pm.environment.set('csrf_token', csrf);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{user_a_email}}\",\n  \"password\": \"{{user_a_password}}\"\n}"
+            },
+            "url": "{{base_url}}{{api_prefix}}/auth/login",
+            "description": "Prerequisite: `02.2 Register User A`. Authenticates with Argon2id and issues PyJWT access token + HttpOnly refresh cookie."
+          },
+          "response": []
+        },
+        {
+          "name": "02.4 Session Status — Authenticated User A (200 OK)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": "{{base_url}}{{api_prefix}}/auth/session",
+            "description": "Prerequisite: `02.3 Login User A`. Expected: `{ authenticated: true, mode: 'user', user: { ... } }`."
+          },
+          "response": []
+        },
+        {
+          "name": "02.5 Refresh Session Token Rotation (200 OK)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const body = pm.response.json();",
+                  "  pm.environment.set('access_token', body.access_token || '');",
+                  "  const csrf = pm.cookies.get('invoiceflow_csrf_token');",
+                  "  if (csrf) pm.environment.set('csrf_token', csrf);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Origin", "value": "{{frontend_origin}}" },
+              { "key": "X-CSRF-Token", "value": "{{csrf_token}}" }
+            ],
+            "url": "{{base_url}}{{api_prefix}}/auth/refresh",
+            "description": "Prerequisite: `02.2`/`02.3` cookie in Postman Cookie Jar + `{{csrf_token}}`. Rotates HttpOnly refresh cookie atomically and returns a fresh PyJWT `access_token`."
+          },
+          "response": []
+        },
+        {
+          "name": "02.6 Forgot Password — Anti-Enumeration (200 OK)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{user_a_email}}\"\n}"
+            },
+            "url": "{{base_url}}{{api_prefix}}/auth/forgot-password",
+            "description": "Always returns uniform `200 OK` without exposing account existence or reset token. Dispatches via SMTP if configured or non-production dev outbox otherwise."
+          },
+          "response": []
+        },
+        {
+          "name": "02.7 Reset Password with Single-Use Token (200 OK)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"{{reset_token}}\",\n  \"new_password\": \"{{user_a_new_password}}\"\n}"
+            },
+            "url": "{{base_url}}{{api_prefix}}/auth/reset-password",
+            "description": "Prerequisite: set `{{reset_token}}` from SMTP email or local dev outbox after `02.6`. Consumes single-use token, increments `token_version`, revokes all refresh tokens, clears auth cookies."
+          },
+          "response": []
+        },
+        {
+          "name": "02.8 Logout Current or All Sessions (200 OK)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Origin", "value": "{{frontend_origin}}" },
+              { "key": "X-CSRF-Token", "value": "{{csrf_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"revoke_all\": false\n}"
+            },
+            "url": "{{base_url}}{{api_prefix}}/auth/logout",
+            "description": "Revokes current refresh cookie (or all sessions + bumps `token_version` when `revoke_all: true`) and clears auth/CSRF cookies. Re-run `02.3 Login User A` before executing subsequent folders if you invoke logout."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "03. User Profile",
+      "item": [
+        {
+          "name": "03.1 Get Authenticated User Profile (200 OK)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": "{{base_url}}{{api_prefix}}/auth/profile",
+            "description": "Prerequisite: valid `{{access_token}}` from `02.3`."
+          },
+          "response": []
+        },
+        {
+          "name": "03.2 Update User Display Name (200 OK)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"{{user_a_name}} CPA\"\n}"
+            },
+            "url": "{{base_url}}{{api_prefix}}/auth/profile",
+            "description": "Prerequisite: valid `{{access_token}}`. Updates `full_name` and logs `auth.profile_updated` audit event."
+          },
+          "response": []
+        },
+        {
+          "name": "03.3 Change Password & Rotate Active Session (200 OK)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const body = pm.response.json();",
+                  "  pm.environment.set('access_token', body.access_token || '');",
+                  "  const csrf = pm.cookies.get('invoiceflow_csrf_token');",
+                  "  if (csrf) pm.environment.set('csrf_token', csrf);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"current_password\": \"{{user_a_password}}\",\n  \"new_password\": \"{{user_a_new_password}}\"\n}"
+            },
+            "url": "{{base_url}}{{api_prefix}}/auth/change-password",
+            "description": "Prerequisite: `{{user_a_password}}` and `{{user_a_new_password}}` populated in Postman environment. Bumps `token_version`, revokes old refresh tokens, rotates active session cookies/token, and logs `auth.password_changed`."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "04. Invoice Upload",
+      "item": [
+        {
+          "name": "04.1 Upload Primary Synthetic PDF Invoice (201 Created)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const body = pm.response.json();",
+                  "  pm.environment.set('invoice_id', body.invoice_id || '');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "samples/northstar_clean.pdf",
+                  "description": "Select a synthetic PDF/PNG/JPEG (e.g. repo `samples/northstar_clean.pdf`). Requires server `GEMINI_API_KEY`."
+                }
+              ]
+            },
+            "url": "{{base_url}}{{api_prefix}}/invoices/upload",
+            "description": "Prerequisite: valid `{{access_token}}` + configured `GEMINI_API_KEY` on backend. Captures `{{invoice_id}}`. Expected: `201 Created` (`persisted_original_file: false`)."
+          },
+          "response": []
+        },
+        {
+          "name": "04.2 Upload Secondary Synthetic PDF for Reject Flow (201 Created)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const body = pm.response.json();",
+                  "  pm.environment.set('reject_invoice_id', body.invoice_id || '');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "samples/apex_freight_missing_tax.pdf"
+                }
+              ]
+            },
+            "url": "{{base_url}}{{api_prefix}}/invoices/upload",
+            "description": "Uploads a distinct invoice (`samples/apex_freight_missing_tax.pdf`) stored into `{{reject_invoice_id}}` for rejection/delete regression."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "05. Extraction",
+      "item": [
+        {
+          "name": "05.1 List User Workspace Invoices (200 OK)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}{{api_prefix}}/invoices?page=1&page_size=20&sort_by=created_at&sort_dir=desc",
+              "host": ["{{base_url}}{{api_prefix}}"],
+              "path": ["invoices"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "page_size", "value": "20" },
+                { "key": "sort_by", "value": "created_at" },
+                { "key": "sort_dir", "value": "desc" }
+              ]
+            },
+            "description": "Lists strictly User A's isolated live invoices (`is_demo=false AND user_id=me`)."
+          },
+          "response": []
+        },
+        {
+          "name": "05.2 Get Invoice Detail & Extracted Line Items (200 OK)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": "{{base_url}}{{api_prefix}}/invoices/{{invoice_id}}",
+            "description": "Prerequisite: `04.1` (`{{invoice_id}}`). Returns `raw_extraction_json`, `line_items`, `validation_issues`, `duplicate_details`, and `audit_events`."
+          },
+          "response": []
+        },
+        {
+          "name": "05.3 Get Invoice Document — MVP Policy Check (501 / 200)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": "{{base_url}}{{api_prefix}}/invoices/{{invoice_id}}/document",
+            "description": "Checks binary persistence guard. For live MVP uploads without persisted bytes, expected is `501 DOCUMENT_PERSISTENCE_DISABLED` (after ownership verification)."
+          },
+          "response": []
+        },
+        {
+          "name": "05.4 Edit Extracted Invoice Fields & Line Items (200 OK)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vendor_name\": \"Northstar Cloud Hosting LLC\",\n  \"currency\": \"USD\",\n  \"subtotal_amount\": \"1200.00\",\n  \"tax_amount\": \"120.00\",\n  \"discount_amount\": \"0.00\",\n  \"total_amount\": \"1320.00\",\n  \"review_notes\": \"Verified billing units and tax schedule during manual QA.\",\n  \"line_items\": [\n    {\n      \"line_order\": 1,\n      \"description\": \"Managed Kubernetes Cluster - Nov 2026\",\n      \"quantity\": \"1.0000\",\n      \"unit_price\": \"1200.0000\",\n      \"tax_amount\": \"120.00\",\n      \"line_total\": \"1200.00\"\n    }\n  ]\n}"
+            },
+            "url": "{{base_url}}{{api_prefix}}/invoices/{{invoice_id}}",
+            "description": "Prerequisite: `{{invoice_id}}` still in `needs_review` or `failed`. Updates header/lines, runs deterministic `Decimal` validation + duplicate check, and records `invoice.updated` field diff."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "06. Validation",
+      "item": [
+        {
+          "name": "06.1 Re-Run Deterministic Validation & Duplicate Check (200 OK)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": "{{base_url}}{{api_prefix}}/invoices/{{invoice_id}}/validate",
+            "description": "Prerequisite: `{{invoice_id}}` not yet finalized (`409 CONFLICT` once approved/rejected). Recomputes deterministic math checks and logs `invoice.validated`."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "07. Duplicate Detection",
+      "item": [
+        {
+          "name": "07.1 Upload Exact File Under New Filename/Invoice# or Detect Duplicate",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const body = pm.response.json();",
+                  "  pm.environment.set('duplicate_invoice_id', body.invoice_id || '');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "samples/northstar_clean.pdf"
+                }
+              ]
+            },
+            "url": "{{base_url}}{{api_prefix}}/invoices/upload",
+            "description": "Prerequisite: `04.1`. Re-uploading identical `samples/northstar_clean.pdf`: if Gemini extracts identical active vendor + invoice number, PG partial unique index returns `409 CONFLICT`. If uploaded with a distinct invoice number (e.g. edited first on `04.1`), creates `{{duplicate_invoice_id}}` with `duplicate_status: 'potential_duplicate'` (`exact_file_duplicate`)."
+          },
+          "response": []
+        },
+        {
+          "name": "07.2 Upload Multi-Page Draft for Delete Test (201 Created)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const body = pm.response.json();",
+                  "  pm.environment.set('draft_invoice_id', body.invoice_id || '');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "samples/metro_electric_2page.pdf"
+                }
+              ]
+            },
+            "url": "{{base_url}}{{api_prefix}}/invoices/upload",
+            "description": "Uploads `samples/metro_electric_2page.pdf` and captures `{{draft_invoice_id}}` for delete regression (`08.4`)."
+          },
+          "response": []
+        },
+        {
+          "name": "07.3 Re-Validate Duplicate Match Status (200 OK)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": "{{base_url}}{{api_prefix}}/invoices/{{duplicate_invoice_id}}/validate",
+            "description": "Prerequisite: `{{duplicate_invoice_id}}`. Re-checks exact SHA-256, vendor+invoice#, and ±3 day near-duplicate signals."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "08. Approval and Rejection",
+      "item": [
+        {
+          "name": "08.1 Approve Clean Invoice (200 OK / Idempotent Replay)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"notes\": \"Approved after math and vendor verification.\",\n  \"confirm_duplicate_override\": false\n}"
+            },
+            "url": "{{base_url}}{{api_prefix}}/invoices/{{invoice_id}}/approve",
+            "description": "Prerequisite: `{{invoice_id}}` passes deterministic math validation. Calling a second time returns `200 OK` idempotently without duplicating `invoice.approved` audit events."
+          },
+          "response": []
+        },
+        {
+          "name": "08.2 Approve Duplicate Invoice with Explicit Override (200 OK)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"notes\": \"Re-billed under updated addendum.\",\n  \"confirm_duplicate_override\": true,\n  \"duplicate_override_reason\": \"Confirmed separate billing period with vendor AP team.\"\n}"
+            },
+            "url": "{{base_url}}{{api_prefix}}/invoices/{{duplicate_invoice_id}}/approve",
+            "description": "Prerequisite: `{{duplicate_invoice_id}}` flagged `potential_duplicate`. Requires `confirm_duplicate_override: true` and `duplicate_override_reason` (>= 5 chars)."
+          },
+          "response": []
+        },
+        {
+          "name": "08.3 Reject Invoice with Mandatory Reason (200 OK)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rejection_reason\": \"Tax amount missing and unverified line total mismatch.\"\n}"
+            },
+            "url": "{{base_url}}{{api_prefix}}/invoices/{{reject_invoice_id}}/reject",
+            "description": "Prerequisite: `{{reject_invoice_id}}` in `needs_review` or `failed`. Transitions status to `rejected` and emits `invoice.rejected`."
+          },
+          "response": []
+        },
+        {
+          "name": "08.4 Delete Non-Finalized Draft Invoice (204 No Content)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": "{{base_url}}{{api_prefix}}/invoices/{{draft_invoice_id}}",
+            "description": "Prerequisite: `{{draft_invoice_id}}` (`07.2`). Deletes draft/pending invoice and writes standalone `invoice.deleted` audit record (`invoice_id=null`)."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "09. Dashboard",
+      "item": [
+        {
+          "name": "09.1 Workspace Dashboard Summary (200 OK)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}{{api_prefix}}/dashboard/summary?currency=USD",
+              "host": ["{{base_url}}{{api_prefix}}"],
+              "path": ["dashboard", "summary"],
+              "query": [
+                { "key": "currency", "value": "USD" }
+              ]
+            },
+            "description": "Returns KPIs, monthly spend, status breakdown, top vendors, and attention queue scoped strictly to User A's workspace."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "10. Export",
+      "item": [
+        {
+          "name": "10.1 Export Invoices CSV — Summary Mode (200 OK)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}{{api_prefix}}/invoices/export.csv?export_mode=summary",
+              "host": ["{{base_url}}{{api_prefix}}"],
+              "path": ["invoices", "export.csv"],
+              "query": [
+                { "key": "export_mode", "value": "summary" }
+              ]
+            },
+            "description": "Exports CWE-1236 formula-safe summary CSV for User A (`text/csv`, `X-Content-Type-Options: nosniff`)."
+          },
+          "response": []
+        },
+        {
+          "name": "10.2 Export Invoices CSV — Line Items Mode (200 OK)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}{{api_prefix}}/invoices/export.csv?export_mode=line_items",
+              "host": ["{{base_url}}{{api_prefix}}"],
+              "path": ["invoices", "export.csv"],
+              "query": [
+                { "key": "export_mode", "value": "line_items" }
+              ]
+            },
+            "description": "Exports CWE-1236 formula-safe line-item CSV rows scoped to User A."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "11. Audit History",
+      "item": [
+        {
+          "name": "11.1 Get Per-Invoice Audit Trail (200 OK)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": "{{base_url}}{{api_prefix}}/invoices/{{invoice_id}}/audit-events",
+            "description": "Returns chronological audit events strictly for User A's `{{invoice_id}}`."
+          },
+          "response": []
+        },
+        {
+          "name": "11.2 Get Workspace Audit Log (200 OK)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}{{api_prefix}}/audit-events?page=1&page_size=30",
+              "host": ["{{base_url}}{{api_prefix}}"],
+              "path": ["audit-events"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "page_size", "value": "30" }
+              ]
+            },
+            "description": "Returns workspace audit log including `auth.*`, invoice lifecycle events, and `invoice.deleted` records."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "12. Demo Workspace",
+      "item": [
+        {
+          "name": "12.1 List Synthetic Demo Samples (200 OK)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}{{api_prefix}}/demo/samples",
+            "description": "Publicly lists the 4 synthetic invoice fixtures (`northstar-clean`, `cascade-supply-eur`, `metro-multipage`, `apex-missing-tax`)."
+          },
+          "response": []
+        },
+        {
+          "name": "12.2 Extract Synthetic Sample — Cascade EUR (200 OK)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sample_key\": \"cascade-supply-eur\"\n}"
+            },
+            "url": "{{base_url}}{{api_prefix}}/demo/extract-sample",
+            "description": "Executes `DemoExtractionProvider` without calling Gemini or mutating DB."
+          },
+          "response": []
+        },
+        {
+          "name": "12.3 Stateless Demo Sandbox Validation (200 OK)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vendor_name\": \"Apex Freight & Customs Co.\",\n  \"invoice_number\": \"INV-APX-900\",\n  \"invoice_date\": \"2026-11-28\",\n  \"currency\": \"USD\",\n  \"subtotal_amount\": \"1300.00\",\n  \"tax_amount\": null,\n  \"total_amount\": \"1300.00\",\n  \"line_items\": [\n    {\n      \"line_order\": 1,\n      \"description\": \"Container Drayage Fee\",\n      \"quantity\": \"1.0000\",\n      \"unit_price\": \"1300.0000\",\n      \"line_total\": \"1300.00\"\n    }\n  ]\n}"
+            },
+            "url": "{{base_url}}{{api_prefix}}/demo/validate-sandbox",
+            "description": "Runs stateless pure-Python `Decimal` math verification without persisting DB changes."
+          },
+          "response": []
+        },
+        {
+          "name": "12.4 Get Demo Dashboard Summary (200 OK)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}{{api_prefix}}/demo/dashboard/summary",
+            "description": "Public read-only summary strictly over `is_demo=true AND user_id IS NULL` rows."
+          },
+          "response": []
+        },
+        {
+          "name": "12.5 List Seeded Demo Invoices (200 OK)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const items = pm.response.json().items || [];",
+                  "  if (items.length > 0) pm.environment.set('demo_invoice_id', items[0].id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}{{api_prefix}}/demo/invoices",
+            "description": "Lists seeded synthetic demo rows and saves first `{{demo_invoice_id}}`."
+          },
+          "response": []
+        },
+        {
+          "name": "12.6 Get Demo Invoice Detail (200 OK)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}{{api_prefix}}/demo/invoices/{{demo_invoice_id}}",
+            "description": "Prerequisite: `12.5`. Reads synthetic demo detail cleanly."
+          },
+          "response": []
+        },
+        {
+          "name": "12.7 Get Demo Invoice Audit Events (200 OK)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}{{api_prefix}}/demo/invoices/{{demo_invoice_id}}/audit-events",
+            "description": "Prerequisite: `12.5`. Reads demo invoice audit trail."
+          },
+          "response": []
+        },
+        {
+          "name": "12.8 Get Global Demo Audit Events (200 OK)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}{{api_prefix}}/demo/audit-events",
+            "description": "Lists synthetic audit events strictly scoped to `is_demo=true`."
+          },
+          "response": []
+        },
+        {
+          "name": "12.9 Stream Safe Demo Asset PDF (200 OK)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}{{api_prefix}}/demo/assets/cascade-supply-eur",
+            "description": "Verify headers `X-Content-Type-Options: nosniff` and `Content-Security-Policy: default-src 'none'; sandbox`."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "13. Negative and Isolation Tests",
+      "item": [
+        {
+          "name": "13.1 Unauthenticated Live Invoices Blocked (401 AUTH_REQUIRED)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}{{api_prefix}}/invoices",
+            "description": "Expected: `401 AUTH_REQUIRED`."
+          },
+          "response": []
+        },
+        {
+          "name": "13.2 Refresh Rejected Without X-CSRF-Token (403 CSRF_VALIDATION_FAILED)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Origin", "value": "{{frontend_origin}}" }
+            ],
+            "url": "{{base_url}}{{api_prefix}}/auth/refresh",
+            "description": "Expected: `403 CSRF_VALIDATION_FAILED` when `X-CSRF-Token` header is omitted."
+          },
+          "response": []
+        },
+        {
+          "name": "13.3 Refresh Rejected From Untrusted Origin (403 CSRF_VALIDATION_FAILED)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Origin", "value": "https://evil-attacker.invalid" },
+              { "key": "X-CSRF-Token", "value": "{{csrf_token}}" }
+            ],
+            "url": "{{base_url}}{{api_prefix}}/auth/refresh",
+            "description": "Expected: `403 CSRF_VALIDATION_FAILED`."
+          },
+          "response": []
+        },
+        {
+          "name": "13.4 Register / Login User B for Isolation Matrix (201 / 200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201 || pm.response.code === 200) {",
+                  "  pm.environment.set('user_b_access_token', pm.response.json().access_token || '');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"{{user_b_name}}\",\n  \"email\": \"{{user_b_email}}\",\n  \"password\": \"{{user_b_password}}\"\n}"
+            },
+            "url": "{{base_url}}{{api_prefix}}/auth/register",
+            "description": "Creates User B in an independent workspace without touching User A's records."
+          },
+          "response": []
+        },
+        {
+          "name": "13.5 Cross-User Access Blocked — User B -> User A Invoice (404 INVOICE_NOT_FOUND)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{user_b_access_token}}" }
+            ],
+            "url": "{{base_url}}{{api_prefix}}/invoices/{{invoice_id}}",
+            "description": "Prerequisite: `04.1` & `13.4`. Expected: `404 INVOICE_NOT_FOUND` (zero cross-tenant existence leakage)."
+          },
+          "response": []
+        },
+        {
+          "name": "13.6 Cross-User Mutation Blocked — User B PATCH User A Invoice (404)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{user_b_access_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"review_notes\": \"Cross-tenant tamper attempt\"\n}"
+            },
+            "url": "{{base_url}}{{api_prefix}}/invoices/{{invoice_id}}",
+            "description": "Expected: `404 INVOICE_NOT_FOUND`."
+          },
+          "response": []
+        },
+        {
+          "name": "13.7 Cross-Workspace Access Blocked — Demo ID via /invoices (404)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": "{{base_url}}{{api_prefix}}/invoices/{{demo_invoice_id}}",
+            "description": "Prerequisite: `12.5`. Expected: `404 INVOICE_NOT_FOUND` even for valid `is_demo=true` UUID."
+          },
+          "response": []
+        },
+        {
+          "name": "13.8 Immutable Terminal State Guard — Mutate Approved Invoice (409 CONFLICT)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"review_notes\": \"Late mutation attempt after approval\"\n}"
+            },
+            "url": "{{base_url}}{{api_prefix}}/invoices/{{invoice_id}}",
+            "description": "Prerequisite: `08.1` approved `{{invoice_id}}`. Expected: `409 CONFLICT`."
+          },
+          "response": []
+        },
+        {
+          "name": "13.9 Invalid UUID Path Rejected Cleanly (422 VALIDATION_ERROR)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": "{{base_url}}{{api_prefix}}/invoices/not-a-valid-uuid",
+            "description": "Expected: `422 VALIDATION_ERROR` with sanitized JSON envelope."
+          },
+          "response": []
+        },
+        {
+          "name": "13.10 Reject Short Reason Fails Validation (422 VALIDATION_ERROR)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rejection_reason\": \"no\"\n}"
+            },
+            "url": "{{base_url}}{{api_prefix}}/invoices/{{invoice_id}}/reject",
+            "description": "Expected: `422 VALIDATION_ERROR` because rejection_reason requires >= 5 chars."
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

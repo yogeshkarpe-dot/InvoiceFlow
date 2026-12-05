@@ -10,8 +10,8 @@
 
 ```text
 GitHub Repository (main branch)
- ├──► Cloudflare Pages (Auto-deploy frontend/ -> static dist/)
- │      VITE_API_BASE_URL=https://<your-render-service>.onrender.com/api/v1
+ ├──► Cloudflare Pages (Auto-deploy frontend/ -> static dist/ + Pages Functions same-origin proxy)
+ │      └── functions/api/[[path]].ts proxies /api/* -> https://<your-render-service>.onrender.com/api/*
  │
  └──► Render Free Web Service (Auto-deploy backend/ -> Python 3.12)
         ├── Connects via SSL to Neon Free PostgreSQL (DATABASE_URL)
@@ -26,8 +26,8 @@ GitHub Repository (main branch)
 | :--- | :--- | :--- |
 | **Render Web Service** | `512 MB` RAM, fractional CPU, ephemeral disk, **sleeps after 15 min idle**, `750 hrs/mo` | Single Uvicorn worker (`--workers 1`), no local file reliance, frontend cold-start wake banner |
 | **Neon PostgreSQL** | `1 GB` storage, `100 CU-hours/mo`, **scales to zero after 5 min idle** | `5 MB` max upload, `500 MB` aggregate document soft guard, `pool_pre_ping=True`, `pool_recycle=300` |
-| **Cloudflare Pages** | `500 builds/mo`, `25 MiB/file`, unlimited static bandwidth | Pure static Vite SPA build (`dist/`); zero Pages Functions needed |
-| **Google Gemini API** | ~10–15 RPM, ~500 RPD free quota (model-dependent) | Public Demo Mode never calls Gemini; Operator upload rate-limited to `10/min`; inline `Part.from_bytes` |
+| **Cloudflare Pages** | `500 builds/mo`, `25 MiB/file`, `100,000` free Workers/Pages Functions req/day | Static Vite SPA (`dist/`) + same-origin Pages Function proxy (`/api/*`) for first-party `HttpOnly` refresh cookies without custom domains |
+| **Google Gemini API** | ~10–15 RPM, ~500 RPD free quota (model-dependent) | Public Demo Mode never calls Gemini; authenticated upload rate-limited to `10/min/user`; inline `Part.from_bytes` |
 | **GitHub Actions** | Unlimited free CI on public repos (2,000 min/mo private) | Fast lint + unit tests + `tsc` + Vite build workflow |
 
 ---
@@ -64,23 +64,31 @@ GitHub Repository (main branch)
    - `GEMINI_API_KEY=<secret>`
    - `GEMINI_MODEL=gemini-2.5-flash`
    - `AUTH_SECRET=<random-64-char-hex-secret>`
+   - `JWT_ISSUER=invoiceflow-api`
+   - `JWT_AUDIENCE=invoiceflow-spa`
    - `ACCESS_TOKEN_TTL_SECONDS=900`
    - `REFRESH_TOKEN_TTL_SECONDS=604800`
    - `PASSWORD_RESET_TOKEN_TTL_SECONDS=1800`
-   - `FRONTEND_BASE_URL=https://<your-site>.pages.dev`
+   - `TRUSTED_FRONTEND_BASE_URL=https://<your-site>.pages.dev`
+   - `TRUSTED_ORIGINS=https://<your-site>.pages.dev`
+   - `COOKIE_SAMESITE=lax`
+   - `COOKIE_SECURE=true` *(auto-enabled whenever `APP_ENV` is not `development`/`test`)*
    - Optional free SMTP relay (for live password reset emails): `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM`
    - `CORS_ORIGINS=https://<your-site>.pages.dev`
    - `MAX_UPLOAD_BYTES=5242880`
    - `MAX_LIVE_STORAGE_BYTES=524288000`
    - `AUTO_SEED_DEMO_ON_STARTUP=true` *(or run `python -m app.demo.seed` manually once; keeping idempotent startup check guarantees demo rows always exist after fresh deploys!)*
 
-### Step 4: Cloudflare Pages (`frontend/`)
+### Step 4: Cloudflare Pages (`frontend/`) & Same-Origin API Proxy
 1. Connect GitHub repo → **Pages** → **Root Directory:** `frontend`.
 2. **Build Command:** `npm ci && npm run build`
 3. **Build Output Directory:** `dist`
-4. **Environment Variables:**
-   - `VITE_API_BASE_URL=https://<your-render-service>.onrender.com/api/v1`
-5. Ensure SPA fallback works cleanly on direct route refresh (`/invoices/:id`): Cloudflare Pages automatically serves `index.html` for missing paths when no custom `404.html` exists; verify `/invoices` reload works after deploy.
+4. **Same-Origin Pages Function Proxy Plan (`frontend/functions/api/[[path]].ts`):**
+   - Configure Pages environment variable `BACKEND_ORIGIN=https://<your-render-service>.onrender.com`.
+   - Frontend calls relative `/api/v1/...` on the same `https://<your-site>.pages.dev` origin, and Pages Functions proxies the request (`Cookie`, `Set-Cookie`, `Authorization`, `X-CSRF-Token`, `Origin`) upstream to `BACKEND_ORIGIN` on Cloudflare's free tier (`100,000 req/day`). Zero purchased domain is needed while preserving first-party `HttpOnly; SameSite=Lax; Secure` refresh cookies!
+   - *(Local dev `vite.config.ts` dev-server proxy maps `/api` → `http://localhost:8000` with the exact same same-origin cookie behavior.)*
+5. **Frontend Environment Variable (optional override for split-origin local tooling):** `VITE_API_BASE_URL=/api/v1` (or explicit URL in standalone non-cookie tests).
+6. Ensure SPA fallback works cleanly on direct route refresh (`/invoices/:id`): Cloudflare Pages automatically serves `index.html` for missing non-`/api/*` paths when no custom `404.html` exists; verify `/invoices` reload works after deploy.
 
 ### Step 5: GitHub Actions CI (`.github/workflows/ci.yml`)
 Runs on every push & PR to `main`:
@@ -104,10 +112,17 @@ GEMINI_MODEL=gemini-2.5-flash
 GEMINI_TIMEOUT_MS=30000
 GEMINI_MAX_RETRIES=1
 AUTH_SECRET=replace-with-64-char-random-hex
+JWT_ISSUER=invoiceflow-api
+JWT_AUDIENCE=invoiceflow-spa
 ACCESS_TOKEN_TTL_SECONDS=900
 REFRESH_TOKEN_TTL_SECONDS=604800
 PASSWORD_RESET_TOKEN_TTL_SECONDS=1800
-FRONTEND_BASE_URL=http://localhost:5173
+TRUSTED_FRONTEND_BASE_URL=http://localhost:5173
+TRUSTED_ORIGINS=http://localhost:5173,http://127.0.0.1:5173
+COOKIE_SAMESITE=lax
+COOKIE_SECURE=
+REFRESH_COOKIE_NAME=invoiceflow_refresh_token
+CSRF_COOKIE_NAME=invoiceflow_csrf_token
 SMTP_HOST=
 SMTP_PORT=587
 SMTP_USER=

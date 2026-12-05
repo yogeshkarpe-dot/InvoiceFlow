@@ -22,18 +22,23 @@ from app.models.enums import utc_now
 
 if TYPE_CHECKING:
     from app.models.invoice import Invoice
+    from app.models.user import User
 
 
 class AuditEvent(Base):
-    """Append-only operational ledger tracking invoice lifecycle actions and edits."""
+    """Append-only operational and security ledger partitioned by workspace."""
 
     __tablename__ = "audit_events"
     __table_args__ = (
         CheckConstraint(
-            "actor_type IN ('operator','system','demo_seed')",
+            "(is_demo = true AND user_id IS NULL) OR (is_demo = false AND user_id IS NOT NULL)",
+            name="ck_audit_events_workspace_owner",
+        ),
+        CheckConstraint(
+            "actor_type IN ('user','operator','system','demo_seed')",
             name="ck_audit_events_actor_type",
         ),
-        Index("ix_audit_events_demo_created", "is_demo", text("created_at DESC")),
+        Index("ix_audit_events_workspace_created", "is_demo", "user_id", text("created_at DESC")),
         Index("ix_audit_events_invoice_created", "invoice_id", text("created_at DESC")),
     )
 
@@ -54,6 +59,11 @@ class AuditEvent(Base):
         default=False,
         server_default=text("false"),
     )
+    user_id: Mapped[uuid.UUID | None] = mapped_column(
+        PG_UUID(as_uuid=True),
+        ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=True,
+    )
     event_type: Mapped[str] = mapped_column(String(64), nullable=False)
     actor_type: Mapped[str] = mapped_column(String(32), nullable=False)
     actor_label: Mapped[str] = mapped_column(String(128), nullable=False)
@@ -71,4 +81,5 @@ class AuditEvent(Base):
         server_default=func.now(),
     )
 
+    user: Mapped["User | None"] = relationship(back_populates="audit_events")
     invoice: Mapped["Invoice | None"] = relationship(back_populates="audit_events")

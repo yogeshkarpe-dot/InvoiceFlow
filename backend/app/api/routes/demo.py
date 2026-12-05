@@ -1,12 +1,17 @@
 import uuid
-from typing import Annotated
+from datetime import date
+from decimal import Decimal
+from typing import Annotated, Literal
 
-from fastapi import APIRouter, Depends, Request, Response, status
+from fastapi import APIRouter, Depends, Query, Request, Response, status
+from sqlalchemy.orm import Session
 
 from app.api.deps import get_demo_provider
 from app.core.errors import AppError
 from app.core.rate_limit import get_client_ip, rate_limiter
+from app.db.session import get_db
 from app.demo.fixtures import DEMO_FIXTURES, load_fixture_bytes
+from app.schemas.dashboard import DashboardSummaryResponse
 from app.schemas.extraction import (
     DemoSampleListResponse,
     DemoSampleSummary,
@@ -15,12 +20,28 @@ from app.schemas.extraction import (
     ExtractionResponse,
 )
 from app.schemas.invoice import (
+    AuditEventListResponse,
+    AuditEventResponse,
+    GlobalAuditEventListResponse,
+    InvoiceDetailResponse,
+    InvoiceListResponse,
+    PaginationMeta,
     SandboxComputedResponse,
     SandboxValidateRequest,
     SandboxValidateResponse,
     ValidationIssueResponse,
 )
+from app.services.audit_service import list_workspace_audit_events
+from app.services.dashboard_service import get_dashboard_summary
 from app.services.demo_extractor import DemoExtractionProvider
+from app.services.invoice_workflow import (
+    InvoiceListFilters,
+    list_invoice_audit_events,
+    list_invoices_for_workspace,
+    load_invoice_for_workspace,
+    to_invoice_detail_response,
+    to_invoice_summary_item,
+)
 from app.services.validation import (
     ValidationInvoiceInput,
     ValidationLineInput,
@@ -152,7 +173,7 @@ def validate_demo_sandbox(
     return SandboxValidateResponse(
         validation_status=outcome.validation_status,
         validation_issues=[
-            ValidationIssueResponse.model_validate(issue.to_dict()) for issue in outcome.issues
+            ValidationIssueResponse.model_validate(item) for item in outcome.issues_as_dicts()
         ],
         computed=SandboxComputedResponse(
             line_items_sum=outcome.line_items_sum,
@@ -161,23 +182,160 @@ def validate_demo_sandbox(
     )
 
 
+@router.get("/dashboard/summary", response_model=DashboardSummaryResponse)
+def get_demo_dashboard_summary(
+    db: Annotated[Session, Depends(get_db)],
+    currency: Annotated[str | None, Query(min_length=3, max_length=3)] = None,
+) -> DashboardSummaryResponse:
+    """Return read-only synthetic dashboard metrics strictly scoped to is_demo=true rows."""
+    return get_dashboard_summary(db, is_demo=True, user_id=None, currency=currency)
+
+
+@router.get("/invoices", response_model=InvoiceListResponse)
+def list_demo_invoices(
+    db: Annotated[Session, Depends(get_db)],
+    q: str | None = None,
+    status_param: Annotated[
+        Literal["uploaded", "extracting", "needs_review", "approved", "rejected", "failed"] | None,
+        Query(alias="status"),
+    ] = None,
+    validation_status: Literal["pending", "passed", "warning", "failed"] | None = None,
+    duplicate_status: Literal["none", "potential_duplicate"] | None = None,
+    currency: Annotated[str | None, Query(min_length=3, max_length=3)] = None,
+    date_from: date | None = None,
+    date_to: date | None = None,
+    min_amount: Decimal | None = None,
+    max_amount: Decimal | None = None,
+    sort_by: Literal["created_at", "invoice_date", "total_amount", "vendor_name"] = "created_at",
+    sort_dir: Literal["desc", "asc"] = "desc",
+    page: Annotated[int, Query(ge=1)] = 1,
+    page_size: Annotated[int, Query(ge=1, le=100)] = 20,
+) -> InvoiceListResponse:
+    """List read-only seeded synthetic invoices (`is_demo=true, user_id IS NULL`)."""
+    items, total_items = list_invoices_for_workspace(
+        db,
+        is_demo=True,
+        user_id=None,
+        filters=InvoiceListFilters(
+            q=q,
+            status_filter=status_param,
+            validation_status=validation_status,
+            duplicate_status=duplicate_status,
+            currency=currency,
+            date_from=date_from,
+            date_to=date_to,
+            min_amount=min_amount,
+            max_amount=max_amount,
+            sort_by=sort_by,
+            sort_dir=sort_dir,
+        ),
+        page=page,
+        page_size=page_size,
+    )
+    total_pages = max(1, (total_items + page_size - 1) // page_size) if total_items else 1
+    return InvoiceListResponse(
+        items=[to_invoice_summary_item(inv) for inv in items],
+        pagination=PaginationMeta(
+            page=page,
+            page_size=page_size,
+            total_items=total_items,
+            total_pages=total_pages,
+        ),
+    )
+
+
+@router.get("/invoices/{invoice_id}", response_model=InvoiceDetailResponse)
+def get_demo_invoice_detail(
+    invoice_id: uuid.UUID,
+    db: Annotated[Session, Depends(get_db)],
+) -> InvoiceDetailResponse:
+    """Fetch read-only synthetic demo invoice detail (never accesses live user workspaces)."""
+    invoice = load_invoice_for_workspace(db, invoice_id=invoice_id, is_demo=True, user_id=None)
+    return to_invoice_detail_response(invoice)
+
+
+@router.get("/invoices/{invoice_id}/audit-events", response_model=AuditEventListResponse)
+def get_demo_invoice_audit_events(
+    invoice_id: uuid.UUID,
+    db: Annotated[Session, Depends(get_db)],
+) -> AuditEventListResponse:
+    """Return read-only audit timeline for a synthetic demo invoice."""
+    events = list_invoice_audit_events(db, invoice_id=invoice_id, is_demo=True, user_id=None)
+    return AuditEventListResponse(
+        items=[
+            AuditEventResponse(
+                id=ev.id,
+                invoice_id=ev.invoice_id,
+                event_type=ev.event_type,
+                actor_type=ev.actor_type,
+                actor_label=ev.actor_label,
+                summary=ev.summary,
+                metadata_json=ev.metadata_json,
+                created_at=ev.created_at,
+            )
+            for ev in events
+        ]
+    )
+
+
+@router.get("/audit-events", response_model=GlobalAuditEventListResponse)
+def list_demo_audit_events(
+    db: Annotated[Session, Depends(get_db)],
+    event_type: str | None = None,
+    invoice_id: uuid.UUID | None = None,
+    page: Annotated[int, Query(ge=1)] = 1,
+    page_size: Annotated[int, Query(ge=1, le=100)] = 30,
+) -> GlobalAuditEventListResponse:
+    """Return paginated chronological audit events strictly for Public Demo synthetic rows."""
+    items, total_items = list_workspace_audit_events(
+        db,
+        is_demo=True,
+        user_id=None,
+        event_type=event_type,
+        invoice_id=invoice_id,
+        page=page,
+        page_size=page_size,
+    )
+    total_pages = max(1, (total_items + page_size - 1) // page_size) if total_items else 1
+    return GlobalAuditEventListResponse(
+        items=[
+            AuditEventResponse(
+                id=ev.id,
+                invoice_id=ev.invoice_id,
+                event_type=ev.event_type,
+                actor_type=ev.actor_type,
+                actor_label=ev.actor_label,
+                summary=ev.summary,
+                metadata_json=ev.metadata_json,
+                created_at=ev.created_at,
+            )
+            for ev in items
+        ],
+        pagination=PaginationMeta(
+            page=page,
+            page_size=page_size,
+            total_items=total_items,
+            total_pages=total_pages,
+        ),
+    )
+
+
 @router.get("/assets/{asset_key}")
 def get_demo_asset(asset_key: str) -> Response:
-    """Serve static synthetic sample PDFs safely with strict non-executable headers."""
+    """Serve allowlisted synthetic PDF demo assets with strict safe headers."""
     if asset_key not in DEMO_FIXTURES:
         raise AppError(
             status_code=status.HTTP_404_NOT_FOUND,
             code="NOT_FOUND",
-            message=f"Demo asset '{asset_key}' not found.",
+            message=f"Demo asset '{asset_key}' was not found.",
         )
-
-    fixture, content_bytes = load_fixture_bytes(asset_key)
+    fixture, content = load_fixture_bytes(asset_key)
     return Response(
-        content=content_bytes,
+        content=content,
         media_type=fixture.mime_type,
         headers={
             "X-Content-Type-Options": "nosniff",
             "Content-Security-Policy": "default-src 'none'; sandbox",
-            "Content-Disposition": f'inline; filename="{fixture.filename}"',
+            "Cache-Control": "public, max-age=3600",
         },
     )

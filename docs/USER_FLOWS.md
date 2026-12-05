@@ -70,14 +70,14 @@ stateDiagram-v2
 
 ### 4.1 Registration & Login (`/register`, `/login`)
 1. Visitor clicks **Sign In / Register** in the header and chooses **Create Account** (`/register`) or **Sign In** (`/login`).
-2. `POST /api/v1/auth/register` validates `full_name`, normalizes lowercase `email` (`409` if taken), enforces password policy (`>= 8` chars, letter + digit), hashes via salted `hashlib.scrypt`, and opens a clean empty workspace (`is_demo = false AND user_id = current_user.id`).
-3. `POST /api/v1/auth/login` verifies credentials in constant time and issues an `HMAC-SHA256` Bearer **access token** (`15 min` TTL, bound to `users.token_version`) plus an opaque SHA-256 hashed **refresh token** (`7 days` TTL). Tokens stay strictly in browser `sessionStorage`.
-4. While working, expired access tokens trigger a single-flight silent `POST /api/v1/auth/refresh` rotation; refresh token replay immediately revokes the token family (`401 AUTH_REFRESH_REUSE_DETECTED`).
+2. `POST /api/v1/auth/register` validates `full_name`, normalizes lowercase `email` (`409` if taken), enforces password policy (`>= 8` chars, letter + digit), hashes via OWASP `Argon2id` (`19 MiB, t=2, p=1`), and opens a clean empty workspace (`is_demo = false AND user_id = current_user.id`).
+3. `POST /api/v1/auth/login` verifies credentials in constant time and issues a **PyJWT (`HS256`)** Bearer **access token** (`15 min` TTL, bound to `users.token_version`, held strictly in frontend memory—never `localStorage`/`sessionStorage`) plus an opaque SHA-256 hashed **refresh token** (`7 days` TTL) set strictly in an `HttpOnly; SameSite=Lax; Secure` cookie (`Path=/api/v1/auth`) paired with a readable CSRF cookie (`invoiceflow_csrf_token`).
+4. While working, expired access tokens or page reloads trigger a single-flight silent `POST /api/v1/auth/refresh` rotation (enforcing `Origin`/`Referer` + `X-CSRF-Token`); refresh token replay durably revokes the token family (`401 AUTH_REFRESH_REUSE_DETECTED`).
 
 ### 4.2 Profile, Change Password & Password Reset (`/settings/profile`, `/forgot-password`, `/reset-password`)
 1. On `/settings/profile`, authenticated users update `full_name` (`PATCH /api/v1/auth/profile`) or change password (`POST /api/v1/auth/change-password`), which increments `token_version`, revokes all prior refresh tokens, rotates active session tokens cleanly, and emits an `auth.password_changed` audit event.
-2. Users who forget their password submit `POST /api/v1/auth/forgot-password` (receiving a uniform anti-enumeration `200 OK` notice) and complete recovery on `/reset-password?token=...` (`POST /api/v1/auth/reset-password`), revoking all existing refresh tokens across devices.
-3. Clicking **Sign Out** calls `POST /api/v1/auth/logout` (supporting `revoke_all: true`), clears `sessionStorage` tokens, and returns the visitor cleanly to Public Demo Mode.
+2. Users who forget their password submit `POST /api/v1/auth/forgot-password` (receiving a uniform anti-enumeration `200 OK` notice; reset URL anchored to `TRUSTED_FRONTEND_BASE_URL`) and complete recovery on `/reset-password?token=...` (`POST /api/v1/auth/reset-password`), revoking all existing refresh tokens across devices.
+3. Clicking **Sign Out** calls `POST /api/v1/auth/logout` (supporting `revoke_all: true`), revokes & clears `HttpOnly`/CSRF cookies, clears the in-memory access token, and returns the visitor cleanly to Public Demo Mode.
 
 ### 4.3 Live PDF / Image Upload Extraction (`/invoices/upload`)
 1. Authenticated user opens **Upload Invoice** and drags in `northstar_nov_2026.pdf` (`320 KB`, `<= 5` pages).

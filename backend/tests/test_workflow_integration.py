@@ -116,8 +116,8 @@ def workflow_client(sqlite_db: Session):
     provider = _ProgrammableGeminiProvider()
     settings = Settings(
         APP_ENV="production",
-        OPERATOR_PASSCODE="test-operator-pass",
         AUTH_SECRET="0123456789abcdef0123456789abcdef0123456789abcdef",
+        TRUSTED_FRONTEND_BASE_URL="https://invoiceflow.pages.dev",
     )
 
     app = create_app()
@@ -126,9 +126,16 @@ def workflow_client(sqlite_db: Session):
     app.dependency_overrides[get_gemini_provider] = lambda: provider
 
     client = TestClient(app, raise_server_exceptions=False)
-    login = client.post("/api/v1/auth/login", json={"passcode": "test-operator-pass"})
-    assert login.status_code == 200
-    token = login.json()["access_token"]
+    reg = client.post(
+        "/api/v1/auth/register",
+        json={
+            "full_name": "Workflow Operator",
+            "email": "workflow@example.com",
+            "password": "WorkflowPass2026!",
+        },
+    )
+    assert reg.status_code == 201
+    token = reg.json()["access_token"]
     auth_headers = {"Authorization": f"Bearer {token}"}
     return client, auth_headers, provider, sqlite_db
 
@@ -363,10 +370,18 @@ def test_exact_file_and_business_duplicate_detection_and_override_or_reject(
     )
     assert r3_conflict.status_code == 409
 
+    from sqlalchemy import select
+
+    from app.models import User
+
+    user = db.scalar(select(User))
+    assert user is not None
+
     # And detect_duplicates catches business duplicate before insertion across punctuation variants
     dup_check = detect_duplicates(
         db,
         is_demo=False,
+        user_id=user.id,
         file_sha256=hashlib.sha256(b"distinct-file").hexdigest(),
         vendor_id=None,
         vendor_name="NORTHSTAR CLOUD HOSTING, LLC",
@@ -477,15 +492,23 @@ def test_transactional_rollback_on_audit_failure_during_edit_and_approve(
 
 
 def test_workspace_isolation_between_demo_and_live_invoices(workflow_client) -> None:
+    from sqlalchemy import select
+
+    from app.models import User
+
     client, auth_headers, _, db = workflow_client
+    owner = db.scalar(select(User))
+    assert owner is not None
 
     demo_vendor = Vendor(
         is_demo=True,
+        user_id=None,
         name="Demo Isolation Vendor",
         normalized_name=normalize_vendor_name("Demo Isolation Vendor"),
     )
     live_vendor = Vendor(
         is_demo=False,
+        user_id=owner.id,
         name="Live Isolation Vendor",
         normalized_name=normalize_vendor_name("Live Isolation Vendor"),
     )
@@ -494,6 +517,7 @@ def test_workspace_isolation_between_demo_and_live_invoices(workflow_client) -> 
 
     demo_inv = Invoice(
         is_demo=True,
+        user_id=None,
         vendor_id=demo_vendor.id,
         status=InvoiceStatus.NEEDS_REVIEW.value,
         source_type=SourceType.DEMO_SEED.value,
@@ -513,6 +537,7 @@ def test_workspace_isolation_between_demo_and_live_invoices(workflow_client) -> 
     )
     live_inv = Invoice(
         is_demo=False,
+        user_id=owner.id,
         vendor_id=live_vendor.id,
         status=InvoiceStatus.NEEDS_REVIEW.value,
         source_type=SourceType.UPLOAD.value,
@@ -544,20 +569,26 @@ def test_workspace_isolation_between_demo_and_live_invoices(workflow_client) -> 
         AuditEvent(
             invoice_id=live_inv.id,
             is_demo=False,
+            user_id=owner.id,
             event_type="invoice.extracted",
-            actor_type=AuditActorType.OPERATOR.value,
-            actor_label="Operator",
+            actor_type=AuditActorType.USER.value,
+            actor_label="Workflow Operator",
             summary="Live audit",
         )
     )
     db.commit()
 
-    # Unauthenticated (Demo Mode) sees demo_inv, CANNOT see live_inv
-    assert client.get(f"/api/v1/invoices/{demo_inv.id}").status_code == 200
-    assert client.get(f"/api/v1/invoices/{live_inv.id}").status_code == 404
-    assert client.get(f"/api/v1/invoices/{live_inv.id}/audit-events").status_code == 404
+    # Protected routes reject unauthenticated callers cleanly
+    assert client.get(f"/api/v1/invoices/{demo_inv.id}").status_code == 401
+    assert client.get(f"/api/v1/invoices/{live_inv.id}").status_code == 401
+    assert client.get(f"/api/v1/invoices/{live_inv.id}/audit-events").status_code == 401
 
-    # Operator Mode sees live_inv, CANNOT mutate or view demo_inv under live workspace
+    # Public demo read routes see demo_inv, NEVER live_inv
+    assert client.get(f"/api/v1/demo/invoices/{demo_inv.id}").status_code == 200
+    assert client.get(f"/api/v1/demo/invoices/{live_inv.id}").status_code == 404
+    assert client.get(f"/api/v1/demo/invoices/{live_inv.id}/audit-events").status_code == 404
+
+    # Authenticated user sees live_inv, CANNOT mutate or view demo_inv under private workspace
     assert client.get(f"/api/v1/invoices/{live_inv.id}", headers=auth_headers).status_code == 200
     assert client.get(f"/api/v1/invoices/{demo_inv.id}", headers=auth_headers).status_code == 404
     assert (

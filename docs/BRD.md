@@ -57,7 +57,7 @@ Small businesses and independent accounting firms still process a substantial sh
 - Filtered CSV export (`summary` and `line_items` modes) with formula-injection protection.
 - Append-only audit event timeline (per invoice and global log).
 - Safe Public Demo Mode with synthetic pre-seeded invoices, interactive sample extraction, browser-local sandbox edits, and reset.
-- Independent user accounts (`users`) and strict workspace isolation: self-serve email/password registration, login, logout, `scrypt` password hashing, short-lived Bearer access tokens, rotating opaque refresh tokens, profile editing, change password, and single-use password reset flow.
+- Independent user accounts (`users`) and strict workspace isolation: self-serve email/password registration, login, logout, OWASP `Argon2id` password hashing, short-lived in-memory PyJWT Bearer access tokens, rotating `HttpOnly` cookie refresh tokens, CSRF protection, profile editing, change password, and single-use password reset flow.
 
 ### 4.2 Explicitly Out of Scope (Phase 2 Backlog)
 - Enterprise multi-tenancy (shared organization workspaces, team member invitations, seat management).

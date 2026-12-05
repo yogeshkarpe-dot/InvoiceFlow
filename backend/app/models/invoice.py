@@ -16,6 +16,7 @@ from sqlalchemy import (
     Numeric,
     String,
     Text,
+    UniqueConstraint,
     func,
     text,
 )
@@ -28,6 +29,7 @@ from app.models.enums import DuplicateStatus, InvoiceStatus, SourceType, Validat
 
 if TYPE_CHECKING:
     from app.models.audit_event import AuditEvent
+    from app.models.user import User
     from app.models.vendor import Vendor
 
 
@@ -65,30 +67,56 @@ class Invoice(Base):
             name="ck_invoices_currency_len",
         ),
         CheckConstraint(
+            "(is_demo = true AND user_id IS NULL) OR (is_demo = false AND user_id IS NOT NULL)",
+            name="ck_invoices_workspace_owner",
+        ),
+        UniqueConstraint("id", "is_demo", name="uq_invoices_id_is_demo"),
+        UniqueConstraint("id", "is_demo", "user_id", name="uq_invoices_id_owner"),
+        CheckConstraint(
             "ai_confidence IS NULL OR (ai_confidence >= 0 AND ai_confidence <= 1)",
             name="ck_invoices_ai_confidence",
         ),
-        Index("ix_invoices_demo_status_created", "is_demo", "status", text("created_at DESC")),
-        Index("ix_invoices_demo_sha256", "is_demo", "file_sha256"),
         Index(
-            "ix_invoices_demo_vendor_invnum",
+            "ix_invoices_workspace_status_created",
             "is_demo",
+            "user_id",
+            "status",
+            text("created_at DESC"),
+        ),
+        Index("ix_invoices_workspace_sha256", "is_demo", "user_id", "file_sha256"),
+        Index(
+            "ix_invoices_workspace_vendor_invnum",
+            "is_demo",
+            "user_id",
             "vendor_id",
             "invoice_number_normalized",
         ),
         Index(
-            "uq_invoices_workspace_vendor_invnum",
-            "is_demo",
+            "uq_invoices_demo_vendor_invnum",
             "vendor_id",
             "invoice_number_normalized",
             unique=True,
             postgresql_where=text(
-                "vendor_id IS NOT NULL "
+                "is_demo = true "
+                "AND vendor_id IS NOT NULL "
                 "AND invoice_number_normalized IS NOT NULL "
                 "AND status != 'rejected'"
             ),
         ),
-        Index("ix_invoices_demo_date", "is_demo", text("invoice_date DESC")),
+        Index(
+            "uq_invoices_user_vendor_invnum",
+            "user_id",
+            "vendor_id",
+            "invoice_number_normalized",
+            unique=True,
+            postgresql_where=text(
+                "is_demo = false "
+                "AND vendor_id IS NOT NULL "
+                "AND invoice_number_normalized IS NOT NULL "
+                "AND status != 'rejected'"
+            ),
+        ),
+        Index("ix_invoices_workspace_date", "is_demo", "user_id", text("invoice_date DESC")),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(
@@ -102,6 +130,11 @@ class Invoice(Base):
         nullable=False,
         default=False,
         server_default=text("false"),
+    )
+    user_id: Mapped[uuid.UUID | None] = mapped_column(
+        PG_UUID(as_uuid=True),
+        ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=True,
     )
     vendor_id: Mapped[uuid.UUID | None] = mapped_column(
         PG_UUID(as_uuid=True),
@@ -183,7 +216,7 @@ class Invoice(Base):
 
     review_notes: Mapped[str | None] = mapped_column(Text, nullable=True)
     rejection_reason: Mapped[str | None] = mapped_column(Text, nullable=True)
-    reviewed_by: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    reviewed_by: Mapped[str | None] = mapped_column(String(128), nullable=True)
     reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
     created_at: Mapped[datetime] = mapped_column(
@@ -200,6 +233,7 @@ class Invoice(Base):
         server_default=func.now(),
     )
 
+    user: Mapped["User | None"] = relationship(back_populates="invoices")
     vendor: Mapped["Vendor | None"] = relationship(back_populates="invoices")
     duplicate_of: Mapped["Invoice | None"] = relationship(
         remote_side=[id],

@@ -125,7 +125,7 @@ All components built with **Auto Layout**, **hug/fill constraints**, and explici
 ## 6. Pre-Implementation Backend Gap Checklist (Required Before Live React Wiring)
 
 Before wiring live frontend screens to FastAPI, resolve the backend Authentication Extension & Phase 7 items cataloged across [API_CONTRACT.md](API_CONTRACT.md) and [UX-RESEARCH.md](UX-RESEARCH.md) §4:
-1. Implement Authentication & User Workspace Extension (`users`, `refresh_tokens`, `password_reset_tokens`, Alembic `0003_user_auth_workspaces`, `scrypt` + rotating tokens, `/auth/{register,login,refresh,logout,session,profile,change-password,forgot-password,reset-password}`, and strict `user_id` isolation across existing services)
+1. Implement Authentication & User Workspace Extension (`users`, `refresh_tokens`, `password_reset_tokens`, Alembic `0003_user_auth_workspaces`, `Argon2id` + PyJWT in-memory access tokens + `HttpOnly` rotating refresh cookies + CSRF, `/auth/{register,login,refresh,logout,session,profile,change-password,forgot-password,reset-password}`, and strict `user_id` isolation across existing services) — **[Backend Completed]**
 2. Implement `GET /api/v1/dashboard/summary` & `GET /api/v1/demo/dashboard/summary` (`GAP-01`)
 3. Implement `GET /api/v1/invoices` & `GET /api/v1/demo/invoices` search/filter/pagination (`GAP-02`)
 4. Implement `GET /api/v1/invoices/export.csv` (`GAP-03`)

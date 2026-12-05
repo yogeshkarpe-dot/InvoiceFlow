@@ -2,7 +2,7 @@
 
 **AI-powered invoice intake, deterministic accounting verification, duplicate detection, and human-in-the-loop review for small businesses and accounting firms.**
 
-> **Project Status:** Database schema, migrations (`0001_initial_schema` → `0002_nullable_line_total`), synthetic seed, extraction providers (`GeminiExtractionProvider` + `DemoExtractionProvider`), deterministic `Decimal` validation (`validation.py`), multi-signal duplicate detection (`duplicate.py`), and transactional edit/revalidate/approve/reject workflows with audit events are implemented. Remaining history/search, dashboard summary, CSV export endpoints, and frontend UI workflows follow [docs/TASKS.md](docs/TASKS.md).
+> **Project Status:** Backend implementation and migrations (`0001_initial_schema` → `0003_user_auth_workspaces`) are complete and verified against PostgreSQL 18: User authentication (`users`, `refresh_tokens`, `password_reset_tokens` with Argon2id + PyJWT in-memory access tokens + `HttpOnly` refresh cookies), strict `user_id` workspace isolation, Google Gemini extraction + file validation, deterministic `Decimal` validation, duplicate detection, transactional workflows, dashboard metrics, filtered search, CWE-1236 CSV export, audit log, and isolated Public Demo endpoints. Frontend UI workflows follow [docs/TASKS.md](docs/TASKS.md) and [docs/FRONTEND_SPEC.md](docs/FRONTEND_SPEC.md).
 
 ---
 
@@ -12,7 +12,7 @@ Small businesses and bookkeeping practices waste hours manually typing vendor in
 
 The application is engineered as a **zero-cost ($0), deployable modular monolith** featuring:
 - **Safe Public Demo Mode** out of the box using synthetic invoices (zero login barrier, zero AI quota exposure).
-- **Authenticated Operator Mode** for live PDF/image uploads, real Google Gemini extraction, and persistent PostgreSQL storage.
+- **Authenticated Private Workspaces** for self-serve registered users (`Argon2id` passwords, PyJWT access tokens + `HttpOnly` rotating refresh cookies), live PDF/image uploads, real Google Gemini extraction, and strict per-user persistent PostgreSQL workspaces.
 
 ---
 
@@ -46,16 +46,16 @@ The application is engineered as a **zero-cost ($0), deployable modular monolith
 
 ---
 
-## Safe Public Demo Mode vs. Operator Mode
+## Safe Public Demo Mode vs. Authenticated User Workspaces
 
-| Capability | Public Demo Mode (Default) | Operator Mode (Passcode Sign-In) |
+| Capability | Public Demo Mode (Default) | Authenticated Private Workspace (Sign-In) |
 | :--- | :--- | :--- |
-| Browse Dashboard, History, Audit Trail | Yes (seeded synthetic invoices) | Yes (live persistent workspace) |
-| Inspect Split-Screen Review + PDF/PNG | Yes (bundled synthetic assets) | Yes (uploaded documents in Neon) |
-| Try Sample AI Extraction | Yes (safe replay on 3 synthetic samples) | Yes + Arbitrary PDF/Image Upload |
-| Edit, Re-Validate, Approve, Reject | Yes (browser-local `sessionStorage` sandbox + Reset) | Yes (persisted in Neon PostgreSQL) |
-| Export CSV | Yes (reflects sandbox or seeded data) | Yes (live workspace data) |
-| Live Google Gemini API Calls | Blocked (protects quota & privacy) | Enabled |
+| Browse Dashboard, History, Audit Trail | Yes (seeded synthetic invoices) | Yes (strictly isolated `user_id` workspace in PostgreSQL) |
+| Inspect Split-Screen Review + PDF/PNG | Yes (bundled synthetic assets) | Yes (session blob preview + metadata in PostgreSQL) |
+| Try Sample AI Extraction | Yes (safe replay on 4 synthetic samples) | Yes + Arbitrary PDF/Image Upload |
+| Edit, Re-Validate, Approve, Reject | Yes (browser-local `sessionStorage` sandbox + Reset) | Yes (transactional PostgreSQL + append-only audit trail) |
+| Export CSV | Yes (reflects sandbox or seeded data) | Yes (`summary` / `line_items`, CWE-1236 safe) |
+| Live Google Gemini API Calls | Blocked (protects quota & privacy) | Enabled (rate-limited per user) |
 
 ---
 
@@ -74,6 +74,7 @@ The application is engineered as a **zero-cost ($0), deployable modular monolith
 | [docs/TEST_PLAN.md](docs/TEST_PLAN.md) | Unit, integration, frontend, and manual QA test strategy |
 | [docs/TASKS.md](docs/TASKS.md) | 3-day execution schedule, dependency graph, and task definitions |
 | [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | Zero-cost cloud provisioning, env vars, CI/CD, and troubleshooting |
+| [docs/MANUAL_API_TESTING_GUIDE.md](docs/MANUAL_API_TESTING_GUIDE.md) | Manual Postman collection (`docs/postman/`) setup and execution order |
 
 ---
 

@@ -4,8 +4,8 @@
 
 **InvoiceFlow AI** is an independently developed portfolio application demonstrating AI-powered invoice intake, structured extraction, deterministic accounting verification, duplicate detection, human-in-the-loop review, approval/rejection workflows, audit logging, and CSV export for small businesses and accounting firms.
 
-> **Current Phase:** Deterministic Validation Engine (`validation.py`), Multi-Signal Duplicate Detection (`duplicate.py`), and Transactional Edit/Revalidate/Approve/Reject Workflows Implemented.
-> Remaining invoice history/search, dashboard summary, CSV export endpoints, and frontend UI workflows will follow [docs/TASKS.md](docs/TASKS.md).
+> **Current Phase:** Backend Authentication, User Workspaces, Deterministic Validation (`validation.py`), Multi-Signal Duplicate Detection (`duplicate.py`), and Transactional Review/Dashboard/CSV/Audit APIs Implemented.
+> Migrations (`0001_initial_schema` → `0003_user_auth_workspaces`), Argon2id + PyJWT in-memory access tokens + HttpOnly refresh cookie rotation, strict `user_id` workspace isolation, and Phase 7 backend list/dashboard/CSV/audit/demo endpoints are verified against PostgreSQL 18. Frontend UI implementation (`frontend/`) follows [docs/TASKS.md](docs/TASKS.md) and [docs/FRONTEND_SPEC.md](docs/FRONTEND_SPEC.md).
 
 ## 2. Core Constraints (Non-Negotiable)
 
@@ -45,15 +45,15 @@ InvoiceFlow/
 ├── .github/workflows/       # CI lint, test, typecheck, and build
 ├── samples/                 # Synthetic sample invoices (non-PII fixtures)
 ├── backend/                 # FastAPI modular monolith
-│   ├── alembic/             # Migrations 0001_initial_schema -> 0002_nullable_line_total
+│   ├── alembic/             # Migrations 0001_initial_schema -> 0003_user_auth_workspaces
 │   ├── app/
-│   │   ├── api/             # deps + auth, demo, health, invoices routes
-│   │   ├── core/            # config, errors, logging, rate_limit, security
+│   │   ├── api/             # deps + audit, auth, dashboard, demo, health, invoices routes
+│   │   ├── core/            # config, errors, logging, rate_limit, security (Argon2id + PyJWT)
 │   │   ├── db/
 │   │   ├── demo/            # Synthetic seed & documented demo fixtures
-│   │   ├── models/          # Vendor, Invoice, InvoiceLineItem, InvoiceDocument, AuditEvent
-│   │   ├── schemas/         # auth, extraction, health Pydantic schemas
-│   │   ├── services/        # file_validation, extraction_provider, gemini_extractor, demo_extractor, validation, duplicate, invoice_workflow, invoice_approval, audit_service
+│   │   ├── models/          # User, RefreshToken, PasswordResetToken, Vendor, Invoice, InvoiceLineItem, InvoiceDocument, AuditEvent
+│   │   ├── schemas/         # auth, dashboard, extraction, health, invoice Pydantic schemas
+│   │   ├── services/        # auth_service, password_reset_notifier, workspace, file_validation, extraction_provider, gemini_extractor, demo_extractor, validation, duplicate, invoice_workflow, invoice_approval, dashboard_service, csv_export, audit_service
 │   │   └── main.py
 │   └── tests/
 └── frontend/                # React + Vite + Tailwind + shadcn/ui SPA
@@ -82,12 +82,12 @@ All contributors and AI agents working in this repository **must** follow these 
 - **Immutable terminal decisions & append-only audit events:** Once an invoice is `approved` or `rejected`, reject `PATCH` mutations with `409 Conflict`. Every state change, extraction, edit diff, validation result, approval, and rejection must write an `audit_events` row in the same database transaction.
 
 ### 5.3 Security, Privacy & Data Handling
-- **Never hardcode secrets & never commit environment files containing secrets:** Keep `GEMINI_API_KEY`, `DATABASE_URL`, `DIRECT_DATABASE_URL`, `OPERATOR_PASSCODE`, and `AUTH_SECRET` strictly in runtime environment variables or untracked `.env` files. Commit only sanitized `.env.example` templates.
+- **Never hardcode secrets & never commit environment files containing secrets:** Keep `GEMINI_API_KEY`, `DATABASE_URL`, `DIRECT_DATABASE_URL`, `AUTH_SECRET`, and `SMTP_PASSWORD` strictly in runtime environment variables or untracked `.env` files. Commit only sanitized `.env.example` templates.
 - **Use parameterized database operations:** Use SQLAlchemy 2.0 ORM queries and bound parameters exclusively (`text(...).bindparams(...)` if raw SQL is ever needed). Never interpolate user input or search strings directly into SQL.
 - **Treat uploaded document content as untrusted data:** Validate file size (`<= 5 MB`), magic bytes + container structure (`application/pdf`, `image/png`, `image/jpeg`), and PDF page limit (`<= 5` pages via `pypdf`); never execute shell/PDF rendering binaries on uploads; never persist original uploaded files in MVP; serve demo assets with `X-Content-Type-Options: nosniff` and `Content-Security-Policy: default-src 'none'; sandbox`; strip null bytes and enforce schema/length bounds on AI-extracted text; never log document contents or API credentials; neutralize CSV formula injection (`CWE-1236`) on text cells starting with `=`, `+`, `-`, `@`, `\t`, or `\r`.
-- **Never expose one visitor's data to another visitor:** Strictly partition `is_demo = true` synthetic data from `is_demo = false` live data on every query. Interactive Public Demo edits and sample extractions must remain isolated in each visitor's browser `sessionStorage` and never mutate shared database rows.
-- **Never allow anonymous unrestricted AI API usage:** Unauthenticated requests run strictly in Public Demo Mode (`DemoExtractionProvider` serving documented synthetic fixtures via `/api/v1/demo/extract-sample`). Live Gemini API extraction (`/api/v1/invoices/upload`) requires valid Operator Bearer authentication (or explicit local development opt-in `APP_ENV=development` + `ALLOW_LOCAL_DEV_UNAUTHENTICATED_EXTRACTION=true`) and IP rate limiting.
-- **Cross-origin auth & document previews:** Use `Authorization: Bearer <token>` (stored in `sessionStorage`, returned by `POST /api/v1/auth/login`) rather than cross-site cookies across `*.pages.dev` and `*.onrender.com`. Fetch protected document previews via `fetch()` with the Bearer header and render via Blob URLs (never token query parameters).
+- **Never expose one visitor's data to another visitor or user:** Strictly partition `is_demo = true` (`user_id IS NULL`) synthetic data from live workspace rows (`is_demo = false AND user_id = current_user.id`) on every query and PostgreSQL constraint. Interactive Public Demo edits and sample extractions must remain isolated in each visitor's browser `sessionStorage` and never mutate shared database rows.
+- **Never allow anonymous unrestricted AI API usage:** Unauthenticated requests run strictly in Public Demo Mode (`DemoExtractionProvider` serving documented synthetic fixtures via `/api/v1/demo/extract-sample`). Live Gemini API extraction (`/api/v1/invoices/upload`) requires valid authenticated user Bearer JWT authentication (or explicit local development opt-in `APP_ENV=development` + `ALLOW_LOCAL_DEV_UNAUTHENTICATED_EXTRACTION=true`) and IP/user rate limiting.
+- **Token storage, same-origin proxy & document previews:** NEVER store access tokens or refresh tokens in `localStorage` or `sessionStorage`. Hold short-lived PyJWT `HS256` access tokens (`15 min`) strictly in frontend application memory, keep rotating stateful refresh tokens inside `HttpOnly`, `Secure` (production), `SameSite=Lax` cookies (`Path=/api/v1/auth`) enforced with `Origin`/`Referer` + Double-Submit `X-CSRF-Token` checks, and route production `/api/*` requests through a same-origin Cloudflare Pages Functions proxy (`frontend/functions/api/[[path]].ts`). Fetch protected document previews via `fetch()` with the `Authorization: Bearer` header and render via Blob URLs (never token query parameters).
 
 ### 5.4 Reliability, Error Handling & UI States
 - **Add appropriate error handling:** Return consistent JSON error envelopes (`{ "error": { "code", "message", "details" } }`) with accurate HTTP status codes, clean handling of Gemini/DB failures (`status = 'failed'` with safe sanitized messages), and zero leaked stack traces or secrets.

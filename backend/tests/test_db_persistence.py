@@ -21,6 +21,7 @@ from app.models import (
     InvoiceLineItem,
     InvoiceStatus,
     SourceType,
+    User,
     ValidationStatus,
     Vendor,
 )
@@ -33,10 +34,12 @@ def pg_session() -> Session:
     """Provide a PostgreSQL session and clean up any test-created rows after each test."""
     created_vendor_ids: list[uuid.UUID] = []
     created_invoice_ids: list[uuid.UUID] = []
+    created_user_ids: list[uuid.UUID] = []
 
     session = SessionLocal()
     session.info["created_vendor_ids"] = created_vendor_ids
     session.info["created_invoice_ids"] = created_invoice_ids
+    session.info["created_user_ids"] = created_user_ids
     try:
         yield session
     finally:
@@ -52,14 +55,42 @@ def pg_session() -> Session:
                 vendor = session.get(Vendor, vendor_id)
                 if vendor is not None:
                     session.delete(vendor)
+            session.flush()
+            for uid in reversed(created_user_ids):
+                user = session.get(User, uid)
+                if user is not None:
+                    session.delete(user)
             session.commit()
         finally:
             session.close()
 
 
-def _create_vendor(session: Session, *, is_demo: bool, name: str) -> Vendor:
+def _create_user(session: Session, *, label: str = "user") -> User:
+    suffix = uuid.uuid4().hex[:8]
+    user = User(
+        email=f"{label}-{suffix}@test.example",
+        full_name=f"Test {label.title()} {suffix}",
+        password_hash="$argon2id$v=19$m=19456,t=2,p=1$c2FsdHNhbHRzYWx0$aGFzaGhhc2hoYXNo",
+        is_active=True,
+        token_version=1,
+    )
+    session.add(user)
+    session.flush()
+    session.info["created_user_ids"].append(user.id)
+    return user
+
+
+def _create_vendor(
+    session: Session,
+    *,
+    is_demo: bool,
+    name: str,
+    user_id: uuid.UUID | None = None,
+) -> Vendor:
+    owner_id = None if is_demo else (user_id or _create_user(session, label="default").id)
     vendor = Vendor(
         is_demo=is_demo,
+        user_id=owner_id,
         name=name,
         normalized_name=normalize_vendor_name(name),
         email="billing@test-vendor.example",
@@ -75,6 +106,7 @@ def _create_invoice(
     *,
     is_demo: bool,
     vendor_id: uuid.UUID | None,
+    user_id: uuid.UUID | None = None,
     invoice_number: str | None = "INV-TEST-001",
     status: str = InvoiceStatus.NEEDS_REVIEW.value,
     validation_status: str = ValidationStatus.PASSED.value,
@@ -93,8 +125,16 @@ def _create_invoice(
 ) -> Invoice:
     unique_token = uuid.uuid4().hex
     digest = file_sha256 or hashlib.sha256(unique_token.encode()).hexdigest()
+    owner_id = user_id
+    if not is_demo and owner_id is None and vendor_id is not None:
+        v = session.get(Vendor, vendor_id)
+        if v is not None:
+            owner_id = v.user_id
+    if not is_demo and owner_id is None:
+        owner_id = _create_user(session, label="inv-owner").id
     invoice = Invoice(
         is_demo=is_demo,
+        user_id=None if is_demo else owner_id,
         vendor_id=vendor_id,
         status=status,
         source_type=SourceType.UPLOAD.value,
@@ -191,9 +231,10 @@ def test_pg_uuid_utc_timestamps_and_decimal_precision(pg_session: Session) -> No
     audit = AuditEvent(
         invoice_id=invoice.id,
         is_demo=False,
+        user_id=invoice.user_id,
         event_type="invoice.uploaded",
-        actor_type=AuditActorType.OPERATOR.value,
-        actor_label="Operator",
+        actor_type=AuditActorType.USER.value,
+        actor_label="Test User",
         summary="Uploaded test invoice",
         metadata_json={"bytes": 16},
     )
@@ -324,18 +365,37 @@ def test_pg_normalized_invoice_number_unique_within_vendor_and_workspace(
 
 def test_pg_vendor_unique_per_workspace(pg_session: Session) -> None:
     suffix = uuid.uuid4().hex[:8]
-    _create_vendor(pg_session, is_demo=False, name=f"Acme Sample, LLC {suffix}")
+    owner_a = _create_user(pg_session, label="vuniq-a")
+    owner_b = _create_user(pg_session, label="vuniq-b")
+    _create_vendor(
+        pg_session,
+        is_demo=False,
+        user_id=owner_a.id,
+        name=f"Acme Sample, LLC {suffix}",
+    )
     pg_session.commit()
 
     with pytest.raises(IntegrityError):
-        _create_vendor(pg_session, is_demo=False, name=f"ACME SAMPLE LLC {suffix}")
+        _create_vendor(
+            pg_session,
+            is_demo=False,
+            user_id=owner_a.id,
+            name=f"ACME SAMPLE LLC {suffix}",
+        )
         pg_session.commit()
     pg_session.rollback()
 
+    other_user_vendor = _create_vendor(
+        pg_session,
+        is_demo=False,
+        user_id=owner_b.id,
+        name=f"ACME SAMPLE LLC {suffix}",
+    )
     other_workspace_vendor = _create_vendor(
         pg_session, is_demo=True, name=f"ACME SAMPLE LLC {suffix}"
     )
     pg_session.commit()
+    assert other_user_vendor.user_id == owner_b.id
     assert other_workspace_vendor.is_demo is True
 
 
@@ -380,6 +440,7 @@ def test_pg_check_constraints_enforced(pg_session: Session) -> None:
             AuditEvent(
                 invoice_id=valid_inv.id,
                 is_demo=False,
+                user_id=valid_inv.user_id,
                 event_type="invoice.test",
                 actor_type="unknown_actor",
                 actor_label="Unknown",
@@ -414,9 +475,10 @@ def test_pg_foreign_keys_cascade_and_set_null(pg_session: Session) -> None:
     audit = AuditEvent(
         invoice_id=invoice.id,
         is_demo=False,
+        user_id=invoice.user_id,
         event_type="invoice.uploaded",
-        actor_type=AuditActorType.OPERATOR.value,
-        actor_label="Operator",
+        actor_type=AuditActorType.USER.value,
+        actor_label="Test User",
         summary="Uploaded",
     )
     pg_session.add_all([line_item, doc, audit])
@@ -519,6 +581,7 @@ def test_pg_exact_file_hash_duplicate_lookup_isolated_by_workspace(pg_session: S
     live_matches = find_exact_file_duplicates(
         pg_session,
         is_demo=False,
+        user_id=live_active.user_id,
         file_sha256=shared_hash,
     )
     assert [inv.id for inv in live_matches] == [live_active.id]
@@ -562,6 +625,7 @@ def test_pg_approval_blocked_by_failed_validation_precedes_duplicate_gate(
             pg_session,
             invoice_id=failed_inv.id,
             is_demo=False,
+            user_id=failed_inv.user_id,
             confirm_duplicate_override=True,
             duplicate_override_reason="Even with duplicate override this must fail math gate",
         )
@@ -610,7 +674,12 @@ def test_pg_approval_blocked_by_unresolved_duplicate_and_allows_override(
 
     # Unresolved duplicate blocks approval without explicit confirmation & >= 5 char reason
     with pytest.raises(AppError) as err_dup:
-        approve_invoice_transaction(pg_session, invoice_id=dup_inv.id, is_demo=False)
+        approve_invoice_transaction(
+            pg_session,
+            invoice_id=dup_inv.id,
+            is_demo=False,
+            user_id=dup_inv.user_id,
+        )
     assert err_dup.value.status_code == 409
     assert err_dup.value.code == "DUPLICATE_OVERRIDE_REQUIRED"
 
@@ -619,6 +688,7 @@ def test_pg_approval_blocked_by_unresolved_duplicate_and_allows_override(
             pg_session,
             invoice_id=dup_inv.id,
             is_demo=False,
+            user_id=dup_inv.user_id,
             confirm_duplicate_override=True,
             duplicate_override_reason="ok",
         )
@@ -635,6 +705,7 @@ def test_pg_approval_blocked_by_unresolved_duplicate_and_allows_override(
         pg_session,
         invoice_id=dup_inv.id,
         is_demo=False,
+        user_id=dup_inv.user_id,
         actor_label="AP Lead",
         confirm_duplicate_override=True,
         duplicate_override_reason="Distinct branch installation billed separately.",
@@ -720,16 +791,26 @@ def test_pg_transactional_invoice_approval_and_rollback(
     # Cross-workspace isolation blocks approval
     with pytest.raises(AppError) as err_ws:
         approve_invoice_transaction(pg_session, invoice_id=clean_inv.id, is_demo=True)
-    assert err_ws.value.code == "NOT_FOUND"
+    assert err_ws.value.code == "INVOICE_NOT_FOUND"
 
     # Validation gate blocks approval
     with pytest.raises(AppError) as err_val:
-        approve_invoice_transaction(pg_session, invoice_id=failed_inv.id, is_demo=False)
+        approve_invoice_transaction(
+            pg_session,
+            invoice_id=failed_inv.id,
+            is_demo=False,
+            user_id=failed_inv.user_id,
+        )
     assert err_val.value.code == "VALIDATION_GATE_FAILED"
 
     # Duplicate gate blocks approval without override reason
     with pytest.raises(AppError) as err_dup:
-        approve_invoice_transaction(pg_session, invoice_id=dup_inv.id, is_demo=False)
+        approve_invoice_transaction(
+            pg_session,
+            invoice_id=dup_inv.id,
+            is_demo=False,
+            user_id=dup_inv.user_id,
+        )
     assert err_dup.value.code == "DUPLICATE_OVERRIDE_REQUIRED"
 
     # Rollback atomicity: flush invoice mutation inside transaction, fail during audit persistence,
@@ -742,7 +823,12 @@ def test_pg_transactional_invoice_approval_and_rollback(
 
     monkeypatch.setattr(invoice_approval, "record_audit_event", broken_audit)
     with pytest.raises(RuntimeError, match="Simulated audit write failure"):
-        approve_invoice_transaction(pg_session, invoice_id=clean_inv.id, is_demo=False)
+        approve_invoice_transaction(
+            pg_session,
+            invoice_id=clean_inv.id,
+            is_demo=False,
+            user_id=clean_inv.user_id,
+        )
 
     pg_session.expire_all()
     unchanged = pg_session.get(Invoice, clean_inv.id)
@@ -769,6 +855,7 @@ def test_pg_transactional_invoice_approval_and_rollback(
         pg_session,
         invoice_id=clean_inv.id,
         is_demo=False,
+        user_id=clean_inv.user_id,
         actor_label="Operator",
         notes="Verified line items.",
     )
@@ -781,6 +868,7 @@ def test_pg_transactional_invoice_approval_and_rollback(
         pg_session,
         invoice_id=clean_inv.id,
         is_demo=False,
+        user_id=clean_inv.user_id,
         actor_label="Second Click",
         notes="Should not overwrite.",
     )
@@ -807,3 +895,110 @@ def test_pg_seed_demo_data_idempotent(pg_session: Session) -> None:
 
     demo_invoices = pg_session.scalars(select(Invoice).where(Invoice.is_demo.is_(True))).all()
     assert len(demo_invoices) == 8
+
+
+def test_pg_cross_workspace_fk_constraints_and_account_audit_events(pg_session: Session) -> None:
+    """Verify PostgreSQL composite FKs reject cross-user / demo-live links at the engine layer."""
+    suffix = uuid.uuid4().hex[:8]
+    user_a = _create_user(pg_session, label="fka")
+    user_b = _create_user(pg_session, label="fkb")
+
+    vendor_a = _create_vendor(
+        pg_session, is_demo=False, user_id=user_a.id, name=f"Vendor A {suffix}"
+    )
+    vendor_b = _create_vendor(
+        pg_session, is_demo=False, user_id=user_b.id, name=f"Vendor B {suffix}"
+    )
+    demo_vendor = _create_vendor(pg_session, is_demo=True, name=f"Vendor Demo {suffix}")
+    inv_a = _create_invoice(
+        pg_session,
+        is_demo=False,
+        user_id=user_a.id,
+        vendor_id=vendor_a.id,
+        invoice_number=f"FKA-{suffix}",
+    )
+    pg_session.commit()
+
+    # Cross-user invoice -> vendor FK violation
+    with pytest.raises(IntegrityError):
+        pg_session.add(
+            Invoice(
+                is_demo=False,
+                user_id=user_a.id,
+                vendor_id=vendor_b.id,
+                status=InvoiceStatus.NEEDS_REVIEW.value,
+                source_type=SourceType.UPLOAD.value,
+                original_filename="cross.pdf",
+                mime_type="application/pdf",
+                file_size_bytes=200,
+                file_sha256=hashlib.sha256(b"cross-1").hexdigest(),
+            )
+        )
+        pg_session.commit()
+    pg_session.rollback()
+
+    # Demo invoice -> User A vendor FK violation
+    with pytest.raises(IntegrityError):
+        pg_session.add(
+            Invoice(
+                is_demo=True,
+                user_id=None,
+                vendor_id=vendor_a.id,
+                status=InvoiceStatus.NEEDS_REVIEW.value,
+                source_type=SourceType.DEMO_SEED.value,
+                original_filename="demo_cross.pdf",
+                mime_type="application/pdf",
+                file_size_bytes=200,
+                file_sha256=hashlib.sha256(b"cross-2").hexdigest(),
+            )
+        )
+        pg_session.commit()
+    pg_session.rollback()
+
+    # Live invoice -> Demo vendor FK violation
+    with pytest.raises(IntegrityError):
+        pg_session.add(
+            Invoice(
+                is_demo=False,
+                user_id=user_a.id,
+                vendor_id=demo_vendor.id,
+                status=InvoiceStatus.NEEDS_REVIEW.value,
+                source_type=SourceType.UPLOAD.value,
+                original_filename="live_demo_cross.pdf",
+                mime_type="application/pdf",
+                file_size_bytes=200,
+                file_sha256=hashlib.sha256(b"cross-3").hexdigest(),
+            )
+        )
+        pg_session.commit()
+    pg_session.rollback()
+
+    # Cross-user audit_event -> invoice FK violation
+    with pytest.raises(IntegrityError):
+        pg_session.add(
+            AuditEvent(
+                invoice_id=inv_a.id,
+                is_demo=False,
+                user_id=user_b.id,
+                event_type="invoice.tamper",
+                actor_type=AuditActorType.USER.value,
+                actor_label="Attacker",
+                summary="Cross-user link attempt",
+            )
+        )
+        pg_session.commit()
+    pg_session.rollback()
+
+    # Account-level audit event without invoice_id succeeds cleanly
+    acct_event = AuditEvent(
+        invoice_id=None,
+        is_demo=False,
+        user_id=user_a.id,
+        event_type="auth.registered",
+        actor_type=AuditActorType.USER.value,
+        actor_label=user_a.full_name,
+        summary="Registered user account",
+    )
+    pg_session.add(acct_event)
+    pg_session.commit()
+    assert acct_event.id is not None and acct_event.invoice_id is None

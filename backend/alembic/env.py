@@ -12,8 +12,9 @@ config = context.config
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
-settings = get_settings()
-config.set_main_option("sqlalchemy.url", settings.alembic_database_url)
+if not (config.get_main_option("sqlalchemy.url") or "").strip():
+    settings = get_settings()
+    config.set_main_option("sqlalchemy.url", settings.alembic_database_url)
 
 target_metadata = Base.metadata
 
@@ -38,7 +39,7 @@ def run_migrations_offline() -> None:
 
 
 def run_migrations_online() -> None:
-    url = config.get_main_option("sqlalchemy.url") or settings.alembic_database_url
+    url = config.get_main_option("sqlalchemy.url") or get_settings().alembic_database_url
     connectable = engine_from_config(
         config.get_section(config.config_ini_section, {}),
         prefix="sqlalchemy.",

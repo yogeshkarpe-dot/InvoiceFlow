@@ -173,7 +173,7 @@ Independent registered user accounts. Each user owns one isolated private worksp
 | `id` | `UUID` | NO | `gen_random_uuid()` | Primary key |
 | `email` | `VARCHAR(255)` | NO | — | Trimmed lowercase normalized email; `UNIQUE` (`uq_users_email`) |
 | `full_name` | `VARCHAR(120)` | NO | — | User display name (`2..120` chars) |
-| `password_hash` | `VARCHAR(255)` | NO | — | Salted `scrypt` digest (`scrypt$n$r$p$salt_b64$hash_b64`) |
+| `password_hash` | `VARCHAR(255)` | NO | — | Argon2id PHF digest (`$argon2id$v=19$m=19456,t=2,p=1$...`) or `!LEGACY_LOCKED_UNUSABLE!` for inactive legacy migration archive |
 | `is_active` | `BOOLEAN` | NO | `true` | Soft disable switch without cascade data destruction |
 | `token_version` | `INTEGER` | NO | `1` | Monotonic counter incremented on password change/reset/revoke-all to invalidate existing access tokens immediately |
 | `password_updated_at` | `TIMESTAMPTZ` | NO | `now()` | Timestamp of last password set/change/reset |
@@ -241,6 +241,7 @@ Canonicalizes vendor names strictly within each workspace (`(is_demo = true, use
 
 **Indexes & Constraints:**
 - `ck_vendors_workspace_owner`: `CHECK ((is_demo = true AND user_id IS NULL) OR (is_demo = false AND user_id IS NOT NULL))`
+- `uq_vendors_id_is_demo`: `UNIQUE (id, is_demo)` & `uq_vendors_id_owner`: `UNIQUE (id, is_demo, user_id)` — composite identity keys enforcing database-level cross-workspace FK isolation.
 - `uq_vendors_demo_normalized_name` (**Partial Unique Index**) on `(normalized_name)` `WHERE is_demo = true`
 - `uq_vendors_user_normalized_name` (**Partial Unique Index**) on `(user_id, normalized_name)` `WHERE is_demo = false`
 - `ix_vendors_workspace_name` on `(is_demo, user_id, name)`
@@ -295,8 +296,13 @@ Core invoice header, ownership boundary, extraction provenance, validation snaps
 | `created_at` | `TIMESTAMPTZ` | NO | `now()` | Upload/creation timestamp |
 | `updated_at` | `TIMESTAMPTZ` | NO | `now()` | Last modification timestamp |
 
-**Indexes & Unique Constraints:**
+**Indexes, Unique & Cross-Workspace Composite Foreign Key Constraints:**
 - `ck_invoices_workspace_owner`: `CHECK ((is_demo = true AND user_id IS NULL) OR (is_demo = false AND user_id IS NOT NULL))`
+- `uq_invoices_id_is_demo` (`UNIQUE (id, is_demo)`), `uq_invoices_id_owner` (`UNIQUE (id, is_demo, user_id)`) — composite target keys preventing cross-workspace self/child references.
+- `fk_invoices_vendor_same_demo`: `FOREIGN KEY (vendor_id, is_demo) REFERENCES vendors(id, is_demo) ON DELETE SET NULL (vendor_id)`
+- `fk_invoices_vendor_same_owner`: `FOREIGN KEY (vendor_id, is_demo, user_id) REFERENCES vendors(id, is_demo, user_id) ON DELETE SET NULL (vendor_id)`
+- `fk_invoices_dup_same_demo`: `FOREIGN KEY (duplicate_of_invoice_id, is_demo) REFERENCES invoices(id, is_demo) ON DELETE SET NULL (duplicate_of_invoice_id)`
+- `fk_invoices_dup_same_owner`: `FOREIGN KEY (duplicate_of_invoice_id, is_demo, user_id) REFERENCES invoices(id, is_demo, user_id) ON DELETE SET NULL (duplicate_of_invoice_id)`
 - `ix_invoices_workspace_status_created` on `(is_demo, user_id, status, created_at DESC)` — powers Dashboard & History filters.
 - `ix_invoices_workspace_sha256` on `(is_demo, user_id, file_sha256)` — O(1) exact-file duplicate lookup scoped per workspace.
 - `ix_invoices_workspace_vendor_invnum` on `(is_demo, user_id, vendor_id, invoice_number_normalized)` — vendor + invoice# duplicate lookup scoped per workspace.
@@ -358,6 +364,8 @@ Append-only operational and security ledger for every invoice workflow action, f
 
 **Indexes & Constraints:**
 - `ck_audit_events_workspace_owner`: `CHECK ((is_demo = true AND user_id IS NULL) OR (is_demo = false AND user_id IS NOT NULL))`
+- `fk_audit_events_invoice_same_demo`: `FOREIGN KEY (invoice_id, is_demo) REFERENCES invoices(id, is_demo) ON DELETE CASCADE`
+- `fk_audit_events_invoice_same_owner`: `FOREIGN KEY (invoice_id, is_demo, user_id) REFERENCES invoices(id, is_demo, user_id) ON DELETE CASCADE`
 - `ix_audit_events_workspace_created` on `(is_demo, user_id, created_at DESC)`
 - `ix_audit_events_invoice_created` on `(invoice_id, created_at DESC)`
 
@@ -380,11 +388,21 @@ Neon Free provides **1 GB** total storage:
    - `0001_initial_schema` → `0002_nullable_line_total`: Creates core invoice tables with nullable `line_total`.
    - `0003_user_auth_workspaces`:
      1. Creates `users`, `refresh_tokens`, and `password_reset_tokens` tables and indexes.
-     2. Adds nullable `user_id` (`UUID` FK → `users.id ON DELETE CASCADE`) to `vendors`, `invoices`, and `audit_events`.
-     3. Migrates any pre-existing orphaned live rows (`is_demo = false AND user_id IS NULL`, if present in an upgraded environment) onto a deterministic inactive legacy owner row (`legacy-operator@local.invoiceflow.invalid`, `is_active = false`) so no historical row is lost.
-     4. Adds workspace-ownership `CHECK` constraints (`ck_vendors_workspace_owner`, `ck_invoices_workspace_owner`, `ck_audit_events_workspace_owner`) and expands `ck_audit_events_actor_type` to permit `'user'`.
+     2. Adds nullable `user_id` (`UUID` FK → `users.id ON DELETE CASCADE`) to `vendors`, `invoices`, and `audit_events`, expands `invoices.reviewed_by` to `VARCHAR(128)`, and makes `audit_events.invoice_id` nullable for account security events.
+     3. Runs a conditional SQL `DO $$ ... END $$;` block (compatible with both populated pre-auth databases and `alembic upgrade head --sql` offline mode) that preserves any orphaned pre-existing live rows (`is_demo = false AND user_id IS NULL`) on an inactive archived owner row (`email = 'legacy-owner@migration.invalid'`, `is_active = false`, `password_hash = '!LEGACY_LOCKED_UNUSABLE!'`) rather than deleting historical data or enabling a backdoor account.
+     4. Adds workspace-ownership `CHECK` constraints (`ck_vendors_workspace_owner`, `ck_invoices_workspace_owner`, `ck_audit_events_workspace_owner`), expands `ck_audit_events_actor_type` to permit `'user'`, and attaches composite cross-workspace FKs (`fk_invoices_vendor_same_*`, `fk_invoices_dup_same_*`, `fk_audit_events_invoice_same_*`).
      5. Replaces single-tenant constraints/indexes with workspace-scoped partial unique indexes (`uq_vendors_demo_normalized_name`, `uq_vendors_user_normalized_name`, `uq_invoices_demo_vendor_invnum`, `uq_invoices_user_vendor_invnum`) and `(is_demo, user_id, ...)` composite indexes.
-   - `alembic/env.py` imports `app.models` and reads `DIRECT_DATABASE_URL` when configured, falling back to `DATABASE_URL`.
+   - **Legacy Owner Recovery Procedure (Admin Only):** If an upgraded database contains historical pre-auth rows owned by `legacy-owner@migration.invalid`, that archive account intentionally cannot log in (`is_active = false` + sentinel hash). To transfer those records to an active registered account via SQL (`psql`):
+     ```sql
+     BEGIN;
+     -- Suppose target user already registered via /api/v1/auth/register (replace <TARGET_USER_UUID>)
+     UPDATE vendors SET user_id = '<TARGET_USER_UUID>' WHERE user_id = (SELECT id FROM users WHERE email = 'legacy-owner@migration.invalid');
+     UPDATE invoices SET user_id = '<TARGET_USER_UUID>' WHERE user_id = (SELECT id FROM users WHERE email = 'legacy-owner@migration.invalid');
+     UPDATE audit_events SET user_id = '<TARGET_USER_UUID>' WHERE user_id = (SELECT id FROM users WHERE email = 'legacy-owner@migration.invalid');
+     DELETE FROM users WHERE email = 'legacy-owner@migration.invalid';
+     COMMIT;
+     ```
+   - `alembic/env.py` imports `app.models` and reads `DIRECT_DATABASE_URL` when configured, falling back to `DATABASE_URL` (while preserving programmatic `sqlalchemy.url` overrides).
 2. **Idempotent Demo Seed (`python -m app.demo.seed`):**
    - Uses deterministic `uuid5` identifiers per synthetic record so repeated runs update/preserve rows cleanly without duplicates.
    - Seeds 6 fictional vendors (`.example` contact domains) and 8 synthetic invoices across Sept–Nov 2026 (`USD` primary + `EUR` sample), covering `approved`, `needs_review`, `rejected`, a deterministic math-mismatch invoice (`TOTAL_MISMATCH`), and a near-duplicate invoice pair (`INV-MES-2026-410` vs OCR-variant `INV-MES-2026-41O`), plus line items and `audit_events`.

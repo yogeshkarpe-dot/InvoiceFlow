@@ -28,17 +28,16 @@ def persist_extracted_invoice(
     *,
     upload: ValidatedUpload,
     extraction: ProviderExtractionOutput,
-    actor_label: str,
+    user_id: uuid.UUID,
+    actor_type: AuditActorType | str = AuditActorType.USER,
+    actor_label: str = "User",
 ) -> Invoice:
-    """Persist extracted metadata, run validation/duplicate checks, and log audit events.
-
-    Note: Per MVP privacy/storage rules, original uploaded file bytes are NEVER written
-    to disk or `invoice_documents`.
-    """
+    """Persist extracted metadata scoped strictly to user_id without saving raw upload bytes."""
     data = extraction.extracted
     vendor = resolve_or_create_vendor(
         db,
         is_demo=False,
+        user_id=user_id,
         vendor_name=data.vendor_name,
         tax_id=data.vendor_tax_id,
         email=data.vendor_email,
@@ -49,6 +48,7 @@ def persist_extracted_invoice(
     invoice = Invoice(
         id=uuid.uuid4(),
         is_demo=False,
+        user_id=user_id,
         vendor_id=vendor.id if vendor is not None else None,
         status=InvoiceStatus.NEEDS_REVIEW.value,
         source_type=SourceType.UPLOAD.value,
@@ -118,9 +118,10 @@ def persist_extracted_invoice(
     record_audit_event(
         db,
         is_demo=False,
+        user_id=user_id,
         invoice_id=invoice.id,
         event_type="invoice.extracted",
-        actor_type=AuditActorType.OPERATOR,
+        actor_type=actor_type,
         actor_label=actor_label,
         summary=(
             f"Extracted invoice metadata via {extraction.provider_name} "
@@ -137,6 +138,7 @@ def persist_extracted_invoice(
     record_audit_event(
         db,
         is_demo=False,
+        user_id=user_id,
         invoice_id=invoice.id,
         event_type="invoice.validated",
         actor_type=AuditActorType.SYSTEM,
@@ -151,6 +153,7 @@ def persist_extracted_invoice(
         record_audit_event(
             db,
             is_demo=False,
+            user_id=user_id,
             invoice_id=invoice.id,
             event_type="invoice.duplicate_detected",
             actor_type=AuditActorType.SYSTEM,

@@ -18,12 +18,14 @@ from app.services.invoice_workflow import (
     apply_validation_and_duplicate_checks,
     load_invoice_for_workspace,
 )
+from app.services.workspace import workspace_conditions
 
 
 def find_exact_file_duplicates(
     db: Session,
     *,
     is_demo: bool,
+    user_id: UUID | None = None,
     file_sha256: str,
     exclude_invoice_id: UUID | None = None,
 ) -> list[Invoice]:
@@ -31,7 +33,7 @@ def find_exact_file_duplicates(
     stmt = (
         select(Invoice)
         .where(
-            Invoice.is_demo == is_demo,
+            *workspace_conditions(Invoice, is_demo=is_demo, user_id=user_id),
             Invoice.file_sha256 == file_sha256,
             Invoice.status != InvoiceStatus.REJECTED.value,
         )
@@ -47,7 +49,9 @@ def approve_invoice_transaction(
     *,
     invoice_id: UUID,
     is_demo: bool,
-    actor_label: str = "Operator",
+    user_id: UUID | None = None,
+    actor_type: AuditActorType | str = AuditActorType.USER,
+    actor_label: str = "User",
     notes: str | None = None,
     confirm_duplicate_override: bool = False,
     duplicate_override_reason: str | None = None,
@@ -58,6 +62,7 @@ def approve_invoice_transaction(
             db,
             invoice_id=invoice_id,
             is_demo=is_demo,
+            user_id=user_id,
             for_update=True,
         )
 
@@ -127,9 +132,10 @@ def approve_invoice_transaction(
         record_audit_event(
             db,
             is_demo=invoice.is_demo,
+            user_id=invoice.user_id,
             invoice_id=invoice.id,
             event_type="invoice.approved",
-            actor_type=AuditActorType.OPERATOR,
+            actor_type=actor_type,
             actor_label=actor_label,
             summary=(
                 f"Approved invoice {invoice.invoice_number or invoice.id}"
@@ -142,4 +148,4 @@ def approve_invoice_transaction(
         db.rollback()
         raise
 
-    return load_invoice_for_workspace(db, invoice_id=invoice_id, is_demo=is_demo)
+    return load_invoice_for_workspace(db, invoice_id=invoice_id, is_demo=is_demo, user_id=user_id)

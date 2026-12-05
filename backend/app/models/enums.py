@@ -35,6 +35,7 @@ class DuplicateStatus(StrEnum):
 
 
 class AuditActorType(StrEnum):
+    USER = "user"
     OPERATOR = "operator"
     SYSTEM = "system"
     DEMO_SEED = "demo_seed"

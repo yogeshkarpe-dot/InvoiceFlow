@@ -11,8 +11,8 @@
 - **Public Demo Mode (`/api/v1/demo/*`):**
   - Anonymous visitors require zero signup and interact exclusively via dedicated `/api/v1/demo/*` endpoints scoped strictly to seeded synthetic rows (`is_demo = true AND user_id IS NULL`). Interactive sample extractions, edits, approvals, and rejections live strictly in each visitor's browser `sessionStorage` so visitors can never view or mutate another visitor's data or shared database state.
 - **Authenticated User Workspaces (`/api/v1/auth/*`, `/api/v1/dashboard/summary`, `/api/v1/invoices/*`, `/api/v1/audit-events`):**
-  - Users register (`POST /auth/register`) or sign in (`POST /auth/login`) with email + password to receive a short-lived signed Bearer **access token** (`15 min` default TTL) and a rotatable opaque **refresh token** (`7 days` default TTL, SHA-256 hashed in PostgreSQL).
-  - **Every protected endpoint (`GET/POST/PATCH/DELETE` on `/invoices/*`, `/dashboard/summary`, `/audit-events`, `/auth/profile`, `/auth/change-password`) requires a valid Bearer access token (`401 AUTH_REQUIRED`) whose embedded `token_version` matches the active `users` row.**
+  - Users register (`POST /auth/register`) or sign in (`POST /auth/login`) with email + password to receive a short-lived **PyJWT (`HS256`)** Bearer **access token** (`15 min` default TTL, held strictly in frontend memory—never `localStorage`/`sessionStorage`) and an `HttpOnly; SameSite=Lax; Secure` **refresh cookie** (`invoiceflow_refresh_token`, `Path=/api/v1/auth`, `7 days` default TTL, SHA-256 hashed in PostgreSQL) plus a readable Double-Submit CSRF cookie (`invoiceflow_csrf_token`).
+  - **Every protected endpoint (`GET/POST/PATCH/DELETE` on `/invoices/*`, `/dashboard/summary`, `/audit-events`, `/auth/profile`, `/auth/change-password`) requires a valid Bearer access token (`401 AUTH_REQUIRED`) whose PyJWT signature/claims (`iss`, `aud`, `nbf`, `exp`, `sub`, `tv`) and embedded `token_version` match the active `users` row.**
   - All database queries in authenticated routes enforce `is_demo = false AND user_id = current_user.id`. Accessing another user's or demo UUID returns `404 INVOICE_NOT_FOUND` (never `403` leakage or foreign payload).
   - *Local Development Note:* `ALLOW_LOCAL_DEV_UNAUTHENTICATED_EXTRACTION=true` (permitted only when `APP_ENV=development`) maps unauthenticated `/invoices/upload` CLI/Swagger calls to a deterministic synthetic dev workspace user rather than exposing anonymous production Gemini access.
 
@@ -89,16 +89,14 @@ Standard error codes: `AUTH_REQUIRED`, `AUTH_TOKEN_INVALID`, `AUTH_REFRESH_REUSE
 #### `POST /api/v1/auth/register`
 - **Auth:** Public (Rate-limited: `5` req / min / IP)
 - **Request:** `{ "full_name": "Alex Rivera", "email": "alex.rivera@example.com", "password": "<min 8 chars, letter+digit>" }`
-- **Behavior:** Normalizes `email` lowercase trimmed, enforces strong password policy, hashes via salted `hashlib.scrypt`, creates `users` row + empty private workspace, logs `auth.registered` audit event, issues access + refresh tokens.
+- **Behavior:** Normalizes `email` lowercase trimmed, enforces strong password policy (`8..128` chars, letter + digit), hashes via OWASP **Argon2id** (`19 MiB, t=2, p=1`), creates `users` row + empty private workspace, logs `auth.registered` audit event, sets `HttpOnly; SameSite=Lax; Secure` `invoiceflow_refresh_token` cookie (`Path=/api/v1/auth`) + `invoiceflow_csrf_token` cookie, and returns short-lived PyJWT `access_token` (`AuthTokenResponse` never includes refresh token in JSON).
 - **201 Response (`AuthTokenResponse`):**
 ```json
 {
-  "access_token": "<hmac-sha256-access-token>",
-  "refresh_token": "<opaque-refresh-token>",
+  "access_token": "<pyjwt-hs256-access-token>",
   "token_type": "bearer",
   "mode": "user",
   "expires_at": "2026-12-05T12:15:00Z",
-  "refresh_expires_at": "2026-12-12T12:00:00Z",
   "user": {
     "id": "uuid",
     "email": "alex.rivera@example.com",
@@ -115,21 +113,21 @@ Standard error codes: `AUTH_REQUIRED`, `AUTH_TOKEN_INVALID`, `AUTH_REFRESH_REUSE
 #### `POST /api/v1/auth/login`
 - **Auth:** Public (Rate-limited: `5` req / min / IP and `10` req / 15 min / email)
 - **Request:** `{ "email": "alex.rivera@example.com", "password": "string" }`
-- **Behavior:** Constant-time `scrypt` verification (running dummy scrypt if email not found), checks `is_active`, updates `last_login_at`, creates new refresh token family in `refresh_tokens`, returns `AuthTokenResponse`.
-- **200 Response:** `AuthTokenResponse` (same schema as `/auth/register`).
+- **Behavior:** Constant-time **Argon2id** verification (running dummy Argon2id verification if email not found, disabled, or legacy locked hash), checks `is_active`, updates `last_login_at`, creates new refresh token family in `refresh_tokens`, sets `HttpOnly` refresh + CSRF cookies, and returns `AuthTokenResponse`.
+- **200 Response:** `AuthTokenResponse` (same schema as `/auth/register`, no refresh token in JSON).
 - **Errors:** `401 INVALID_CREDENTIALS` (uniform message for missing email, wrong password, or inactive account), `429 RATE_LIMITED`.
 
 #### `POST /api/v1/auth/refresh`
-- **Auth:** Public with Refresh Token (Rate-limited: `20` req / min / IP)
-- **Request:** `{ "refresh_token": "<opaque-refresh-token>" }`
-- **Behavior:** Computes SHA-256 hash, row-locks `refresh_tokens`, checks expiry and revocation. If already revoked (**replay detected**), revokes all tokens in that `family_id` and returns `401 AUTH_REFRESH_REUSE_DETECTED`. Otherwise revokes old token, creates successor in same `family_id`, and returns fresh `AuthTokenResponse`.
+- **Auth:** Cookie (`invoiceflow_refresh_token`) + CSRF (`Origin`/`Referer` allowlist + `X-CSRF-Token` header matching `invoiceflow_csrf_token` cookie) (Rate-limited: `20` req / min / IP)
+- **Request:** Empty JSON body (credentials strictly read from `HttpOnly` cookie, never request body).
+- **Behavior:** Verifies CSRF origin & double-submit header (`403 CSRF_FAILED` if invalid), computes SHA-256 hash of cookie token, row-locks `refresh_tokens` (`FOR UPDATE`), checks expiry and revocation. If already revoked (**replay detected**), durably commits family revocation across `family_id` **before** raising `401 AUTH_REFRESH_REUSE_DETECTED`. Otherwise inserts successor row in same `family_id`, revokes old token, sets rotated `HttpOnly` refresh + CSRF cookies, and returns fresh `AuthTokenResponse`.
 - **200 Response:** `AuthTokenResponse`.
-- **Errors:** `401 AUTH_TOKEN_INVALID`, `401 AUTH_REFRESH_REUSE_DETECTED`, `429 RATE_LIMITED`.
+- **Errors:** `401 AUTH_TOKEN_INVALID`, `401 AUTH_REFRESH_REUSE_DETECTED`, `403 CSRF_FAILED`, `429 RATE_LIMITED`.
 
 #### `POST /api/v1/auth/logout`
-- **Auth:** Optional Bearer Token / Refresh Token body
-- **Request (optional):** `{ "refresh_token": "<opaque-refresh-token>", "revoke_all": false }`
-- **Behavior:** Revokes submitted `refresh_token` if present; if authenticated Bearer token is provided and `revoke_all: true`, revokes all active `refresh_tokens` and increments `token_version`. Client clears `sessionStorage` and returns to Public Demo Mode.
+- **Auth:** Optional Bearer Token / `HttpOnly` Refresh Cookie (when cookie is relied upon without Bearer auth, CSRF origin + `X-CSRF-Token` check is enforced)
+- **Request (optional):** `{ "revoke_all": false }`
+- **Behavior:** Revokes submitted `HttpOnly` refresh cookie token if present; if authenticated Bearer token is provided and `revoke_all: true`, revokes all active `refresh_tokens` and increments `token_version`. Always clears `invoiceflow_refresh_token` and `invoiceflow_csrf_token` cookies; frontend clears in-memory access token and returns to Public Demo Mode.
 - **200 Response:** `{ "ok": true }`
 
 #### `GET /api/v1/auth/profile`
@@ -152,7 +150,7 @@ Standard error codes: `AUTH_REQUIRED`, `AUTH_TOKEN_INVALID`, `AUTH_REFRESH_REUSE
 #### `POST /api/v1/auth/forgot-password`
 - **Auth:** Public (Rate-limited: `5` req / min / IP and `3` req / 15 min / email)
 - **Request:** `{ "email": "alex.rivera@example.com" }`
-- **Behavior:** Always validates email format and returns identical anti-enumeration response. If an active user exists, generates single-use `30-minute` SHA-256 token in `password_reset_tokens` (expiring prior unused tokens) and dispatches via `PasswordResetNotifier` (SMTP when configured; non-production dev/test outbox otherwise). **Never returns reset token in HTTP body.**
+- **Behavior:** Always validates email format and returns identical anti-enumeration response. Reset URL uses `TRUSTED_FRONTEND_BASE_URL` cleanly (ignoring request `Host`/`Origin` headers). If an active user exists, generates single-use `30-minute` SHA-256 token in `password_reset_tokens` (marking prior unused tokens used) and dispatches via `PasswordResetNotifier` (SMTP when configured; non-production dev/test outbox otherwise). **Never returns reset token in HTTP body.**
 - **200 Response:** `{ "ok": true, "message": "If an account with that email exists, password reset instructions have been issued." }`
 
 #### `POST /api/v1/auth/reset-password`
@@ -454,14 +452,12 @@ Standard error codes: `AUTH_REQUIRED`, `AUTH_TOKEN_INVALID`, `AUTH_REFRESH_REUSE
 
 #### `POST /api/v1/invoices/{invoice_id}/validate`
 - **Auth:** Authenticated User Required (`401 AUTH_REQUIRED`; workspace-scoped `user_id`)
+- **Precondition:** `status` MUST NOT be `approved` or `rejected` (`409 CONFLICT` otherwise).
 - **Behavior:** Re-runs deterministic validation & duplicate check on current stored state and logs `invoice.validated`.
 - **200 Response:** Updated `InvoiceDetail`.
 
-#### `POST /api/v1/invoices/{invoice_id}/retry-extraction`
-- **Auth:** Authenticated User Required (`401 AUTH_REQUIRED`; workspace-scoped `user_id`)
-- **Precondition:** `status == 'failed'` (`409 CONFLICT` otherwise).
-- **Behavior:** Re-runs Gemini extraction against stored `invoice_documents` bytes (or returns `501 DOCUMENT_PERSISTENCE_DISABLED` / guides manual upload retry when raw file was not persisted), updates fields, runs validation + duplicate check.
-- **200 Response:** Updated `InvoiceDetail`.
+#### `POST /api/v1/invoices/{invoice_id}/retry-extraction` *(Planned — Post-MVP Binary Persistence)*
+- **MVP Note:** Because original uploaded file bytes are intentionally kept only in transient upload memory and not persisted in `invoice_documents`, retries after transient extraction failures are performed by re-submitting the file held in client memory to `POST /api/v1/invoices/upload`. Server-side `/retry-extraction` is deferred to post-MVP when binary persistence is enabled.
 
 #### `POST /api/v1/invoices/{invoice_id}/approve`
 - **Auth:** Authenticated User Required (`401 AUTH_REQUIRED`; workspace-scoped `user_id`)

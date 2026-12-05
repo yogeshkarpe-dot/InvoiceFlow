@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 from app.db.normalization import normalize_invoice_number, normalize_vendor_name
 from app.models.enums import DuplicateStatus, InvoiceStatus
 from app.models.invoice import Invoice
+from app.services.workspace import workspace_conditions
 
 NEAR_DUPLICATE_WINDOW_DAYS = 3
 
@@ -56,6 +57,7 @@ def detect_duplicates(
     db: Session,
     *,
     is_demo: bool,
+    user_id: UUID | None = None,
     file_sha256: str | None,
     vendor_id: UUID | None,
     vendor_name: str | None,
@@ -64,15 +66,16 @@ def detect_duplicates(
     total_amount: Decimal | None,
     exclude_invoice_id: UUID | None = None,
 ) -> DuplicateDetectionResult:
-    """Detect exact file, business-identifier, and near-duplicate invoices within a workspace."""
+    """Detect exact file, business-id, and near-duplicate invoices strictly per workspace."""
     norm_vendor = normalize_vendor_name(vendor_name) if vendor_name else ""
     norm_inv_num = normalize_invoice_number(invoice_number) if invoice_number else ""
 
     matches_by_id: dict[UUID, DuplicateMatch] = {}
+    scope_filters = workspace_conditions(Invoice, is_demo=is_demo, user_id=user_id)
 
     def _base_query():
         stmt = select(Invoice).where(
-            Invoice.is_demo == is_demo,
+            *scope_filters,
             Invoice.status != InvoiceStatus.REJECTED.value,
         )
         if exclude_invoice_id is not None:

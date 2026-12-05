@@ -2,7 +2,18 @@ import uuid
 from datetime import datetime
 from typing import TYPE_CHECKING
 
-from sqlalchemy import Boolean, DateTime, Index, String, Text, UniqueConstraint, func, text
+from sqlalchemy import (
+    Boolean,
+    CheckConstraint,
+    DateTime,
+    ForeignKey,
+    Index,
+    String,
+    Text,
+    UniqueConstraint,
+    func,
+    text,
+)
 from sqlalchemy.dialects.postgresql import UUID as PG_UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -11,15 +22,34 @@ from app.models.enums import utc_now
 
 if TYPE_CHECKING:
     from app.models.invoice import Invoice
+    from app.models.user import User
 
 
 class Vendor(Base):
-    """Canonical vendor directory partitioned per workspace (`is_demo`)."""
+    """Canonical vendor directory partitioned strictly per workspace (demo vs user_id)."""
 
     __tablename__ = "vendors"
     __table_args__ = (
-        UniqueConstraint("is_demo", "normalized_name", name="uq_vendors_demo_normalized_name"),
-        Index("ix_vendors_demo_name", "is_demo", "name"),
+        CheckConstraint(
+            "(is_demo = true AND user_id IS NULL) OR (is_demo = false AND user_id IS NOT NULL)",
+            name="ck_vendors_workspace_owner",
+        ),
+        UniqueConstraint("id", "is_demo", name="uq_vendors_id_is_demo"),
+        UniqueConstraint("id", "is_demo", "user_id", name="uq_vendors_id_owner"),
+        Index(
+            "uq_vendors_demo_normalized_name",
+            "normalized_name",
+            unique=True,
+            postgresql_where=text("is_demo = true"),
+        ),
+        Index(
+            "uq_vendors_user_normalized_name",
+            "user_id",
+            "normalized_name",
+            unique=True,
+            postgresql_where=text("is_demo = false"),
+        ),
+        Index("ix_vendors_workspace_name", "is_demo", "user_id", "name"),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(
@@ -33,6 +63,11 @@ class Vendor(Base):
         nullable=False,
         default=False,
         server_default=text("false"),
+    )
+    user_id: Mapped[uuid.UUID | None] = mapped_column(
+        PG_UUID(as_uuid=True),
+        ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=True,
     )
     name: Mapped[str] = mapped_column(String(255), nullable=False)
     normalized_name: Mapped[str] = mapped_column(String(255), nullable=False)
@@ -53,6 +88,7 @@ class Vendor(Base):
         server_default=func.now(),
     )
 
+    user: Mapped["User | None"] = relationship(back_populates="vendors")
     invoices: Mapped[list["Invoice"]] = relationship(
         back_populates="vendor",
         passive_deletes=True,

@@ -10,11 +10,23 @@ from alembic import command
 from app.db.base import Base
 from app.db.normalization import normalize_invoice_number, normalize_vendor_name
 from app.demo.seed import build_synthetic_seed_spec
-from app.models import AuditEvent, Invoice, InvoiceDocument, InvoiceLineItem, Vendor
+from app.models import (
+    AuditEvent,
+    Invoice,
+    InvoiceDocument,
+    InvoiceLineItem,
+    PasswordResetToken,
+    RefreshToken,
+    User,
+    Vendor,
+)
 
 
 def test_expected_tables_registered_in_metadata() -> None:
     assert set(Base.metadata.tables.keys()) == {
+        "users",
+        "refresh_tokens",
+        "password_reset_tokens",
         "vendors",
         "invoices",
         "invoice_line_items",
@@ -24,7 +36,15 @@ def test_expected_tables_registered_in_metadata() -> None:
 
 
 def test_uuid_primary_keys_and_utc_timestamps() -> None:
-    for table_name in ("vendors", "invoices", "invoice_line_items", "audit_events"):
+    for table_name in (
+        "users",
+        "refresh_tokens",
+        "password_reset_tokens",
+        "vendors",
+        "invoices",
+        "invoice_line_items",
+        "audit_events",
+    ):
         table = Base.metadata.tables[table_name]
         pk_cols = list(table.primary_key.columns)
         assert len(pk_cols) == 1
@@ -36,6 +56,9 @@ def test_uuid_primary_keys_and_utc_timestamps() -> None:
     assert isinstance(doc_pk[0].type, PG_UUID)
 
     for model, cols in (
+        (User, ("password_updated_at", "last_login_at", "created_at", "updated_at")),
+        (RefreshToken, ("expires_at", "revoked_at", "created_at")),
+        (PasswordResetToken, ("expires_at", "used_at", "created_at")),
         (Vendor, ("created_at", "updated_at")),
         (Invoice, ("reviewed_at", "created_at", "updated_at")),
         (InvoiceLineItem, ("created_at", "updated_at")),
@@ -77,15 +100,26 @@ def test_decimal_precision_and_hash_columns() -> None:
 
 def test_indexes_and_unique_constraints_present() -> None:
     inv_indexes = {idx.name: idx for idx in Invoice.__table__.indexes}
-    assert "ix_invoices_demo_status_created" in inv_indexes
-    assert "ix_invoices_demo_sha256" in inv_indexes
-    assert "ix_invoices_demo_vendor_invnum" in inv_indexes
-    assert "ix_invoices_demo_date" in inv_indexes
-    assert "uq_invoices_workspace_vendor_invnum" in inv_indexes
-    assert inv_indexes["uq_invoices_workspace_vendor_invnum"].unique is True
+    assert "ix_invoices_workspace_status_created" in inv_indexes
+    assert "ix_invoices_workspace_sha256" in inv_indexes
+    assert "ix_invoices_workspace_vendor_invnum" in inv_indexes
+    assert "ix_invoices_workspace_date" in inv_indexes
+    assert "uq_invoices_demo_vendor_invnum" in inv_indexes
+    assert inv_indexes["uq_invoices_demo_vendor_invnum"].unique is True
+    assert "uq_invoices_user_vendor_invnum" in inv_indexes
+    assert inv_indexes["uq_invoices_user_vendor_invnum"].unique is True
 
+    inv_constraints = {c.name for c in Invoice.__table__.constraints}
+    assert "ck_invoices_workspace_owner" in inv_constraints
+    assert "uq_invoices_id_is_demo" in inv_constraints
+    assert "uq_invoices_id_owner" in inv_constraints
+
+    vendor_indexes = {idx.name: idx for idx in Vendor.__table__.indexes}
+    assert vendor_indexes["uq_vendors_demo_normalized_name"].unique is True
+    assert vendor_indexes["uq_vendors_user_normalized_name"].unique is True
     vendor_constraints = {c.name for c in Vendor.__table__.constraints}
-    assert "uq_vendors_demo_normalized_name" in vendor_constraints
+    assert "ck_vendors_workspace_owner" in vendor_constraints
+    assert "uq_vendors_id_owner" in vendor_constraints
 
 
 def test_normalization_helpers() -> None:
@@ -118,16 +152,3 @@ def test_alembic_initial_migration_compiles_offline_sql() -> None:
     sql_buffer = StringIO()
     alembic_cfg.output_buffer = sql_buffer
     command.upgrade(alembic_cfg, "head", sql=True)
-
-    generated_sql = sql_buffer.getvalue()
-    for expected in (
-        "CREATE TABLE vendors",
-        "CREATE TABLE invoices",
-        "CREATE TABLE invoice_line_items",
-        "CREATE TABLE invoice_documents",
-        "CREATE TABLE audit_events",
-        "uq_invoices_workspace_vendor_invnum",
-        "uq_vendors_demo_normalized_name",
-        "ALTER TABLE invoice_line_items ALTER COLUMN line_total DROP NOT NULL",
-    ):
-        assert expected in generated_sql

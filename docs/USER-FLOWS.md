@@ -39,17 +39,17 @@ sequenceDiagram
     participant DB as PostgreSQL
 
     U->>API: POST /auth/register or POST /auth/login
-    API->>DB: Verify scrypt hash + insert refresh_tokens (family_id)
-    API-->>U: access_token (15m, tv=N) + refresh_token (7d) + user profile
+    API->>DB: Verify Argon2id hash + insert refresh_tokens (family_id)
+    API-->>U: PyJWT access_token (15m in memory) + Set-Cookie HttpOnly refresh & CSRF cookies
 
     U->>API: Protected call (Authorization: Bearer access_token)
-    API->>DB: Check user active + token_version == N, query WHERE user_id = me AND is_demo = false
-    alt Access Token Expired (401)
-        U->>API: POST /auth/refresh { refresh_token }
-        API->>DB: Row-lock token hash; revoke old & mint successor in same family_id
-        API-->>U: Fresh access_token + refresh_token
+    API->>DB: Verify HS256 JWT + user active + token_version == N, WHERE user_id = me AND is_demo = false
+    alt Access Token Expired (401) or Page Reload
+        U->>API: POST /auth/refresh (HttpOnly cookie + Origin + X-CSRF-Token)
+        API->>DB: Row-lock FOR UPDATE; flush successor then revoke old in family_id
+        API-->>U: Fresh access_token + rotated HttpOnly refresh cookie
     else Stolen/Reused Refresh Token
-        API->>DB: Revoke ENTIRE family_id immediately
+        API->>DB: Durably commit revocation of ENTIRE family_id
         API-->>U: 401 AUTH_REFRESH_REUSE_DETECTED -> Force re-login
     end
 ```
@@ -107,7 +107,7 @@ stateDiagram-v2
 1. Visitor clicks **Sign In / Register** from the Public Demo header -> clicks **Create Account** (`/register`, `A-02`).
 2. Visitor enters `Full Name`, `Email`, `Password` (`>= 8` chars with letter + number), and `Confirm Password`, and submits `POST /api/v1/auth/register`.
    - Duplicate email renders an actionable `409 EMAIL_ALREADY_REGISTERED` alert with direct link to `/login`.
-3. Account (`users` row) is created, `access_token` (`15m`) + `refresh_token` (`7d`) are stored in browser `sessionStorage`, and user lands inside a **clean, empty Private Workspace (`S-01` Empty Onboarding State)** strictly isolated from `is_demo` data and all other users.
+3. Account (`users` row) is created, short-lived PyJWT `access_token` (`15m`) is stored strictly in application memory alongside `HttpOnly` rotating refresh (`7d`) + CSRF cookies, and user lands inside a **clean, empty Private Workspace (`S-01` Empty Onboarding State)** strictly isolated from `is_demo` data and all other users.
 4. Empty state guides the user directly to **Upload First Invoice (`S-03`)**.
 
 ---
@@ -116,7 +116,7 @@ stateDiagram-v2
 1. User opens `/login` (`A-01`), enters email + password, and submits `POST /api/v1/auth/login`.
    - On `401 INVALID_CREDENTIALS`, inline alert shows *"Invalid email or password"* uniformly without leaking account existence.
    - On `429 RATE_LIMITED`, shows rate-limit cooldown guidance.
-2. Access + refresh tokens are stored in `sessionStorage`; header switches to **Private Workspace · `<Full Name>`** with links to **Profile (`/settings/profile`)** and **Sign Out**; all workspace views query protected user-scoped endpoints (`/api/v1/dashboard/summary`, `/api/v1/invoices`).
+2. Short-lived `access_token` is held strictly in application memory (refresh cookie in `HttpOnly` storage); header switches to **Private Workspace · `<Full Name>`** with links to **Profile (`/settings/profile`)** and **Sign Out**; all workspace views query protected user-scoped endpoints (`/api/v1/dashboard/summary`, `/api/v1/invoices`).
 3. If the short-lived `15m` access token expires while active, the API client silently calls `POST /api/v1/auth/refresh` once in-flight (single-flight lock), rotates the refresh token, and replays the request transparently. If refresh fails or detects reuse, sessions are cleared and the user returns cleanly to `/login`.
 4. User opens **+ Upload / Try Sample** (`S-03`) and drops a PDF, PNG, or JPEG (`<= 5 MB`), triggering `POST /api/v1/invoices/upload` with `user_id` ownership stamped cleanly.
 5. **Outcome Branching:**
@@ -131,7 +131,7 @@ stateDiagram-v2
 1. **Profile Update (`A-05`):** Authenticated user opens `/settings/profile` via the header user menu, updates `Full Name`, and clicks **Save Profile** (`PATCH /api/v1/auth/profile`) with toast confirmation and live header update.
 2. **Change Password (`A-05`):** User enters `Current Password`, `New Password`, and `Confirm Password`. Submitting `POST /api/v1/auth/change-password` validates current password, increments `users.token_version`, revokes all prior refresh tokens across other browsers/devices immediately, issues fresh session tokens, and logs `auth.password_changed`.
 3. **Password Reset (`A-03` → `A-04`):** From `/login`, clicking **Forgot password?** opens `/forgot-password` (`POST /auth/forgot-password`), showing uniform anti-enumeration confirmation. Opening `/reset-password?token=...` lets the user enter a strong new password (`POST /auth/reset-password`), revokes all existing sessions, and offers a single click to **Sign In with New Password**.
-4. **Sign Out:** Clicking **Sign Out** calls `POST /api/v1/auth/logout` (optionally with `revoke_all: true` from security settings), clears `sessionStorage` tokens, and returns the visitor safely to **Public Demo Mode**.
+4. **Sign Out:** Clicking **Sign Out** calls `POST /api/v1/auth/logout` (optionally with `revoke_all: true` from security settings, enforcing CSRF headers when cookie-authenticated), clears `HttpOnly`/CSRF cookies + in-memory `access_token`, and returns the visitor safely to **Public Demo Mode**.
 
 ---
 

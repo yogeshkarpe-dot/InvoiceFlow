@@ -11,7 +11,7 @@ With a 3-day build budget, testing prioritizes **zero-flake unit and integration
 
 | Layer | Tools | Scope & Mocking Policy |
 | :--- | :--- | :--- |
-| **Backend Unit Tests** | `pytest` | Pure Python `Decimal` validation, duplicate matching, file magic-byte check, CSV sanitization, `scrypt` password hash/verify, password policy, HMAC access token (`token_version`) sign/verify (no DB or network) |
+| **Backend Unit Tests** | `pytest` | Pure Python `Decimal` validation, duplicate matching, file magic-byte check, CSV sanitization, `Argon2id` (`19 MiB, t=2, p=1`) password hash/verify, password policy, PyJWT (`HS256`) claims/`token_version` verify (no DB or network) |
 | **Backend API Integration Tests** | `pytest` + FastAPI `TestClient` | Full HTTP endpoints against isolated test DB; `gemini_extractor` mocked with deterministic fixture payloads |
 | **Frontend Checks & Component Tests** | `tsc --noEmit`, `npm run build`, `Vitest` + React Testing Library | Type safety, line-item math editor, validation alert rendering, demo sandbox reset, CSV export sanitization |
 | **Live E2E Smoke & Manual QA** | Real browser + real Neon + real Gemini API | End-to-end verification with actual PDF/PNG invoices, Render cold-start wake UX, and responsive layout |
@@ -42,21 +42,21 @@ With a 3-day build budget, testing prioritizes **zero-flake unit and integration
 2. **Size Cap:** `5,242,880` bytes passes; `5,242,881` bytes raises `413`.
 3. **CSV Injection Neutralization:** Values starting with `=cmd|...`, `+SUM()`, `-1+1`, `@SUM`, `\t=1`, `\r=1` are prefixed with `'`; normal strings untouched.
 4. **Password Hashing & Token Security:**
-   - Salted `hashlib.scrypt` produces distinct hashes per call for identical passwords and verifies in constant time (`hmac.compare_digest`).
-   - Password policy rejects `< 8` chars, missing letter, or missing digit.
-   - Access token round-trips `{ sub, tv, jti, exp }`; tampered signature, expired token, or mismatched `token_version` fails verification.
+   - OWASP `Argon2id` (`argon2-cffi`, `memory_cost=19456`, `time_cost=2`, `parallelism=1`) produces distinct hashes per call for identical passwords and verifies in constant time.
+   - Password policy rejects `< 8` chars, `> 128` chars, missing letter, or missing digit.
+   - PyJWT (`HS256`) round-trips `{ typ, sub, tv, jti, iss, aud, iat, nbf, exp }`; algorithm confusion, tampered signature, wrong `iss`/`aud`, expired token, or mismatched `token_version` fails verification cleanly.
    - SHA-256 refresh/reset token digests are deterministic hex64 without leaking raw secret strings.
 
 ---
 
 ## 3. Backend API Integration Test Matrix (`tests/integration/`)
 
-1. **User Registration, Login, Refresh Rotation & Logout (`tests/test_auth_api.py`):**
+1. **User Registration, Login, Refresh Rotation & Logout (`tests/test_auth_and_isolation_pg.py`):**
    - `GET /api/v1/auth/session` returns `{ authenticated: false, mode: "demo", user: null }` unauthenticated.
-   - `POST /api/v1/auth/register` normalizes mixed-case email, rejects duplicate email with `409 EMAIL_ALREADY_REGISTERED`, enforces password policy (`422`), stores `scrypt` hash (never plaintext), logs `auth.registered`, and returns valid `access_token` + `refresh_token`.
-   - `POST /api/v1/auth/login` rejects bad password or unknown email with uniform `401 INVALID_CREDENTIALS`; valid credentials return `200` + rotating token pair + `/auth/session` `{ authenticated: true, mode: "user" }`.
-   - `POST /api/v1/auth/refresh` exchanges refresh token for a brand-new pair while revoking the previous refresh token; **replaying the old refresh token triggers `401 AUTH_REFRESH_REUSE_DETECTED` and revokes the entire token family!**
-   - `POST /api/v1/auth/logout` revokes submitted refresh token (and `revoke_all=true` bumps `token_version` + invalidates existing access tokens immediately).
+   - `POST /api/v1/auth/register` normalizes mixed-case email, rejects duplicate email with `409 EMAIL_ALREADY_REGISTERED`, enforces password policy (`422`), stores `Argon2id` hash (never plaintext), logs `auth.registered`, sets `HttpOnly` refresh cookie + CSRF cookie, and returns short-lived PyJWT `access_token` (no refresh token in JSON body).
+   - `POST /api/v1/auth/login` rejects bad password, missing email, or inactive user (including legacy archive) with uniform `401 INVALID_CREDENTIALS`; valid credentials return `200` + `HttpOnly` rotating cookie pair + `/auth/session` `{ authenticated: true, mode: "user" }`.
+   - `POST /api/v1/auth/refresh` enforces `Origin`/`Referer` + Double-Submit `X-CSRF-Token` checks (`403`), atomically row-locks (`FOR UPDATE`) and rotates the cookie token; **concurrent or sequential replay triggers durable family revocation BEFORE returning `401 AUTH_REFRESH_REUSE_DETECTED`** (locking out even the race winner's token).
+   - `POST /api/v1/auth/logout` revokes submitted refresh cookie (and `revoke_all=true` bumps `token_version` + invalidates existing access tokens immediately) and clears cookies.
 2. **Profile, Change Password & Password Reset (`tests/test_auth_api.py`):**
    - `GET / PATCH /api/v1/auth/profile` updates `full_name` (`email` immutable in MVP) and records `auth.profile_updated` audit event.
    - `POST /api/v1/auth/change-password` rejects wrong `current_password` (`401`), rejects matching password (`422`), bumps `token_version`, invalidates prior access & refresh tokens from other sessions immediately, and returns a fresh session token pair.

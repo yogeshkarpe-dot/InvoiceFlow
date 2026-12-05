@@ -274,3 +274,41 @@ class SandboxValidateResponse(BaseModel):
     validation_status: str
     validation_issues: list[ValidationIssueResponse]
     computed: SandboxComputedResponse
+
+
+class PaginationMeta(BaseModel):
+    page: int
+    page_size: int
+    total_items: int
+    total_pages: int
+
+
+class InvoiceSummaryItem(BaseModel):
+    id: UUID
+    status: str
+    source_type: str
+    vendor_name: str | None = None
+    invoice_number: str | None = None
+    invoice_date: date | None = None
+    due_date: date | None = None
+    currency: str | None = None
+    total_amount: MoneyDecimal | None = None
+    ai_confidence: ConfDecimal | None = None
+    validation_status: str
+    duplicate_status: str
+    created_at: datetime
+
+    @computed_field
+    @property
+    def status_label(self) -> str:
+        return STATUS_LABELS.get(self.status, self.status)
+
+
+class InvoiceListResponse(BaseModel):
+    items: list[InvoiceSummaryItem]
+    pagination: PaginationMeta
+
+
+class GlobalAuditEventListResponse(BaseModel):
+    items: list[AuditEventResponse]
+    pagination: PaginationMeta

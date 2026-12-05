@@ -34,7 +34,7 @@ backend/app/
 ├── main.py                  # FastAPI lifespan, CORS, rate-limit middleware, router mount
 ├── core/
 │   ├── config.py            # Pydantic BaseSettings (env vars, limits, token TTLs, model config, optional SMTP)
-│   ├── security.py          # scrypt password hashing, HMAC-SHA256 access tokens, SHA-256 refresh/reset token helpers
+│   ├── security.py          # Argon2id password hashing (19 MiB, t=2, p=1), PyJWT access tokens, SHA-256 refresh/reset token helpers
 │   ├── rate_limit.py        # Lightweight in-memory sliding-window limiter (auth, reset, demo, upload)
 │   └── errors.py            # Standardized JSON error envelope & exception handlers
 ├── db/
@@ -90,7 +90,7 @@ frontend/src/
 ├── App.tsx                  # Router, Query/State wrapper, Cold-start health monitor
 ├── lib/
 │   ├── api.ts               # Fetch wrapper with Bearer token, automatic single-flight 401 refresh retry, cold-start tracking
-│   ├── auth.ts              # Access/refresh sessionStorage manager & silent refresh queue
+│   ├── auth.ts              # In-memory access token manager, CSRF header helper & silent cookie refresh queue
 │   ├── format.ts            # Decimal currency formatting, date formatting
 │   ├── demoSandbox.ts       # sessionStorage Demo Sandbox overlay & CSV helper
 │   └── csv.ts               # Client-side sanitized CSV builder for modified Demo Sandbox state
@@ -183,8 +183,8 @@ sequenceDiagram
 - **Context:** Public portfolio visitors must still explore the full product in `< 60s` with zero signup, while registered operators require independent user accounts (`users`), profile/password self-service, password reset, and strict workspace isolation (`user_id`), without introducing enterprise multi-tenancy or RBAC complexity.
 - **Decision:**
   1. **Public Demo Mode (`/api/v1/demo/*`):** Anonymous visitors read strictly synthetic `is_demo = true, user_id IS NULL` Neon seed rows + deterministic `/api/v1/demo/extract-sample` + stateless `/api/v1/demo/validate-sandbox`. Interactive demo edits stay strictly in each visitor's browser `sessionStorage` with a **Reset Demo** control.
-  2. **Authenticated User Workspaces (`/api/v1/auth/*`, `/api/v1/invoices/*`, `/api/v1/dashboard/summary`, `/api/v1/audit-events`):** Users register (`POST /auth/register`) and sign in (`POST /auth/login`) via salted `scrypt` password verification, receiving a short-lived `HMAC-SHA256` Bearer access token (`15 min`, validated against `users.token_version`) and a stateful opaque refresh token (`7 days`, stored SHA-256 hashed in `refresh_tokens` with single-use rotation and replay detection). Every query scopes strictly to `is_demo = false AND user_id = auth.user_id`.
-  3. **Cross-Origin Token Delivery:** Tokens are stored in browser `sessionStorage` and sent via `Authorization: Bearer` (avoiding third-party `SameSite=None` cookie blocking between `*.pages.dev` and `*.onrender.com`).
+  2. **Authenticated User Workspaces (`/api/v1/auth/*`, `/api/v1/invoices/*`, `/api/v1/dashboard/summary`, `/api/v1/audit-events`):** Users register (`POST /auth/register`) and sign in (`POST /auth/login`) via Argon2id password verification, receiving a short-lived **PyJWT (`HS256`)** Bearer access token held strictly in memory (`15 min`, validated against `iss`, `aud`, `exp`, `nbf`, `sub`, and `users.token_version`) alongside a stateful opaque refresh token (`7 days`, stored SHA-256 hashed in `refresh_tokens` with single-use `FOR UPDATE` rotation and durable family replay detection) delivered strictly inside an `HttpOnly; SameSite=Lax; Secure` cookie (`Path=/api/v1/auth`). Every query scopes strictly to `is_demo = false AND user_id = auth.user_id`.
+  3. **Same-Origin Cloudflare Pages Functions Proxy & CSRF:** Production `/api/*` requests route through a Cloudflare Pages Function (`frontend/functions/api/[[path]].ts`, free tier, zero purchased domain required) so `HttpOnly` refresh cookies remain first-party (`*.pages.dev`). Cookie endpoints (`/auth/refresh`, `/auth/logout`) enforce trusted `Origin`/`Referer` verification + Double-Submit `X-CSRF-Token` validation, with explicit `CORS_ORIGINS` (`allow_credentials=True`).
   4. **Local Development Opt-In:** `ALLOW_LOCAL_DEV_UNAUTHENTICATED_EXTRACTION=true` (strictly invalid in `APP_ENV=production`) resolves a deterministic synthetic local-dev user row solely on `/invoices/upload` for local CLI/Swagger debugging.
 - **Consequences:** Instant unauthenticated portfolio evaluation with zero Gemini/DB abuse risk, paired with genuine user authentication, refresh rotation, password reset, and strict `user_id` data isolation at \$0 cost.
 
