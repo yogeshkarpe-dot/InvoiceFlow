@@ -81,6 +81,28 @@ def require_live_extraction_access(
     )
 
 
+def require_operator_access(
+    settings: Annotated[Settings, Depends(get_settings)],
+    authorization: Annotated[str | None, Header()] = None,
+) -> AuthContext:
+    """Require valid Operator Bearer authentication for mutating workflow operations."""
+    token = _extract_bearer_token(authorization)
+    if token is None:
+        raise AppError(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            code="UNAUTHORIZED",
+            message="Operator authentication is required.",
+        )
+
+    payload = verify_operator_token(token, settings)
+    return AuthContext(
+        authenticated=True,
+        mode="operator",
+        actor_label="Operator",
+        expires_at=datetime.fromtimestamp(payload["exp"], tz=UTC),
+    )
+
+
 def get_gemini_provider(
     settings: Annotated[Settings, Depends(get_settings)],
 ) -> GeminiExtractionProvider:

@@ -74,6 +74,10 @@ def _build_test_client(settings: Settings, monkeypatch: pytest.MonkeyPatch) -> T
             id=uuid.uuid4(),
             status="needs_review",
             source_type="upload",
+            validation_status="passed",
+            validation_issues_json=[],
+            duplicate_status="none",
+            duplicate_details_json=[],
         )
 
     monkeypatch.setattr("app.api.routes.invoices.persist_extracted_invoice", fake_persist)

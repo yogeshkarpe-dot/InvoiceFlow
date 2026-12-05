@@ -1,0 +1,552 @@
+from datetime import date, datetime
+from decimal import Decimal
+from typing import Any
+from uuid import UUID
+
+from fastapi import status
+from sqlalchemy import delete, select
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session, selectinload
+
+from app.core.errors import AppError
+from app.db.normalization import normalize_invoice_number, normalize_vendor_name
+from app.models.audit_event import AuditEvent
+from app.models.enums import (
+    AuditActorType,
+    InvoiceStatus,
+    utc_now,
+)
+from app.models.invoice import Invoice, InvoiceLineItem
+from app.models.vendor import Vendor
+from app.schemas.invoice import (
+    AuditEventResponse,
+    DuplicateMatchResponse,
+    InvoiceDetailResponse,
+    InvoiceLineItemResponse,
+    InvoiceUpdateRequest,
+    ValidationIssueResponse,
+    VendorSummaryResponse,
+)
+from app.services.audit_service import record_audit_event
+from app.services.duplicate import detect_duplicates
+from app.services.validation import (
+    ValidationInvoiceInput,
+    ValidationLineInput,
+    ValidationOutcome,
+    validate_invoice,
+)
+
+
+def _serialize_diff_val(value: Any) -> Any:
+    if isinstance(value, Decimal):
+        return str(value)
+    if isinstance(value, (date, datetime)):
+        return value.isoformat()
+    return value
+
+
+def build_validation_input_from_invoice(invoice: Invoice) -> ValidationInvoiceInput:
+    """Build pure-Decimal deterministic ValidationInvoiceInput from ORM Invoice & line items."""
+    line_inputs = tuple(
+        ValidationLineInput(
+            line_order=item.line_order,
+            description=item.description,
+            quantity=item.quantity,
+            unit_price=item.unit_price,
+            tax_amount=item.tax_amount,
+            line_total=item.line_total,
+        )
+        for item in sorted(invoice.line_items, key=lambda li: li.line_order)
+    )
+    vendor_name = invoice.vendor_name_extracted or (
+        invoice.vendor.name if invoice.vendor is not None else None
+    )
+    return ValidationInvoiceInput(
+        vendor_name=vendor_name,
+        invoice_number=invoice.invoice_number,
+        invoice_date=invoice.invoice_date,
+        due_date=invoice.due_date,
+        currency=invoice.currency,
+        subtotal_amount=invoice.subtotal_amount,
+        tax_amount=invoice.tax_amount,
+        discount_amount=invoice.discount_amount,
+        total_amount=invoice.total_amount,
+        line_items=line_inputs,
+    )
+
+
+def apply_validation_and_duplicate_checks(
+    db: Session,
+    invoice: Invoice,
+) -> tuple[ValidationOutcome, list[dict[str, Any]]]:
+    """Recompute deterministic validation and duplicate checks and assign results on invoice."""
+    val_outcome = validate_invoice(build_validation_input_from_invoice(invoice))
+    invoice.validation_status = val_outcome.validation_status
+    invoice.validation_issues_json = val_outcome.issues_as_dicts()
+
+    dup_result = detect_duplicates(
+        db,
+        is_demo=invoice.is_demo,
+        file_sha256=invoice.file_sha256,
+        vendor_id=invoice.vendor_id,
+        vendor_name=invoice.vendor_name_extracted or (
+            invoice.vendor.name if invoice.vendor is not None else None
+        ),
+        invoice_number=invoice.invoice_number,
+        invoice_date=invoice.invoice_date,
+        total_amount=invoice.total_amount,
+        exclude_invoice_id=invoice.id,
+    )
+    invoice.duplicate_status = dup_result.duplicate_status
+    invoice.duplicate_of_invoice_id = dup_result.duplicate_of_invoice_id
+    dup_details = dup_result.details_as_dicts()
+    invoice.duplicate_details_json = dup_details
+    return val_outcome, dup_details
+
+
+def resolve_or_create_vendor(
+    db: Session,
+    *,
+    is_demo: bool,
+    vendor_name: str | None,
+    tax_id: str | None = None,
+    email: str | None = None,
+    address: str | None = None,
+) -> Vendor | None:
+    if not vendor_name:
+        return None
+    normalized = normalize_vendor_name(vendor_name)
+    if not normalized:
+        return None
+
+    vendor = db.scalar(
+        select(Vendor).where(Vendor.is_demo == is_demo, Vendor.normalized_name == normalized)
+    )
+    if vendor is None:
+        vendor = Vendor(
+            is_demo=is_demo,
+            name=vendor_name,
+            normalized_name=normalized,
+            tax_id=tax_id,
+            email=email,
+            address=address,
+        )
+        db.add(vendor)
+        db.flush()
+    return vendor
+
+
+def load_invoice_for_workspace(
+    db: Session,
+    *,
+    invoice_id: UUID,
+    is_demo: bool,
+    for_update: bool = False,
+) -> Invoice:
+    stmt = (
+        select(Invoice)
+        .options(
+            selectinload(Invoice.vendor),
+            selectinload(Invoice.line_items),
+            selectinload(Invoice.audit_events),
+        )
+        .where(Invoice.id == invoice_id, Invoice.is_demo == is_demo)
+    )
+    if for_update:
+        stmt = stmt.with_for_update()
+    invoice = db.scalar(stmt)
+    if invoice is None:
+        raise AppError(
+            status_code=status.HTTP_404_NOT_FOUND,
+            code="NOT_FOUND",
+            message="Invoice not found.",
+        )
+    return invoice
+
+
+def to_invoice_detail_response(invoice: Invoice) -> InvoiceDetailResponse:
+    vendor_resp = (
+        VendorSummaryResponse(
+            id=invoice.vendor.id,
+            name=invoice.vendor.name,
+            tax_id=invoice.vendor.tax_id,
+            email=invoice.vendor.email,
+            address=invoice.vendor.address,
+        )
+        if invoice.vendor is not None
+        else None
+    )
+    sorted_items = sorted(invoice.line_items, key=lambda li: li.line_order)
+    sorted_events = sorted(invoice.audit_events, key=lambda ev: ev.created_at, reverse=True)
+
+    return InvoiceDetailResponse(
+        id=invoice.id,
+        is_demo=invoice.is_demo,
+        status=invoice.status,
+        source_type=invoice.source_type,
+        original_filename=invoice.original_filename,
+        mime_type=invoice.mime_type,
+        file_size_bytes=invoice.file_size_bytes,
+        file_sha256=invoice.file_sha256,
+        demo_asset_key=invoice.demo_asset_key,
+        vendor=vendor_resp,
+        vendor_name_extracted=invoice.vendor_name_extracted,
+        vendor_tax_id_extracted=invoice.vendor_tax_id_extracted,
+        vendor_email_extracted=invoice.vendor_email_extracted,
+        vendor_address_extracted=invoice.vendor_address_extracted,
+        invoice_number=invoice.invoice_number,
+        invoice_date=invoice.invoice_date,
+        due_date=invoice.due_date,
+        currency=invoice.currency,
+        po_number=invoice.po_number,
+        payment_terms=invoice.payment_terms,
+        subtotal_amount=invoice.subtotal_amount,
+        tax_amount=invoice.tax_amount,
+        discount_amount=invoice.discount_amount,
+        total_amount=invoice.total_amount,
+        ai_confidence=invoice.ai_confidence,
+        ai_model=invoice.ai_model,
+        ai_prompt_version=invoice.ai_prompt_version,
+        raw_extraction_json=invoice.raw_extraction_json,
+        extraction_error=invoice.extraction_error,
+        validation_status=invoice.validation_status,
+        validation_issues=[
+            ValidationIssueResponse.model_validate(item)
+            for item in (invoice.validation_issues_json or [])
+        ],
+        duplicate_status=invoice.duplicate_status,
+        duplicate_of_invoice_id=invoice.duplicate_of_invoice_id,
+        duplicate_details=[
+            DuplicateMatchResponse.model_validate(item)
+            for item in (invoice.duplicate_details_json or [])
+        ],
+        review_notes=invoice.review_notes,
+        rejection_reason=invoice.rejection_reason,
+        reviewed_by=invoice.reviewed_by,
+        reviewed_at=invoice.reviewed_at,
+        line_items=[
+            InvoiceLineItemResponse(
+                id=item.id,
+                line_order=item.line_order,
+                description=item.description,
+                quantity=item.quantity,
+                unit_price=item.unit_price,
+                tax_amount=item.tax_amount,
+                line_total=item.line_total,
+            )
+            for item in sorted_items
+        ],
+        audit_events=[
+            AuditEventResponse(
+                id=ev.id,
+                invoice_id=ev.invoice_id,
+                event_type=ev.event_type,
+                actor_type=ev.actor_type,
+                actor_label=ev.actor_label,
+                summary=ev.summary,
+                metadata_json=ev.metadata_json,
+                created_at=ev.created_at,
+            )
+            for ev in sorted_events
+        ],
+        created_at=invoice.created_at,
+        updated_at=invoice.updated_at,
+    )
+
+
+def update_invoice_transaction(
+    db: Session,
+    *,
+    invoice_id: UUID,
+    is_demo: bool,
+    payload: InvoiceUpdateRequest,
+    actor_label: str = "Operator",
+) -> Invoice:
+    """Update editable invoice fields & line items, revalidate, and log audit diff atomically."""
+    try:
+        invoice = load_invoice_for_workspace(
+            db,
+            invoice_id=invoice_id,
+            is_demo=is_demo,
+            for_update=True,
+        )
+
+        if invoice.status in (InvoiceStatus.APPROVED.value, InvoiceStatus.REJECTED.value):
+            raise AppError(
+                status_code=status.HTTP_409_CONFLICT,
+                code="CONFLICT",
+                message=f"Cannot edit finalized invoice in status '{invoice.status}'.",
+                details={"current_status": invoice.status},
+            )
+
+        changed_fields: dict[str, dict[str, Any]] = {}
+        field_mapping = {
+            "vendor_name": "vendor_name_extracted",
+            "vendor_tax_id": "vendor_tax_id_extracted",
+            "vendor_email": "vendor_email_extracted",
+            "vendor_address": "vendor_address_extracted",
+            "invoice_number": "invoice_number",
+            "invoice_date": "invoice_date",
+            "due_date": "due_date",
+            "currency": "currency",
+            "po_number": "po_number",
+            "payment_terms": "payment_terms",
+            "subtotal_amount": "subtotal_amount",
+            "tax_amount": "tax_amount",
+            "discount_amount": "discount_amount",
+            "total_amount": "total_amount",
+            "review_notes": "review_notes",
+        }
+
+        for req_field, model_attr in field_mapping.items():
+            if req_field in payload.model_fields_set:
+                new_val = getattr(payload, req_field)
+                old_val = getattr(invoice, model_attr)
+                if new_val != old_val:
+                    changed_fields[req_field] = {
+                        "before": _serialize_diff_val(old_val),
+                        "after": _serialize_diff_val(new_val),
+                    }
+                    setattr(invoice, model_attr, new_val)
+
+        if "vendor_name" in payload.model_fields_set:
+            vendor = resolve_or_create_vendor(
+                db,
+                is_demo=is_demo,
+                vendor_name=invoice.vendor_name_extracted,
+                tax_id=invoice.vendor_tax_id_extracted,
+                email=invoice.vendor_email_extracted,
+                address=invoice.vendor_address_extracted,
+            )
+            invoice.vendor_id = vendor.id if vendor is not None else None
+            invoice.vendor = vendor
+
+        if "invoice_number" in payload.model_fields_set:
+            invoice.invoice_number_normalized = (
+                normalize_invoice_number(invoice.invoice_number)
+                if invoice.invoice_number
+                else None
+            )
+
+        if "line_items" in payload.model_fields_set and payload.line_items is not None:
+            old_line_count = len(invoice.line_items)
+            new_line_count = len(payload.line_items)
+            changed_fields["line_items"] = {
+                "before_count": old_line_count,
+                "after_count": new_line_count,
+            }
+            db.execute(delete(InvoiceLineItem).where(InvoiceLineItem.invoice_id == invoice.id))
+            invoice.line_items.clear()
+            db.flush()
+            for item_in in sorted(payload.line_items, key=lambda li: li.line_order):
+                new_item = InvoiceLineItem(
+                    invoice_id=invoice.id,
+                    line_order=item_in.line_order,
+                    description=item_in.description,
+                    quantity=item_in.quantity,
+                    unit_price=item_in.unit_price,
+                    tax_amount=item_in.tax_amount,
+                    line_total=item_in.line_total,
+                )
+                db.add(new_item)
+                invoice.line_items.append(new_item)
+
+        if invoice.status == InvoiceStatus.FAILED.value:
+            changed_fields["status"] = {
+                "before": InvoiceStatus.FAILED.value,
+                "after": InvoiceStatus.NEEDS_REVIEW.value,
+            }
+            invoice.status = InvoiceStatus.NEEDS_REVIEW.value
+
+        invoice.updated_at = utc_now()
+        val_outcome, dup_details = apply_validation_and_duplicate_checks(db, invoice)
+
+        try:
+            db.flush()
+        except IntegrityError as exc:
+            raise AppError(
+                status_code=status.HTTP_409_CONFLICT,
+                code="CONFLICT",
+                message=(
+                    "An active invoice with this normalized invoice number already exists "
+                    "for this vendor."
+                ),
+                details={"invoice_number": invoice.invoice_number},
+            ) from exc
+
+        if changed_fields:
+            record_audit_event(
+                db,
+                is_demo=is_demo,
+                invoice_id=invoice.id,
+                event_type="invoice.updated",
+                actor_type=AuditActorType.OPERATOR,
+                actor_label=actor_label,
+                summary=f"Updated {len(changed_fields)} invoice field(s).",
+                metadata_json={"changed_fields": changed_fields},
+            )
+
+        record_audit_event(
+            db,
+            is_demo=is_demo,
+            invoice_id=invoice.id,
+            event_type="invoice.validated",
+            actor_type=AuditActorType.SYSTEM,
+            actor_label="Deterministic Validator",
+            summary=f"Re-validated invoice after edit ({val_outcome.validation_status}).",
+            metadata_json={
+                "validation_status": val_outcome.validation_status,
+                "issue_count": len(val_outcome.issues),
+            },
+        )
+        if dup_details:
+            record_audit_event(
+                db,
+                is_demo=is_demo,
+                invoice_id=invoice.id,
+                event_type="invoice.duplicate_detected",
+                actor_type=AuditActorType.SYSTEM,
+                actor_label="Duplicate Detector",
+                summary=f"Detected {len(dup_details)} potential duplicate match(es).",
+                metadata_json={"duplicate_details": dup_details},
+            )
+
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
+
+    return load_invoice_for_workspace(db, invoice_id=invoice_id, is_demo=is_demo)
+
+
+def revalidate_invoice_transaction(
+    db: Session,
+    *,
+    invoice_id: UUID,
+    is_demo: bool,
+    actor_label: str = "Operator",
+) -> Invoice:
+    """Explicitly re-run deterministic validation and duplicate checks and log audit event."""
+    try:
+        invoice = load_invoice_for_workspace(
+            db,
+            invoice_id=invoice_id,
+            is_demo=is_demo,
+            for_update=True,
+        )
+        val_outcome, dup_details = apply_validation_and_duplicate_checks(db, invoice)
+        invoice.updated_at = utc_now()
+        db.flush()
+
+        record_audit_event(
+            db,
+            is_demo=is_demo,
+            invoice_id=invoice.id,
+            event_type="invoice.validated",
+            actor_type=AuditActorType.OPERATOR,
+            actor_label=actor_label,
+            summary=f"Executed validation check ({val_outcome.validation_status}).",
+            metadata_json={
+                "validation_status": val_outcome.validation_status,
+                "issue_count": len(val_outcome.issues),
+                "duplicate_status": invoice.duplicate_status,
+            },
+        )
+        if dup_details:
+            record_audit_event(
+                db,
+                is_demo=is_demo,
+                invoice_id=invoice.id,
+                event_type="invoice.duplicate_detected",
+                actor_type=AuditActorType.SYSTEM,
+                actor_label="Duplicate Detector",
+                summary=f"Detected {len(dup_details)} potential duplicate match(es).",
+                metadata_json={"duplicate_details": dup_details},
+            )
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
+
+    return load_invoice_for_workspace(db, invoice_id=invoice_id, is_demo=is_demo)
+
+
+def reject_invoice_transaction(
+    db: Session,
+    *,
+    invoice_id: UUID,
+    is_demo: bool,
+    rejection_reason: str,
+    actor_label: str = "Operator",
+) -> Invoice:
+    """Atomically reject a pending/failed invoice with required reason and audit trail."""
+    cleaned_reason = rejection_reason.strip()
+    if len(cleaned_reason) < 5:
+        raise AppError(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            code="VALIDATION_ERROR",
+            message="rejection_reason must contain at least 5 characters.",
+        )
+
+    try:
+        invoice = load_invoice_for_workspace(
+            db,
+            invoice_id=invoice_id,
+            is_demo=is_demo,
+            for_update=True,
+        )
+        if invoice.status not in (
+            InvoiceStatus.NEEDS_REVIEW.value,
+            InvoiceStatus.FAILED.value,
+        ):
+            raise AppError(
+                status_code=status.HTTP_409_CONFLICT,
+                code="CONFLICT",
+                message=f"Cannot reject invoice in status '{invoice.status}'.",
+                details={"current_status": invoice.status},
+            )
+
+        previous_status = invoice.status
+        now = utc_now()
+        invoice.status = InvoiceStatus.REJECTED.value
+        invoice.rejection_reason = cleaned_reason
+        invoice.reviewed_by = actor_label
+        invoice.reviewed_at = now
+        invoice.updated_at = now
+        db.flush()
+
+        record_audit_event(
+            db,
+            is_demo=is_demo,
+            invoice_id=invoice.id,
+            event_type="invoice.rejected",
+            actor_type=AuditActorType.OPERATOR,
+            actor_label=actor_label,
+            summary=f"Rejected invoice {invoice.invoice_number or invoice.id}.",
+            metadata_json={
+                "previous_status": previous_status,
+                "new_status": InvoiceStatus.REJECTED.value,
+                "rejection_reason": cleaned_reason,
+            },
+        )
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
+
+    return load_invoice_for_workspace(db, invoice_id=invoice_id, is_demo=is_demo)
+
+
+def list_invoice_audit_events(
+    db: Session,
+    *,
+    invoice_id: UUID,
+    is_demo: bool,
+) -> list[AuditEvent]:
+    load_invoice_for_workspace(db, invoice_id=invoice_id, is_demo=is_demo)
+    stmt = (
+        select(AuditEvent)
+        .where(AuditEvent.invoice_id == invoice_id, AuditEvent.is_demo == is_demo)
+        .order_by(AuditEvent.created_at.desc())
+    )
+    return list(db.scalars(stmt).all())

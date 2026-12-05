@@ -65,8 +65,8 @@ Verify arithmetic and required accounting fields deterministically in Python usi
 
 - **AC-06.1:** Checks each line item where `quantity` and `unit_price` are present (`|qty * unit_price - line_total| <= 0.02`).
 - **AC-06.2:** Checks `|sum(line_total) - subtotal_amount| <= 0.05` when line items and subtotal exist.
-- **AC-06.3:** Checks `|subtotal + tax - discount - total_amount| <= 0.05`.
-- **AC-06.4:** Checks required fields (`vendor_name`, `invoice_number`, `invoice_date`, `currency`, `total_amount`), non-negative amounts, and `due_date >= invoice_date`.
+- **AC-06.3:** Checks `|subtotal + tax - discount - total_amount| <= 0.05`, checks line-level tax sum reconciliation (`|sum(line_tax) - tax_amount| <= 0.05` when line taxes are present), and rejects discounts exceeding subtotal.
+- **AC-06.4:** Checks required fields (`vendor_name`, `invoice_number`, `invoice_date`, `currency`, `total_amount`), non-negative amounts, valid calendar/accounting date range (`1970–2100`), and `due_date >= invoice_date` (`warning`).
 - **AC-06.5:** Sets `validation_status` (`passed`, `warning`, or `failed`) and writes structured `validation_issues_json` entries containing `code`, `severity`, `field`, `message`, `expected`, `actual`, and `difference`.
 - **AC-06.6:** Automatically re-runs on every `PATCH` edit and manual `POST .../validate` action.
 
@@ -95,7 +95,7 @@ Provide a side-by-side split-screen review interface comparing the source docume
 **Priority:** P0 | **Requirement:** Core #9  
 Enforce controlled status transitions with audit capture.
 
-- **AC-09.1:** **Approve** transitions `needs_review` → `approved`, records `reviewed_by`, `reviewed_at`, optional `review_notes`, and logs `invoice.approved`.
+- **AC-09.1:** **Approve** revalidates current invoice values inside a row-locked transaction, transitions `needs_review` (`Pending Review`) → `approved` (`Approved`), records `reviewed_by`, `reviewed_at`, optional `review_notes`, and logs `invoice.approved`. Repeated approval requests on an already-`approved` invoice return `200 OK` idempotently with zero duplicate audit events.
 - **AC-09.2:** **Approve** is blocked (`409 Conflict` + clear UI disabled/error message) if `validation_status == 'failed'`.
 - **AC-09.3:** If `duplicate_status == 'potential_duplicate'`, clicking **Approve** opens a confirmation step requiring explicit acknowledgment and a `duplicate_override_reason` (`>= 5` chars).
 - **AC-09.4:** **Reject** transitions `needs_review` or `failed` → `rejected`, requiring a non-empty `rejection_reason` (`>= 5` chars), and logs `invoice.rejected`.

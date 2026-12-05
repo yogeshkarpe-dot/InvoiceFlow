@@ -328,6 +328,10 @@ class ExtractionResponse(BaseModel):
     status: str
     source_type: str
     demo_asset_key: str | None = None
+    validation_status: str = "pending"
+    validation_issues: list[dict[str, Any]] = Field(default_factory=list)
+    duplicate_status: str = "none"
+    duplicate_details: list[dict[str, Any]] = Field(default_factory=list)
     metadata: ExtractionMetadataResponse
     extracted_data: ExtractedInvoiceData
 

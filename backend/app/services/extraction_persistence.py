@@ -1,11 +1,11 @@
 import uuid
 
 from fastapi import status
-from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.db.normalization import normalize_invoice_number, normalize_vendor_name
+from app.core.errors import AppError
+from app.db.normalization import normalize_invoice_number
 from app.models.enums import (
     AuditActorType,
     DuplicateStatus,
@@ -14,41 +14,13 @@ from app.models.enums import (
     ValidationStatus,
 )
 from app.models.invoice import Invoice, InvoiceLineItem
-from app.models.vendor import Vendor
 from app.services.audit_service import record_audit_event
 from app.services.extraction_provider import ProviderExtractionOutput
 from app.services.file_validation import ValidatedUpload
-
-
-def _resolve_or_create_vendor(
-    db: Session,
-    *,
-    is_demo: bool,
-    extraction: ProviderExtractionOutput,
-) -> Vendor | None:
-    vendor_name = extraction.extracted.vendor_name
-    if not vendor_name:
-        return None
-
-    normalized = normalize_vendor_name(vendor_name)
-    if not normalized:
-        return None
-
-    vendor = db.scalar(
-        select(Vendor).where(Vendor.is_demo == is_demo, Vendor.normalized_name == normalized)
-    )
-    if vendor is None:
-        vendor = Vendor(
-            is_demo=is_demo,
-            name=vendor_name,
-            normalized_name=normalized,
-            tax_id=extraction.extracted.vendor_tax_id,
-            email=extraction.extracted.vendor_email,
-            address=extraction.extracted.vendor_address,
-        )
-        db.add(vendor)
-        db.flush()
-    return vendor
+from app.services.invoice_workflow import (
+    apply_validation_and_duplicate_checks,
+    resolve_or_create_vendor,
+)
 
 
 def persist_extracted_invoice(
@@ -58,15 +30,20 @@ def persist_extracted_invoice(
     extraction: ProviderExtractionOutput,
     actor_label: str,
 ) -> Invoice:
-    """Persist extracted invoice metadata, line items, and audit event without saving raw file.
+    """Persist extracted metadata, run validation/duplicate checks, and log audit events.
 
     Note: Per MVP privacy/storage rules, original uploaded file bytes are NEVER written
     to disk or `invoice_documents`.
     """
-    from app.core.errors import AppError
-
     data = extraction.extracted
-    vendor = _resolve_or_create_vendor(db, is_demo=False, extraction=extraction)
+    vendor = resolve_or_create_vendor(
+        db,
+        is_demo=False,
+        vendor_name=data.vendor_name,
+        tax_id=data.vendor_tax_id,
+        email=data.vendor_email,
+        address=data.vendor_address,
+    )
     inv_num_norm = normalize_invoice_number(data.invoice_number) if data.invoice_number else None
 
     invoice = Invoice(
@@ -123,17 +100,20 @@ def persist_extracted_invoice(
         ) from exc
 
     for item in data.line_items:
-        db.add(
-            InvoiceLineItem(
-                invoice_id=invoice.id,
-                line_order=item.line_order,
-                description=item.description or "",
-                quantity=item.quantity,
-                unit_price=item.unit_price,
-                tax_amount=item.tax_amount,
-                line_total=item.line_total,
-            )
+        line_row = InvoiceLineItem(
+            invoice_id=invoice.id,
+            line_order=item.line_order,
+            description=item.description or "",
+            quantity=item.quantity,
+            unit_price=item.unit_price,
+            tax_amount=item.tax_amount,
+            line_total=item.line_total,
         )
+        db.add(line_row)
+        invoice.line_items.append(line_row)
+
+    invoice.vendor = vendor
+    val_outcome, dup_details = apply_validation_and_duplicate_checks(db, invoice)
 
     record_audit_event(
         db,
@@ -154,6 +134,31 @@ def persist_extracted_invoice(
             "persisted_original_file": False,
         },
     )
+    record_audit_event(
+        db,
+        is_demo=False,
+        invoice_id=invoice.id,
+        event_type="invoice.validated",
+        actor_type=AuditActorType.SYSTEM,
+        actor_label="Deterministic Validator",
+        summary=f"Initial deterministic validation: {val_outcome.validation_status}.",
+        metadata_json={
+            "validation_status": val_outcome.validation_status,
+            "issue_count": len(val_outcome.issues),
+        },
+    )
+    if dup_details:
+        record_audit_event(
+            db,
+            is_demo=False,
+            invoice_id=invoice.id,
+            event_type="invoice.duplicate_detected",
+            actor_type=AuditActorType.SYSTEM,
+            actor_label="Duplicate Detector",
+            summary=f"Flagged {len(dup_details)} potential duplicate match(es).",
+            metadata_json={"duplicate_details": dup_details},
+        )
+
     db.commit()
     db.refresh(invoice)
     return invoice

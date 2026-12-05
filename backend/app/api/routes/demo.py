@@ -14,7 +14,18 @@ from app.schemas.extraction import (
     ExtractionMetadataResponse,
     ExtractionResponse,
 )
+from app.schemas.invoice import (
+    SandboxComputedResponse,
+    SandboxValidateRequest,
+    SandboxValidateResponse,
+    ValidationIssueResponse,
+)
 from app.services.demo_extractor import DemoExtractionProvider
+from app.services.validation import (
+    ValidationInvoiceInput,
+    ValidationLineInput,
+    validate_invoice,
+)
 
 router = APIRouter(prefix="/demo", tags=["demo"])
 
@@ -43,7 +54,7 @@ def extract_demo_sample(
     request: Request,
     provider: Annotated[DemoExtractionProvider, Depends(get_demo_provider)],
 ) -> ExtractionResponse:
-    """Return documented synthetic extraction results without calling live Gemini API."""
+    """Return documented synthetic extraction + deterministic validation without calling Gemini."""
     rate_limiter.check(
         scope="demo_extract",
         key=get_client_ip(request),
@@ -51,12 +62,41 @@ def extract_demo_sample(
         window_seconds=60,
     )
     output, validated_file = provider.extract(payload.sample_key)
+    data = output.extracted
+    val_outcome = validate_invoice(
+        ValidationInvoiceInput(
+            vendor_name=data.vendor_name,
+            invoice_number=data.invoice_number,
+            invoice_date=data.invoice_date,
+            due_date=data.due_date,
+            currency=data.currency,
+            subtotal_amount=data.subtotal_amount,
+            tax_amount=data.tax_amount,
+            discount_amount=data.discount_amount,
+            total_amount=data.total_amount,
+            line_items=tuple(
+                ValidationLineInput(
+                    line_order=item.line_order,
+                    description=item.description,
+                    quantity=item.quantity,
+                    unit_price=item.unit_price,
+                    tax_amount=item.tax_amount,
+                    line_total=item.line_total,
+                )
+                for item in data.line_items
+            ),
+        )
+    )
     return ExtractionResponse(
         invoice_id=uuid.uuid4(),
         is_demo=True,
         status="needs_review",
         source_type="demo_sample",
         demo_asset_key=output.demo_asset_key,
+        validation_status=val_outcome.validation_status,
+        validation_issues=val_outcome.issues_as_dicts(),
+        duplicate_status="none",
+        duplicate_details=[],
         metadata=ExtractionMetadataResponse(
             provider=output.provider_name,
             model=output.model,
@@ -69,6 +109,55 @@ def extract_demo_sample(
             persisted_original_file=False,
         ),
         extracted_data=output.extracted,
+    )
+
+
+@router.post("/validate-sandbox", response_model=SandboxValidateResponse)
+def validate_demo_sandbox(
+    payload: SandboxValidateRequest,
+    request: Request,
+) -> SandboxValidateResponse:
+    """Run stateless deterministic Decimal validation for Public Demo Sandbox edits."""
+    rate_limiter.check(
+        scope="demo_validate",
+        key=get_client_ip(request),
+        limit=60,
+        window_seconds=60,
+    )
+    line_inputs = tuple(
+        ValidationLineInput(
+            line_order=item.line_order,
+            description=item.description,
+            quantity=item.quantity,
+            unit_price=item.unit_price,
+            tax_amount=item.tax_amount,
+            line_total=item.line_total,
+        )
+        for item in (payload.line_items or [])
+    )
+    outcome = validate_invoice(
+        ValidationInvoiceInput(
+            vendor_name=payload.vendor_name,
+            invoice_number=payload.invoice_number,
+            invoice_date=payload.invoice_date,
+            due_date=payload.due_date,
+            currency=payload.currency,
+            subtotal_amount=payload.subtotal_amount,
+            tax_amount=payload.tax_amount,
+            discount_amount=payload.discount_amount,
+            total_amount=payload.total_amount,
+            line_items=line_inputs,
+        )
+    )
+    return SandboxValidateResponse(
+        validation_status=outcome.validation_status,
+        validation_issues=[
+            ValidationIssueResponse.model_validate(issue.to_dict()) for issue in outcome.issues
+        ],
+        computed=SandboxComputedResponse(
+            line_items_sum=outcome.line_items_sum,
+            expected_total=outcome.expected_total,
+        ),
     )
 
 

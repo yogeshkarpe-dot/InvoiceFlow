@@ -4,8 +4,8 @@
 
 **InvoiceFlow AI** is an independently developed portfolio application demonstrating AI-powered invoice intake, structured extraction, deterministic accounting verification, duplicate detection, human-in-the-loop review, approval/rejection workflows, audit logging, and CSV export for small businesses and accounting firms.
 
-> **Current Phase:** Invoice Extraction Engine (`GeminiExtractionProvider` + `DemoExtractionProvider`), Auth/Rate-Limit Access Controls, File Validation & Synthetic PDF Fixtures Implemented.
-> Remaining deterministic validation, duplicate-detection, invoice review/export endpoints, and frontend UI workflows will follow [docs/TASKS.md](docs/TASKS.md).
+> **Current Phase:** Deterministic Validation Engine (`validation.py`), Multi-Signal Duplicate Detection (`duplicate.py`), and Transactional Edit/Revalidate/Approve/Reject Workflows Implemented.
+> Remaining invoice history/search, dashboard summary, CSV export endpoints, and frontend UI workflows will follow [docs/TASKS.md](docs/TASKS.md).
 
 ## 2. Core Constraints (Non-Negotiable)
 
@@ -53,7 +53,7 @@ InvoiceFlow/
 │   │   ├── demo/            # Synthetic seed & documented demo fixtures
 │   │   ├── models/          # Vendor, Invoice, InvoiceLineItem, InvoiceDocument, AuditEvent
 │   │   ├── schemas/         # auth, extraction, health Pydantic schemas
-│   │   ├── services/        # file_validation, extraction_provider, gemini_extractor, demo_extractor, audit, approval
+│   │   ├── services/        # file_validation, extraction_provider, gemini_extractor, demo_extractor, validation, duplicate, invoice_workflow, invoice_approval, audit_service
 │   │   └── main.py
 │   └── tests/
 └── frontend/                # React + Vite + Tailwind + shadcn/ui SPA

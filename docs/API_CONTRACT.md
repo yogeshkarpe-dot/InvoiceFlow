@@ -247,6 +247,7 @@ Standard error codes: `UNAUTHORIZED`, `FORBIDDEN`, `NOT_FOUND`, `CONFLICT`, `PAY
   "id": "uuid",
   "is_demo": false,
   "status": "needs_review",
+  "status_label": "Pending Review",
   "source_type": "upload",
   "original_filename": "northstar_nov_2026.pdf",
   "mime_type": "application/pdf",
@@ -379,9 +380,10 @@ Standard error codes: `UNAUTHORIZED`, `FORBIDDEN`, `NOT_FOUND`, `CONFLICT`, `PAY
 
 #### `POST /api/v1/invoices/{invoice_id}/approve`
 - **Auth:** Operator Required
-- **Precondition:**
-  - `status == 'needs_review'` (`409 CONFLICT` otherwise).
-  - `validation_status != 'failed'` (`409 VALIDATION_GATE_FAILED` otherwise).
+- **Precondition & Behavior:**
+  - If `status == 'approved'`: handled **idempotently** (`200 OK`), returning the frozen approved invoice unchanged without duplicating `invoice.approved` audit events or altering `reviewed_at`/`reviewed_by`.
+  - Otherwise `status` MUST be `'needs_review'` (`409 CONFLICT` if `rejected`, `failed`, `uploaded`, or `extracting`).
+  - Always **revalidates current/edited fields deterministically** inside the row-locked transaction before approval (`validation_status != 'failed'`, else `409 VALIDATION_GATE_FAILED`).
   - If `duplicate_status == 'potential_duplicate'`, request MUST provide `confirm_duplicate_override: true` and non-empty `duplicate_override_reason` (`>= 5` chars), otherwise `409 DUPLICATE_OVERRIDE_REQUIRED`.
 - **Request:**
 ```json
