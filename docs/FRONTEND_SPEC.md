@@ -1,8 +1,9 @@
 # Frontend Implementation Specification — InvoiceFlow AI (MVP)
 
-**Document Version:** 1.1 (Auth Extension & Post-Figma Design Review)  
+**Document Version:** 1.2 (Auth Extension, Post-Figma Review & Approved Brand Identity: Concept 02 — Stream Fold)  
 **Target Stack:** React 19 + TypeScript + Vite + Tailwind CSS v4 (`@tailwindcss/vite`) + shadcn/ui (`new-york`) + Lucide (`lucide-react`) + Recharts (`recharts`)  
 **Approved Visual Direction:** Hybrid — **Direction 1 (Precision Ledger)** overall workspace & data discipline + **Direction 3 (Warm Advisory)** 3-step guided invoice review workflow  
+**Approved Brand Identity:** **Concept 02 — Stream Fold** (`BrandMark` `48×48` 3-plane vector mark + `Geist` SemiBold wordmark; `#0F172A` Slate + `#1D4ED8` Cobalt / `#60A5FA` dark accent; `B5MJC8igZp2LsCZFlr4Lc7` [Brand Exploration Section](https://www.figma.com/design/B5MJC8igZp2LsCZFlr4Lc7?node-id=37-12))  
 **Figma Master File:** [InvoiceFlow AI — MVP Design System & Screens](https://www.figma.com/design/B5MJC8igZp2LsCZFlr4Lc7)  
 **Source References:** [API_CONTRACT.md](API_CONTRACT.md) | [DATABASE_DESIGN.md](DATABASE_DESIGN.md) | [SCREEN-INVENTORY.md](SCREEN-INVENTORY.md) | [SECURITY.md](SECURITY.md) | [AGENTS.md](../AGENTS.md)
 
@@ -22,6 +23,7 @@ Prior to approving implementation, every Figma screen, token, component variant,
 | **Missing Controls & Redundant Chrome** | `S-04` TopBar duplicated a `"Raw AI JSON"` button already represented by the workbench tab; `S-04` omitted date/terms metadata and line action controls; `S-05` (`Operator` header) omitted the `Sign Out` button and audit filter bar. | Replaced duplicate TopBar button on `S-04` with `StatusBadge` + `AI 94.0%` pill; added Date/Due/Currency/Terms strip and `Auto-Sum Lines` / `+ Add Row` controls; added `Sign Out` + filter bar to `S-05`. |
 | **Accessibility (WCAG 2.1 AA)** | `#64748B` (`text/muted`) on `#F1F5F9` (`bg/muted`) measured `4.41:1` (< `4.5:1` AA threshold for small text); disabled buttons used opacity dimming with low contrast; focus rings were undocumented. | Re-bound muted headers/neutral badges/disabled button labels to `#475569` (`7.05:1` on `#F1F5F9` / `7.5:1` on `#FFFFFF`), styled disabled buttons with solid muted contrast surfaces, and added `Focus/Ring-Cobalt` effect style (`#BFDBFE` outer ring). |
 | **Authentication & User Workspaces** | Single-passcode `M-01 Operator Sign-In` did not support registration, password rotation, reset flow, or per-user workspace isolation. | Replaced passcode dialog with **`A-01 / Sign In`**, **`A-02 / Create Account`**, **`A-03 / Forgot Password`**, **`A-04 / Reset Password`**, **`A-05 / Profile & Security Settings`**, and mobile **`R-05`–`R-06`**. Updated `AppShell` TopContextBar to `Private Workspace · <User>` + `Profile` + `Sign Out` and separated `/api/v1/demo/*` from protected user endpoints. |
+| **Brand Identity & Logo System** | Placeholder `"IF"` badge and generic blue file icon stood in across `Cover`, `SidebarNav`, desktop sidebars, `A-01`/`A-02`, and mobile `R-04`/`R-05`. | Explored 6 custom vector concepts in `00 — Brand Identity Exploration` (`37:12`), evaluated across 8 criteria (`45:296`), and promoted **Concept 02 — Stream Fold** (`74/80`, `9.3/10`) to `BrandMark` (`48:382`) & `BrandWordmark` (`48:422`) in `02 — Components`, replacing every Cover, Sidebar, Auth (`A-01..A-05`), and Mobile (`R-04`, `R-05`) placeholder. |
 
 ---
 
@@ -43,17 +45,36 @@ All semantic variables from Figma Page 1 (`01 — Design Foundations`) map clean
 | `text/primary` | `#0F172A` | `--foreground` / `--text-primary` | Primary ink (`17.1:1` contrast) |
 | `text/secondary` | `#475569` | `--muted-foreground` / `--text-secondary` | Table headers, secondary labels (`>= 7.0:1` WCAG AA/AAA safe even on `#F1F5F9`) |
 | `text/muted` | `#64748B` | `--text-muted` | Helper captions strictly on `#FFFFFF` / `#FAF9F6` backgrounds (`4.76:1`) |
-| `brand/primary` | `#1D4ED8` | `--primary` / `--brand-primary` | Cobalt primary actions, active links |
+| `brand/primary` | `#1D4ED8` | `--primary` / `--brand-primary` | Cobalt primary actions, active links, `Stream Fold` light accent |
+| `brand/dark-accent` | `#60A5FA` | `--brand-dark-accent` | `Stream Fold` mark & `AI` badge accent on `#0F172A` dark surfaces |
 | `brand/hover` | `#1E40AF` | `--brand-hover` | Primary hover & active status ink |
-| `brand/soft-bg` / `border` | `#EFF6FF` / `#BFDBFE` | `--brand-soft-bg` / `--ring` | Active nav background, focus ring (`3px` spread) |
+| `brand/soft-bg` / `border` | `#EFF6FF` / `#BFDBFE` | `--brand-soft-bg` / `--ring` | Active nav background, focus ring (`3px` spread), `AI` wordmark pill |
 | `status/success-{fg,bg,border}` | `#047857` / `#ECFDF5` / `#A7F3D0` | `--status-success-*` | Approved status, Math Passed, Success toast |
 | `status/warning-{fg,bg,border}` | `#B45309` / `#FFFBEB` / `#FDE68A` | `--status-warning-*` | Warnings, Near Duplicate, `"Not detected (null)"` inputs |
 | `status/danger-{fg,bg,border}` | `#B91C1C` / `#FEF2F2` / `#FECACA` | `--destructive` / `--status-danger-*` | Blocking errors, Rejected, Exact duplicate / HTTP errors |
 
 ### Typography & Tabular Numeral Rules
+- **Brand Wordmark:** `Geist` (`600` SemiBold for `InvoiceFlow` with `-0.025em` tracking; `500` Medium for `AI` tag badge).
 - **UI Sans:** `Inter` (`400`, `500`, `600`, `700`).
 - **Financial & Audit Monospace:** `JetBrains Mono` (`400`, `500`, `700`) with CSS `font-variant-numeric: tabular-nums`.
 - **Mandatory Formatting Rule:** Never parse money, quantities, or totals with JS `Number`/`float` for arithmetic display logic. Preserve backend `Decimal` strings (`"1250.00"`, `"2.0000"`) and render missing values (`null`) explicitly as `"Not detected (null)"` rather than `"0.00"`.
+
+### Approved Brand Identity & Logo Asset Contract (**Concept 02 — Stream Fold**)
+- **Visual Spec:** 3 solid geometric planes separated by negative-space channels inside a `48×48` integer `viewBox` (`constraints: SCALE` when resized).
+- **Clear Space & Scaling:** Minimum digital mark size `16px × 16px` (`public/favicon.svg`); clear space `0.5 × mark height` on all sides.
+- **Color Modes:**
+  - **Light Canvas (`#FAF9F6` / `#FFFFFF`):** Slate Ink `#0F172A` + Cobalt `#1D4ED8`; `AI` pill uses `bg-[#EFF6FF] border-[#BFDBFE] text-[#1D4ED8]`.
+  - **Dark Canvas (`#0F172A`):** White `#FFFFFF` + Dark Accent `#60A5FA`; `AI` pill uses `bg-[#1E293B] border-[#334155] text-[#60A5FA]`.
+  - **Monochrome (`1-Color Ink`):** All three paths solid `#000000` (light print/fax) or `#FFFFFF` (dark reversed).
+- **Exact Canonical SVG (`viewBox="0 0 48 48"`, Light theme default):**
+
+```xml
+<svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <path d="M8 8H40L33 15H16V30L8 38V8Z" fill="#0F172A" />
+  <path d="M20 19.5H38L42 26H20V19.5Z" fill="#1D4ED8" />
+  <path d="M20 31.5H35L28 39.5H12L20 31.5Z" fill="#1D4ED8" />
+</svg>
+```
 
 ---
 
@@ -94,8 +115,9 @@ Confirmed against `frontend/package.json` and `AGENTS.md`:
 
 | Figma Component (`02 — Components`) | Target Frontend Module | Underlying Primitive / Library | Key Props & State Contract |
 |---|---|---|---|
-| `SidebarNav` + `TopContextBar` | `src/components/layout/AppShell.tsx` | Custom Tailwind + `lucide-react` (`LayoutDashboard`, `FileText`, `Clock`, `UserCog`) + shadcn `Button`, `Badge`, `DropdownMenu` | `mode` (`"demo" \| "user"`), `user`, `health`, `expiresAt`, `onOpenUpload()`, `onNavigateAuth()`, `onResetDemo()`, `onLogout()` |
-| `AuthCardShell` + `PasswordInput` | `src/components/auth/AuthCardShell.tsx`, `src/components/common/PasswordInput.tsx` | shadcn `Card`, `Input`, `Button`, `Alert`, `lucide-react` (`Eye`, `EyeOff`, `ShieldCheck`) | Centered Warm Alabaster layout, password reveal toggle, live strength rules checklist, anti-enumeration/error alert |
+| `BrandMark` & `BrandWordmark` (`Stream Fold`) | `src/components/brand/BrandLogo.tsx`, `public/favicon.svg` | Inline SVG `viewBox="0 0 48 48"` + `Geist` SemiBold wordmark | `variant: "horizontal" \| "compact" \| "auth" \| "mark"`, `theme: "light" \| "dark" \| "mono"` |
+| `SidebarNav` + `TopContextBar` | `src/components/layout/AppShell.tsx` | Custom Tailwind + `BrandLogo` (`variant="compact"`) + `lucide-react` (`LayoutDashboard`, `FileText`, `Clock`, `UserCog`) + shadcn `Button`, `Badge`, `DropdownMenu` | `mode` (`"demo" \| "user"`), `user`, `health`, `expiresAt`, `onOpenUpload()`, `onNavigateAuth()`, `onResetDemo()`, `onLogout()` |
+| `AuthCardShell` + `PasswordInput` | `src/components/auth/AuthCardShell.tsx`, `src/components/common/PasswordInput.tsx` | `BrandLogo` (`variant="auth"`) + shadcn `Card`, `Input`, `Button`, `Alert`, `lucide-react` (`Eye`, `EyeOff`, `ShieldCheck`) | Centered Warm Alabaster layout, password reveal toggle, live strength rules checklist, anti-enumeration/error alert |
 | `ModePill` | `src/components/common/ModePill.tsx` | shadcn `Badge` (`bg/status-warning` vs `brand/soft`) | `"demo" | "user"` |
 | `Button` (`Primary`, `Secondary`, `Success`, `Danger`, `Ghost`, `Disabled`) | `src/components/ui/button.tsx` | shadcn `Button` (extend variants `success`, `danger`) | Explicit accessible disabled contrast (`bg-slate-100 text-slate-600 border-slate-300`), `title` / tooltip reason when disabled |
 | `InputField` (incl. `NullMissing` & `Error`) | `src/components/common/LedgerInput.tsx` | shadcn `Input` + `Label` | `value: string | null`, `isNullMissing`, dashed Amber border + `"Not detected (null)"` affordance without mutating null to `"0.00"` |
@@ -145,7 +167,7 @@ Confirmed against `frontend/package.json` and `AGENTS.md`:
 | Milestone | Scope | Key Deliverables & Verification Gates |
 |---|---|---|
 | **M1 — Backend Auth Extension & Phase 7 Endpoints `[COMPLETED]`** | Implemented `0003_user_auth_workspaces`, `auth_service`, Argon2id + PyJWT + `HttpOnly` refresh cookies + CSRF, strict `user_id` isolation & composite FKs across all services/routes, `/demo/*` read routes, `/dashboard/summary`, `/invoices`, `/export.csv`, `/audit-events` | Full `pytest` suite (64 tests against PostgreSQL 18) + `ruff check .` passing 100% |
-| **M2 — Frontend Tokens, Auth Views & Sandbox Core** | Design system foundation, same-origin Pages Function proxy, in-memory token refresh & auth screens (`A-01..A-05`) | Update `index.css` & shadcn primitives; add Cloudflare Pages Function proxy (`functions/api/[[path]].ts`); install `recharts` & router; `AuthContext` (in-memory JWT + single-flight cookie `refresh` with `X-CSRF-Token`, zero token storage in `localStorage`/`sessionStorage`), `/login`, `/register`, `/forgot-password`, `/reset-password`, `/settings/profile`, `DemoSandboxStore` |
+| **M2 — Frontend Tokens, Auth Views & Sandbox Core** | Design system foundation, Brand Identity (`Stream Fold` + `favicon.svg`), same-origin Pages Function proxy, in-memory token refresh & auth screens (`A-01..A-05`) | Update `index.css` (incl. `Geist` + `Inter` + `JetBrains Mono` & `--brand-dark-accent`) & shadcn primitives; create `public/favicon.svg` & `src/components/brand/BrandLogo.tsx`; add Cloudflare Pages Function proxy (`functions/api/[[path]].ts`); install `recharts` & router; `AuthContext` (in-memory JWT + single-flight cookie `refresh` with `X-CSRF-Token`, zero token storage in `localStorage`/`sessionStorage`), `/login`, `/register`, `/forgot-password`, `/reset-password`, `/settings/profile`, `DemoSandboxStore` |
 | **M3 — AppShell, Upload/Sample Modal (`S-03`) & Split Review Workbench (`S-04`)** | Priority AP processing flow | Responsive `AppShell`, `S-03` dual dropzone/sample picker, `DocumentViewer` (Demo PDF, Blob URL, or `GAP-05` local file re-attach), Direction 3 `ReviewStepHeader`, editable header/line items, `M-02`/`M-03` dialogs, `S-04d/e/f/g` state handling |
 | **M4 — Dashboard (`S-01`), History & CSV Export (`S-02`), Audit Log (`S-05`)** | Analytics, ledger management & compliance | Single-currency Recharts dashboard, filterable/paginated table + mobile cards, `M-04` CSV export, `S-05` diff-expandable audit log |
 | **M5 — Comprehensive QA, Accessibility & Build Verification** | End-to-end polish & CI readiness | `npx tsc --noEmit`, Vitest + RTL component/sandbox/math-display tests (`npm test`), `npm run build`, live FastAPI + Vite browser walkthrough across Desktop (`1440px`), Tablet (`768px`), Mobile (`390px`) |

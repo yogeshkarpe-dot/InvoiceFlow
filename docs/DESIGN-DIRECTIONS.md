@@ -181,3 +181,4 @@ To incorporate user registration, login/logout, password reset, and profile/chan
 ## Recommendation & Decision Prompt
 
 - **Approved Visual Direction:** Hybrid (**Direction 1 Precision Ledger** workspace & auth cards + **Direction 3 Warm Advisory** guided review & security clarity) per Figma master file `B5MJC8igZp2LsCZFlr4Lc7`.
+- **Approved Brand Identity:** **Concept 02 — Stream Fold** (`48×48` 3-plane geometric flow monogram, `#0F172A` Slate + `#1D4ED8` Cobalt / `#60A5FA` dark accent, `Geist` SemiBold/Medium wordmark) promoted across `00 — Cover`, `01 — Design Foundations`, `02 — Components`, and all UI screens in `B5MJC8igZp2LsCZFlr4Lc7`.
