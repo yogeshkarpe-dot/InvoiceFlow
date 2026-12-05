@@ -141,6 +141,7 @@ Canonicalizes vendor names per workspace (`is_demo`) to prevent duplicate vendor
 
 **Indexes & Constraints:**
 - `UNIQUE (is_demo, normalized_name)` (`uq_vendors_demo_normalized_name`)
+- `ix_vendors_demo_name` on `(is_demo, name)`
 
 ---
 
@@ -158,7 +159,7 @@ Core invoice header, extraction provenance, validation snapshot, duplicate flag,
 | `original_filename` | `VARCHAR(255)` | NO | — | Sanitized filename at upload |
 | `mime_type` | `VARCHAR(100)` | NO | — | Verified MIME (`application/pdf`, `image/png`, `image/jpeg`, `image/webp`) |
 | `file_size_bytes` | `INTEGER` | NO | — | `CHECK (file_size_bytes > 0 AND file_size_bytes <= 5242880)` (5 MiB max) |
-| `file_sha256` | `CHAR(64)` | NO | — | Hex SHA-256 of raw file bytes |
+| `file_sha256` | `CHAR(64)` | NO | — | Hex SHA-256 of raw file bytes (`CHECK (char_length(file_sha256) = 64)`) |
 | `vendor_name_extracted` | `VARCHAR(255)` | YES | `NULL` | Editable/extracted vendor display name on this invoice |
 | `vendor_tax_id_extracted` | `VARCHAR(100)` | YES | `NULL` | Vendor tax ID on invoice |
 | `vendor_email_extracted` | `VARCHAR(255)` | YES | `NULL` | Vendor email on invoice |
@@ -167,14 +168,14 @@ Core invoice header, extraction provenance, validation snapshot, duplicate flag,
 | `invoice_number_normalized` | `VARCHAR(128)` | YES | `NULL` | Uppercased alphanumeric-trimmed key for duplicate matching |
 | `invoice_date` | `DATE` | YES | `NULL` | Issue date |
 | `due_date` | `DATE` | YES | `NULL` | Payment due date |
-| `currency` | `CHAR(3)` | YES | `NULL` | ISO 4217 uppercase code (`NULL` if omitted on document; required before approval) |
+| `currency` | `CHAR(3)` | YES | `NULL` | ISO 4217 uppercase code (`NULL` if omitted on document; `CHECK (currency IS NULL OR char_length(currency) = 3)`) |
 | `po_number` | `VARCHAR(128)` | YES | `NULL` | Optional Purchase Order reference |
 | `payment_terms` | `VARCHAR(128)` | YES | `NULL` | e.g., `"Net 30"` |
 | `subtotal_amount` | `NUMERIC(14,2)` | YES | `NULL` | Pre-tax subtotal |
 | `tax_amount` | `NUMERIC(14,2)` | YES | `NULL` | Extracted tax (`NULL` if omitted on document; never fabricated) |
 | `discount_amount` | `NUMERIC(14,2)` | YES | `NULL` | Extracted discount (`NULL` if omitted on document; never fabricated) |
 | `total_amount` | `NUMERIC(14,2)` | YES | `NULL` | Grand total due |
-| `ai_confidence` | `NUMERIC(4,3)` | YES | `NULL` | `0.000` to `1.000` |
+| `ai_confidence` | `NUMERIC(4,3)` | YES | `NULL` | `0.000` to `1.000` (`CHECK (ai_confidence IS NULL OR (ai_confidence >= 0 AND ai_confidence <= 1))`) |
 | `ai_model` | `VARCHAR(64)` | YES | `NULL` | Model identifier used (e.g., `gemini-2.5-flash`) |
 | `ai_prompt_version` | `VARCHAR(32)` | YES | `NULL` | Prompt template version (e.g., `v1`) |
 | `raw_extraction_json` | `JSONB` | YES | `NULL` | Verbatim validated Gemini JSON output |
@@ -191,10 +192,11 @@ Core invoice header, extraction provenance, validation snapshot, duplicate flag,
 | `created_at` | `TIMESTAMPTZ` | NO | `now()` | Upload/creation timestamp |
 | `updated_at` | `TIMESTAMPTZ` | NO | `now()` | Last modification timestamp |
 
-**Indexes:**
+**Indexes & Unique Constraints:**
 - `ix_invoices_demo_status_created` on `(is_demo, status, created_at DESC)` — powers Dashboard & History filters.
 - `ix_invoices_demo_sha256` on `(is_demo, file_sha256)` — O(1) exact-file duplicate lookup.
 - `ix_invoices_demo_vendor_invnum` on `(is_demo, vendor_id, invoice_number_normalized)` — vendor + invoice# duplicate lookup.
+- `uq_invoices_workspace_vendor_invnum` (**Partial Unique Index**) on `(is_demo, vendor_id, invoice_number_normalized)` `WHERE vendor_id IS NOT NULL AND invoice_number_normalized IS NOT NULL AND status != 'rejected'` — enforces database-level uniqueness of normalized invoice numbers per vendor and workspace while retaining `rejected` audit history.
 - `ix_invoices_demo_date` on `(is_demo, invoice_date DESC)` — date range filters & monthly spend charts.
 
 ---
@@ -227,7 +229,7 @@ Separated binary storage table (`1:1` with live uploaded `invoices`) so list/das
 | :--- | :--- | :--- | :--- | :--- |
 | `invoice_id` | `UUID` | NO | — | Primary key & FK → `invoices.id` (`ON DELETE CASCADE`) |
 | `mime_type` | `VARCHAR(100)` | NO | — | Verified MIME type |
-| `file_size_bytes` | `INTEGER` | NO | — | Exact byte length |
+| `file_size_bytes` | `INTEGER` | NO | — | Exact byte length (`CHECK (file_size_bytes > 0 AND file_size_bytes <= 5242880)`) |
 | `content_bytes` | `BYTEA` | NO | — | Raw PDF/image payload (`<= 5 MB`) |
 | `created_at` | `TIMESTAMPTZ` | NO | `now()` | Created timestamp |
 
@@ -267,8 +269,8 @@ Neon Free provides **1 GB** total storage:
 
 ## 5. Migrations & Seeding Policy
 
-1. **Alembic Initial Migration (`0001_initial_schema`):** Creates all 5 tables, `CHECK` constraints, and indexes cleanly from scratch.
+1. **Alembic Initial Migration (`0001_initial_schema`):** Creates all 5 tables (`vendors`, `invoices`, `invoice_line_items`, `invoice_documents`, `audit_events`), `CHECK` constraints, foreign keys, and indexes (including partial unique index `uq_invoices_workspace_vendor_invnum`). `alembic/env.py` imports `app.models` and reads `DIRECT_DATABASE_URL` when configured, falling back to `DATABASE_URL`.
 2. **Idempotent Demo Seed (`python -m app.demo.seed`):**
-   - Checks if `is_demo = true` rows already exist (or refreshes deterministically by fixed seed UUIDs/keys).
-   - Seeds 7 synthetic invoices across multiple months, vendors, currencies (`USD` primary + `EUR` sample), statuses (`approved`, `needs_review`, `rejected`), a deterministic math-mismatch invoice, and a potential-duplicate pair, plus realistic `audit_events`.
+   - Uses deterministic `uuid5` identifiers per synthetic record so repeated runs update/preserve rows cleanly without duplicates.
+   - Seeds 6 fictional vendors (`.example` contact domains) and 8 synthetic invoices across Sept–Nov 2026 (`USD` primary + `EUR` sample), covering `approved`, `needs_review`, `rejected`, a deterministic math-mismatch invoice (`TOTAL_MISMATCH`), and a near-duplicate invoice pair (`INV-MES-2026-410` vs OCR-variant `INV-MES-2026-41O`), plus line items and `audit_events`.
 3. **Zero Runtime DDL:** FastAPI never runs `Base.metadata.create_all()` in production; schema changes go strictly through Alembic.

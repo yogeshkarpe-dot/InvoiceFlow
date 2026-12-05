@@ -2,7 +2,7 @@
 
 **AI-powered invoice intake, deterministic accounting verification, duplicate detection, and human-in-the-loop review for small businesses and accounting firms.**
 
-> **Project Status:** Initial Monorepo Scaffolding complete (`frontend/`, `backend/`, `docs/`, `samples/`, `.github/workflows/`), including FastAPI health check, CORS, centralized error handling, logging, Alembic/SQLAlchemy wiring, React + Vite + Tailwind + shadcn/ui shell, API client, and automated tests. Business features will follow [docs/TASKS.md](docs/TASKS.md).
+> **Project Status:** Database schema (`vendors`, `invoices`, `invoice_line_items`, `invoice_documents`, `audit_events`), Alembic migration (`0001_initial_schema`), synthetic seed (`app.demo.seed`), transactional approval + audit persistence, and automated schema/constraint tests are implemented alongside the frontend/backend scaffolding. Remaining API routes and UI workflows follow [docs/TASKS.md](docs/TASKS.md).
 
 ---
 
@@ -95,6 +95,8 @@ cd backend
 py -V:Astral/CPython3.12.13 -m venv .venv   # On macOS/Linux: python3.12 -m venv .venv
 .\.venv\Scripts\pip.exe install -r requirements-dev.txt
 .\.venv\Scripts\ruff.exe check .
+.\.venv\Scripts\alembic.exe upgrade head
+.\.venv\Scripts\python.exe -m app.demo.seed
 .\.venv\Scripts\pytest.exe
 .\.venv\Scripts\uvicorn.exe app.main:app --reload --port 8000
 ```

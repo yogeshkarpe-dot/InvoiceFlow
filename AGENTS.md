@@ -4,8 +4,8 @@
 
 **InvoiceFlow AI** is an independently developed portfolio application demonstrating AI-powered invoice intake, structured extraction, deterministic accounting verification, duplicate detection, human-in-the-loop review, approval/rejection workflows, audit logging, and CSV export for small businesses and accounting firms.
 
-> **Current Phase:** Initial Project Scaffolding Complete (Frontend & Backend shells + CI + Health Check).
-> Business logic, domain tables, and AI extraction features have **not** been implemented yet. Continue adhering to [docs/TASKS.md](docs/TASKS.md) for subsequent phases.
+> **Current Phase:** Database Schema, Migrations, Synthetic Seed & Transactional Approval Persistence Implemented.
+> Remaining API routes (upload, Gemini extraction, validation, search, CSV export) and frontend workflows will follow [docs/TASKS.md](docs/TASKS.md).
 
 ## 2. Core Constraints (Non-Negotiable)
 
@@ -45,12 +45,15 @@ InvoiceFlow/
 ├── .github/workflows/       # CI lint, test, typecheck, and build
 ├── samples/                 # Synthetic sample invoices (non-PII fixtures)
 ├── backend/                 # FastAPI modular monolith
-│   ├── alembic/
+│   ├── alembic/             # Initial schema migration 0001_initial_schema
 │   ├── app/
 │   │   ├── api/routes/
 │   │   ├── core/
 │   │   ├── db/
+│   │   ├── demo/            # Idempotent synthetic demo seed
+│   │   ├── models/          # Vendor, Invoice, InvoiceLineItem, InvoiceDocument, AuditEvent
 │   │   ├── schemas/
+│   │   ├── services/        # Audit event & transactional approval helpers
 │   │   └── main.py
 │   └── tests/
 └── frontend/                # React + Vite + Tailwind + shadcn/ui SPA
@@ -99,7 +102,8 @@ All contributors and AI agents working in this repository **must** follow these 
 - **Backend lint:** `.venv/Scripts/ruff check .`
 - **Backend tests:** `.venv/Scripts/pytest`
 - **Backend dev server:** `.venv/Scripts/uvicorn app.main:app --reload --port 8000`
-- **DB migrations (when domain models are added):** `.venv/Scripts/alembic upgrade head`
+- **DB migrations:** `.venv/Scripts/alembic upgrade head`
+- **Seed synthetic demo data:** `.venv/Scripts/python -m app.demo.seed`
 
 ### Frontend (`frontend/`)
 - **Install dependencies:** `npm install`

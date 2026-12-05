@@ -9,6 +9,7 @@ from app.main import create_app
 
 def test_health_endpoint_ok(client: TestClient, monkeypatch) -> None:
     monkeypatch.setattr("app.api.routes.health.check_db_health", lambda: "ok")
+    monkeypatch.setattr("app.api.routes.health.check_demo_seeded", lambda: False)
     response = client.get("/api/v1/health")
 
     assert response.status_code == 200

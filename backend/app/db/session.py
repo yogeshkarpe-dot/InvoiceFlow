@@ -50,3 +50,15 @@ def check_db_health() -> str:
     except SQLAlchemyError as exc:
         logger.warning("Database health check failed: %s", type(exc).__name__)
         return "unavailable"
+
+
+def check_demo_seeded() -> bool:
+    """Check whether synthetic demo invoices exist without failing before migration."""
+    try:
+        with engine.connect() as conn:
+            row = conn.execute(
+                text("SELECT EXISTS (SELECT 1 FROM invoices WHERE is_demo = true)")
+            ).scalar()
+        return bool(row)
+    except SQLAlchemyError:
+        return False
