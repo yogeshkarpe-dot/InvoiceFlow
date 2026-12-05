@@ -1,8 +1,9 @@
 # Figma Implementation Plan — InvoiceFlow AI
 
-**Phase:** 4 — Figma Blueprint & Frontend Design-System Handoff  
-**Prerequisite:** Explicit user approval of Direction 1 (*Precision Ledger*), Direction 2 (*Auditor's Cockpit*), or Direction 3 (*Warm Advisory*) from [DESIGN-DIRECTIONS.md](DESIGN-DIRECTIONS.md).  
-**Related Docs:** [SCREEN-INVENTORY.md](SCREEN-INVENTORY.md) | [USER-FLOWS.md](USER-FLOWS.md) | [UX-RESEARCH.md](UX-RESEARCH.md)
+**Phase:** 4 — Figma Blueprint & Frontend Design-System Handoff (Updated for Authentication MVP Extension)  
+**Approved Visual Direction:** Hybrid — **Direction 1 (*Precision Ledger*)** overall workspace + **Direction 3 (*Warm Advisory*)** guided review & security clarity.  
+**Starter-Plan Canvas Note:** Figma Starter plan caps custom files at **3 top-level pages** and 1 variable mode; Sections `00`–`07` are organized cleanly across Page 1 (`00` Cover + `01` Foundations + `02` Components), Page 2 (`03` Desktop Screens + `04` Responsive Screens + `05` Workflow & Auth States + `06` Interactive Prototype), and Page 3 (`07` Developer Handoff).  
+**Related Docs:** [SCREEN-INVENTORY.md](SCREEN-INVENTORY.md) | [USER-FLOWS.md](USER-FLOWS.md) | [UX-RESEARCH.md](UX-RESEARCH.md) | [FRONTEND_SPEC.md](FRONTEND_SPEC.md)
 
 ---
 
@@ -13,10 +14,10 @@
 | **`00 · Cover & Approved Direction`** | Project summary & sign-off | Selected aesthetic, font pairings, status legend, backend scope notes |
 | **`01 · Foundations & Variables`** | Design tokens & typography | Color variables, type scale (`tabular-nums` styles), spacing (`4px` grid), radii, elevation |
 | **`02 · Component Library`** | Reusable Auto-Layout components | shadcn/ui base primitives + domain modules with full interactive/state variants |
-| **`03 · Desktop Screens (1440×900)`** | Primary production artboards | `S-01` Dashboard, `S-02` History, `S-04` Review Workbench (Clean, Math Error, Duplicate, Locked), `S-05` Audit Log |
-| **`04 · Modals & Edge States`** | All overlays & 4-state UI coverage | `S-03` Upload/Sample Modal, `M-01`..`M-04`, Loading/Cold-Start, Empty, `409`/`415`/`422`/`429` Errors, `persisted_original_file=false` view |
-| **`05 · Responsive (768px & 390px)`** | Tablet & mobile adaptations | Stacked split-pane Review Workbench, drawer navigation, horizontal-scroll safe tables |
-| **`06 · Interactive Prototype`** | End-to-end clickable walkthrough | Wired flows for Public Demo Sandbox + Operator Upload/Review/Approve/Reject |
+| **`03 · Desktop Screens (1440×900)`** | Primary production artboards | `S-01` Dashboard, `S-02` History, `S-04` Review Workbench (Clean, Math Error, Duplicate, Locked), `S-05` Audit Log, **`A-01..A-05` Auth & Profile Screens** |
+| **`04 · Modals & Edge States`** | All overlays & 4-state UI coverage | `S-03` Upload/Sample Modal, `M-02`..`M-04`, Loading/Cold-Start, Empty, `401`/`409`/`415`/`422`/`429` Errors, `persisted_original_file=false` view |
+| **`05 · Responsive (768px & 390px)`** | Tablet & mobile adaptations | Stacked split-pane Review Workbench, drawer/bottom nav, `R-03`/`R-04` mobile queues, **`R-05`/`R-06` mobile Auth & Profile screens** |
+| **`06 · Interactive Prototype`** | End-to-end clickable walkthrough | Wired flows for Public Demo Sandbox **and** Register → Sign In → Reset Password → Upload/Review/Approve → Profile/Change Password → Sign Out |
 
 ---
 
@@ -60,8 +61,10 @@ Every Figma Variable maps 1:1 to CSS custom properties in [frontend/src/index.cs
 
 All components built with **Auto Layout**, **hug/fill constraints**, and explicit **Figma Component Properties**:
 
-1. **`AppShell`** (`mode=demo | operator`, `coldStart=false | true`)
-2. **`ModeBanner`** (`demo_sandbox` with `Reset Demo` + `Operator Sign In` vs `operator_active`)
+1. **`AppShell`** (`mode=demo | user`, `coldStart=false | true`)
+2. **`TopContextBar` & `ModePill`** (`demo_sandbox` with `Reset Demo` + `Sign In / Register` vs `private_workspace` showing user display name + `Profile` + `Sign Out`)
+3. **`PasswordField`** (`default | focused | revealed | error`, with eye toggle icon + strength rule hint)
+4. **`AuthCardShell`** (centered Precision Ledger container + Warm Advisory privacy/session reassurance strip)
 3. **`StatusBadge`** (`variant=pending_review | approved | rejected | failed`) — renders `"Pending Review"`, `"Approved"`, `"Rejected"`, `"Failed"`
 4. **`ValidationBadge`** (`variant=passed | warning | failed`)
 5. **`DuplicateBadge`** (`variant=none | potential_duplicate`)
@@ -90,34 +93,42 @@ All components built with **Auto Layout**, **hug/fill constraints**, and explici
 10. `10_Review_Historical_No_File_Persisted` (`persisted_original_file=false` metadata/SHA-256 card + Attach Local Reference button)
 11. `11_Review_Approved_Locked` (immutable terminal view, `Approved` badge, Audit Trail tab visible)
 12. `12_Review_Rejected_Locked` (immutable terminal view with rejection reason)
-13. `13_Global_Audit_Log` (workspace-wide chronological events + expandable diff JSON)
+13. `13_Global_Audit_Log` (`user_id` or `is_demo` scoped chronological events + expandable diff JSON)
 
-### Modals & Overlay Frames
-14. `M01_Upload_Operator_Dropzone` (ready + 3-step extraction progress + `409`/`413`/`415`/`422`/`429` error states)
-15. `M02_Upload_Demo_Sample_Picker` (4 synthetic PDFs + gated live upload CTA)
-16. `M03_Operator_SignIn_Modal` (passcode input + `401`/`429` feedback)
-17. `M04_Duplicate_Override_Modal` (checkbox + `>= 5` char justification)
-18. `M05_Reject_Invoice_Modal` (`>= 5` char reason + terminal warning)
-19. `M06_CSV_Export_Popover` (`Summary` vs `Line Items`, CWE-1236 safe notice)
+### Authentication, Account & Modal Frames (`A-01` – `A-05`, `M-02` – `M-04`, `R-05` – `R-06`)
+14. `A01_Auth_Sign_In` (`/login` — Email + Password reveal, `401`/`429` feedback, Forgot Password & Register links, Demo exit)
+15. `A02_Auth_Register` (`/register` — Full Name, Email, Password + Confirm, strength checklist, Workspace Isolation assurance)
+16. `A03_Auth_Forgot_Password` (`/forgot-password` — Email form + uniform anti-enumeration confirmation panel)
+17. `A04_Auth_Reset_Password` (`/reset-password` — Token check, New Password + Confirm, expired-token recovery state)
+18. `A05_Account_Profile_Security` (`/settings/profile` — Profile Details card + Change Password + Sign Out All Sessions)
+19. `M01_Upload_User_Dropzone` (Authenticated upload + 3-step extraction progress + `409`/`413`/`415`/`422`/`429` error states)
+20. `M02_Upload_Demo_Sample_Picker` (4 synthetic PDFs + Sign In / Register upload gate CTA)
+21. `M04_Duplicate_Override_Modal` (checkbox + `>= 5` char justification)
+22. `M05_Reject_Invoice_Modal` (`>= 5` char reason + terminal warning)
+23. `M06_CSV_Export_Popover` (`Summary` vs `Line Items`, CWE-1236 safe notice)
+24. `R05_Mobile_Auth_SignIn_Register` (`390×844` mobile stacked auth card)
+25. `R06_Mobile_Profile_Security` (`390×844` mobile Profile & Change Password view)
 
 ---
 
 ## 5. Interactive Prototype Flow (`06 · Interactive Prototype`)
 
-1. Start at `01_Dashboard_Demo_Active` → click **Needs Attention** `Apex Freight` row → lands on `07_Review_Blocking_Math_Error`.
-2. Show disabled **Approve** tooltip → click **Save & Revalidate** → transitions to `06_Review_Clean_Pending`.
-3. Click **Approve** → transitions to `11_Review_Approved_Locked` → switch tab to **Audit Trail**.
-4. Click **+ Upload / Try Sample** → `M02_Upload_Demo_Sample_Picker` → **Operator Sign In** (`M03`) → `M01_Upload_Operator_Dropzone`.
-5. Navigate to `04_Invoices_History_Populated` → open `M06_CSV_Export_Popover`.
+1. Start at `01_Dashboard_Demo_Active` → click **Sign In / Register** → `A01_Auth_Sign_In` <-> `A02_Auth_Register` <-> `A03_Auth_Forgot_Password` → `A04_Auth_Reset_Password`.
+2. From `A01` / `A02` sign in → private empty/live `S-01` Dashboard → click **Needs Attention** row (`Apex Freight`) → `07_Review_Blocking_Math_Error` (`S-04`).
+3. Show disabled **Approve** tooltip → click **Save & Revalidate** → `S-04e Ready` → click **Approve** → `11_Review_Approved_Locked` → switch tab to **Audit Trail**.
+4. Click **+ Upload / Try Sample** → `M02_Upload_Demo_Sample_Picker` / `M01_Upload_User_Dropzone` → extract → `S-04`.
+5. Navigate to `A05_Account_Profile_Security` (`/settings/profile`) → update profile / change password / **Sign Out** → returns to `Public Demo S-01`.
+6. Navigate to `04_Invoices_History_Populated` → open `M06_CSV_Export_Popover`.
 
 ---
 
 ## 6. Pre-Implementation Backend Gap Checklist (Required Before Live React Wiring)
 
-Before wiring live frontend screens to FastAPI after Figma sign-off, resolve the backend gaps cataloged in [UX-RESEARCH.md](UX-RESEARCH.md) §4:
-1. Implement `GET /api/v1/dashboard/summary` (`GAP-01`)
-2. Implement `GET /api/v1/invoices` search/filter/pagination (`GAP-02`)
-3. Implement `GET /api/v1/invoices/export.csv` (`GAP-03`)
-4. Implement `GET /api/v1/audit-events` (`GAP-04`)
-5. Align `seed.py` `demo_asset_key` values with `DEMO_FIXTURES` (`GAP-08`) and optionally wire `detect_duplicates` inside `POST /demo/extract-sample` (`GAP-07`)
-6. Implement `DELETE /api/v1/invoices/{id}` if draft deletion is included in the UI (`GAP-06`)
+Before wiring live frontend screens to FastAPI, resolve the backend Authentication Extension & Phase 7 items cataloged across [API_CONTRACT.md](API_CONTRACT.md) and [UX-RESEARCH.md](UX-RESEARCH.md) §4:
+1. Implement Authentication & User Workspace Extension (`users`, `refresh_tokens`, `password_reset_tokens`, Alembic `0003_user_auth_workspaces`, `scrypt` + rotating tokens, `/auth/{register,login,refresh,logout,session,profile,change-password,forgot-password,reset-password}`, and strict `user_id` isolation across existing services)
+2. Implement `GET /api/v1/dashboard/summary` & `GET /api/v1/demo/dashboard/summary` (`GAP-01`)
+3. Implement `GET /api/v1/invoices` & `GET /api/v1/demo/invoices` search/filter/pagination (`GAP-02`)
+4. Implement `GET /api/v1/invoices/export.csv` (`GAP-03`)
+5. Implement `GET /api/v1/audit-events` & `GET /api/v1/demo/audit-events` (`GAP-04`)
+6. Align `seed.py` `demo_asset_key` values with `DEMO_FIXTURES` (`GAP-08`) and wire `detect_duplicates` inside `POST /demo/extract-sample` (`GAP-07`)
+7. Implement `DELETE /api/v1/invoices/{id}` if draft deletion is included in the UI (`GAP-06`)

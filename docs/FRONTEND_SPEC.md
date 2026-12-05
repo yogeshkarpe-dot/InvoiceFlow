@@ -1,6 +1,6 @@
 # Frontend Implementation Specification — InvoiceFlow AI (MVP)
 
-**Document Version:** 1.0 (Post-Figma Design Review & Audit)  
+**Document Version:** 1.1 (Auth Extension & Post-Figma Design Review)  
 **Target Stack:** React 19 + TypeScript + Vite + Tailwind CSS v4 (`@tailwindcss/vite`) + shadcn/ui (`new-york`) + Lucide (`lucide-react`) + Recharts (`recharts`)  
 **Approved Visual Direction:** Hybrid — **Direction 1 (Precision Ledger)** overall workspace & data discipline + **Direction 3 (Warm Advisory)** 3-step guided invoice review workflow  
 **Figma Master File:** [InvoiceFlow AI — MVP Design System & Screens](https://www.figma.com/design/B5MJC8igZp2LsCZFlr4Lc7)  
@@ -21,7 +21,7 @@ Prior to approving implementation, every Figma screen, token, component variant,
 | **Component Variant Consistency** | Multi-variant components (`StatusBadge`, `ValidationBadge`, `DuplicateBadge`, `ValidationAlert`, `ToastNotification`) inherited variant 0's hoisted `TEXT` property default on instantiation, showing wrong text on red/green/amber badges. | Unlinked hoisted `TEXT` properties on fixed-label semantic `ComponentSet`s, added fluid `FILL` width to `LineItemRow`, and synchronized all Page 2 instances cleanly. |
 | **Missing Controls & Redundant Chrome** | `S-04` TopBar duplicated a `"Raw AI JSON"` button already represented by the workbench tab; `S-04` omitted date/terms metadata and line action controls; `S-05` (`Operator` header) omitted the `Sign Out` button and audit filter bar. | Replaced duplicate TopBar button on `S-04` with `StatusBadge` + `AI 94.0%` pill; added Date/Due/Currency/Terms strip and `Auto-Sum Lines` / `+ Add Row` controls; added `Sign Out` + filter bar to `S-05`. |
 | **Accessibility (WCAG 2.1 AA)** | `#64748B` (`text/muted`) on `#F1F5F9` (`bg/muted`) measured `4.41:1` (< `4.5:1` AA threshold for small text); disabled buttons used opacity dimming with low contrast; focus rings were undocumented. | Re-bound muted headers/neutral badges/disabled button labels to `#475569` (`7.05:1` on `#F1F5F9` / `7.5:1` on `#FFFFFF`), styled disabled buttons with solid muted contrast surfaces, and added `Focus/Ring-Cobalt` effect style (`#BFDBFE` outer ring). |
-| **Responsiveness (`768px` & `390px`)** | `R-02` Mobile Review lacked tab access to `PDF`, `Audit Trail`, and `Raw AI JSON`; `R-03`/`R-04` cards needed distinct invoice rows. | Added `[Fields & Math] [PDF] [Audit (2)] [JSON]` segmented bar to `R-02` and populated distinct `seed.py` records in `R-03`/`R-04`. |
+| **Authentication & User Workspaces** | Single-passcode `M-01 Operator Sign-In` did not support registration, password rotation, reset flow, or per-user workspace isolation. | Replaced passcode dialog with **`A-01 / Sign In`**, **`A-02 / Create Account`**, **`A-03 / Forgot Password`**, **`A-04 / Reset Password`**, **`A-05 / Profile & Security Settings`**, and mobile **`R-05`–`R-06`**. Updated `AppShell` TopContextBar to `Private Workspace · <User>` + `Profile` + `Sign Out` and separated `/api/v1/demo/*` from protected user endpoints. |
 
 ---
 
@@ -70,16 +70,21 @@ Confirmed against `frontend/package.json` and `AGENTS.md`:
 
 ## 4. Route Map & Navigation Architecture
 
+| **Responsiveness (`768px` & `390px`)** | `R-02` Mobile Review lacked tab access to `PDF`, `Audit Trail`, and `Raw AI JSON`; `R-03`/`R-04` cards needed distinct invoice rows. | Added `[Fields & Math] [PDF] [Audit (2)] [JSON]` segmented bar to `R-02` and populated distinct `seed.py` records in `R-03`/`R-04`, plus mobile auth/profile screens `R-05` & `R-06`. |
 | Route / Overlay | Screen ID | Purpose | Auth & Workspace Scope | Primary Empty/Loading/Error UX |
 |---|---|---|---|---|
-| `/` | `S-01` | Executive Dashboard | Public (`is_demo=true`) or Operator (`is_demo=false`) | KPI skeletons + `>2.5s` Render cold-start wake banner; empty CTA to Upload/Sample; inline Retry alert |
-| `/invoices` | `S-02` | Invoice History & Queue | Public (`is_demo=true`) or Operator (`is_demo=false`) | Table row skeletons; `"No matching filters"` reset CTA; server paginated sorting |
-| `/invoices/:id` | `S-04` | Split-Screen Review, Correction & Details Workbench | Public (Demo seeded or sessionStorage sample) or Operator (`PATCH`/actions live) | Split skeletons; `persisted_original_file=false` metadata & local file attach fallback (`GAP-05`); `404` workspace mismatch guard |
-| `/audit` | `S-05` | Global Ledger Audit Log | Public (`is_demo=true`) or Operator (`is_demo=false`) | Filter bar + chronological timeline skeletons; empty message; error retry |
-| *Overlay* | `S-03` | Upload & Synthetic Sample Extraction Modal | Sample tab always available; Live Upload requires Operator Bearer token (or local dev opt-in) | Client `<=5 MB`/type precheck + 3-step stepper; explicit `409`/`413`/`415`/`422`/`429`/`504` alerts |
-| *Overlay* | `M-01` | Operator Sign-In Dialog | Public -> exchanges passcode for `sessionStorage` Bearer token (`5/min` IP rate limit) | Inline `401` / `429` feedback |
-| *Overlay* | `M-02` | Duplicate Override Approval Confirmation | Operator confirm + reason `>= 5` chars (or Sandbox commit in Demo) | Blocks submit until checkbox checked + `reason.trim().length >= 5` |
-| *Overlay* | `M-03` | Rejection Reason Dialog | Operator reason `>= 5` chars + permanent lock warning | Blocks submit until `reason.trim().length >= 5`; locks invoice on success |
+| `/login` | `A-01` | User Sign In | Public -> sets `access_token` + `refresh_token` in `sessionStorage` | Uniform `401` invalid credential alert, `429` cooldown, `"Continue in Public Demo"` escape |
+| `/register` | `A-02` | Self-Serve Create Account | Public -> registers `users` row + isolated empty workspace | Inline email/password rule checks (`>= 8` chars, letter+digit), `409` duplicate email banner |
+| `/forgot-password` | `A-03` | Password Reset Request | Public (`POST /auth/forgot-password`) | Uniform anti-enumeration `200` confirmation panel + optional SMTP / dev outbox note |
+| `/reset-password` | `A-04` | Consume Reset Token | Public (`?token=...`) -> sets password & revokes sessions | Invalid/expired `400` token recovery CTA (`-> /forgot-password`), success CTA (`-> /login`) |
+| `/settings/profile` | `A-05` | Profile & Change Password | Protected User Workspace (`401` redirects to `/login`) | Profile save toast, warning notice on session invalidation, `Sign Out All Devices` confirmation |
+| `/` | `S-01` | Executive Dashboard | Public Demo (`/demo/dashboard/summary`) or Auth User (`/dashboard/summary`) | KPI skeletons + `>2.5s` Render cold-start wake banner; empty CTA to Upload/Sample; inline Retry alert |
+| `/invoices` | `S-02` | Invoice History & Queue | Public Demo (`/demo/invoices`) or Auth User (`/invoices`) | Table row skeletons; `"No matching filters"` reset CTA; server paginated sorting |
+| `/invoices/:id` | `S-04` | Split-Screen Review, Correction & Details Workbench | Public Demo (`/demo/invoices/:id` + sessionStorage) or Auth User (`/invoices/:id`) | Split skeletons; `persisted_original_file=false` metadata & local file attach fallback (`GAP-05`); `404` isolation guard |
+| `/audit` | `S-05` | Global Ledger Audit Log | Public Demo (`/demo/audit-events`) or Auth User (`/audit-events`) | Filter bar + chronological timeline skeletons; empty message; error retry |
+| *Overlay* | `S-03` | Upload & Synthetic Sample Extraction Modal | Sample tab always available; Live Upload requires authenticated session (`-> /login` CTA otherwise) | Client `<=5 MB`/type precheck + 3-step stepper; explicit `409`/`413`/`415`/`422`/`429`/`504` alerts |
+| *Overlay* | `M-02` | Duplicate Override Approval Confirmation | Auth User confirm + reason `>= 5` chars (or Sandbox commit in Demo) | Blocks submit until checkbox checked + `reason.trim().length >= 5` |
+| *Overlay* | `M-03` | Rejection Reason Dialog | Auth User reason `>= 5` chars + permanent lock warning | Blocks submit until `reason.trim().length >= 5`; locks invoice on success |
 | *Overlay* | `M-04` | CSV Export Options Dialog | `Summary` (`summary`) vs `Line Items` (`line_items`), inherits `/invoices` query filters | Formula-injection safe (`CWE-1236`) indicator; streams CSV or exports Demo Sandbox rows |
 | `*` | — | Redirect or 404 Back-to-Dashboard Card | Any | Clean button to `/` |
 
@@ -89,8 +94,9 @@ Confirmed against `frontend/package.json` and `AGENTS.md`:
 
 | Figma Component (`02 — Components`) | Target Frontend Module | Underlying Primitive / Library | Key Props & State Contract |
 |---|---|---|---|
-| `SidebarNav` + `TopContextBar` | `src/components/layout/AppShell.tsx` | Custom Tailwind + `lucide-react` (`LayoutDashboard`, `FileText`, `Clock`) + shadcn `Button`, `Badge` | `mode`, `health`, `expiresAt`, `onOpenUpload()`, `onOpenLogin()`, `onResetDemo()`, `onLogout()` |
-| `ModePill` | `src/components/common/ModePill.tsx` | shadcn `Badge` (`bg/status-warning` vs `brand/soft`) | `"demo" | "operator"` |
+| `SidebarNav` + `TopContextBar` | `src/components/layout/AppShell.tsx` | Custom Tailwind + `lucide-react` (`LayoutDashboard`, `FileText`, `Clock`, `UserCog`) + shadcn `Button`, `Badge`, `DropdownMenu` | `mode` (`"demo" \| "user"`), `user`, `health`, `expiresAt`, `onOpenUpload()`, `onNavigateAuth()`, `onResetDemo()`, `onLogout()` |
+| `AuthCardShell` + `PasswordInput` | `src/components/auth/AuthCardShell.tsx`, `src/components/common/PasswordInput.tsx` | shadcn `Card`, `Input`, `Button`, `Alert`, `lucide-react` (`Eye`, `EyeOff`, `ShieldCheck`) | Centered Warm Alabaster layout, password reveal toggle, live strength rules checklist, anti-enumeration/error alert |
+| `ModePill` | `src/components/common/ModePill.tsx` | shadcn `Badge` (`bg/status-warning` vs `brand/soft`) | `"demo" | "user"` |
 | `Button` (`Primary`, `Secondary`, `Success`, `Danger`, `Ghost`, `Disabled`) | `src/components/ui/button.tsx` | shadcn `Button` (extend variants `success`, `danger`) | Explicit accessible disabled contrast (`bg-slate-100 text-slate-600 border-slate-300`), `title` / tooltip reason when disabled |
 | `InputField` (incl. `NullMissing` & `Error`) | `src/components/common/LedgerInput.tsx` | shadcn `Input` + `Label` | `value: string | null`, `isNullMissing`, dashed Amber border + `"Not detected (null)"` affordance without mutating null to `"0.00"` |
 | `StatusBadge` / `ValidationBadge` / `DuplicateBadge` | `src/components/invoices/InvoiceBadges.tsx` | shadcn `Badge` + `lucide-react` (`Check`, `AlertTriangle`, `XCircle`, `Copy`) | Always renders icon + unambiguous label (never color-only) |
@@ -109,14 +115,15 @@ Confirmed against `frontend/package.json` and `AGENTS.md`:
 | Endpoint | Status | Used By | Frontend Behavior & Constraints |
 |---|---|---|---|
 | `GET /api/v1/health` | `[READY]` | `AppShell` | Poll on mount; triggers non-blocking Render wake banner after `2500ms` via existing `api.ts`. |
-| `GET /api/v1/auth/session`, `POST /auth/login`, `POST /auth/logout` | `[READY]` | `AppShell`, `M-01` | Bearer token stored strictly in `sessionStorage` (cross-origin `*.pages.dev` → `*.onrender.com`); never cookies. |
-| `GET /api/v1/demo/samples`, `POST /demo/extract-sample`, `POST /demo/validate-sandbox`, `GET /demo/assets/{asset_key}` | `[READY]` | `S-03`, `S-04`, `R-02` | Public Demo samples & sandbox edits stored strictly per browser visitor in `sessionStorage` (`Reset Demo` clears). Note **`GAP-08`**: `/demo/assets/{key}` currently resolves the 4 `DEMO_FIXTURES` keys; seeded DB keys use fallback local attach or client asset mapping until added in Phase 7. |
-| `POST /api/v1/invoices/upload` | `[READY]` | `S-03` | Requires Operator Bearer token (unless local dev flag active). Holds uploaded `File` `ObjectURL` in route/context memory for `S-04` preview (`persisted_original_file=false`, **`GAP-05`**). |
-| `GET /invoices/{id}`, `PATCH /{id}`, `POST /validate`, `/approve`, `/reject`, `GET /audit-events` | `[READY]` | `S-04`, `S-04d/e/f/g`, `M-02`, `M-03` | In **Operator Mode**, calls live backend endpoints atomically. `Approve` saves dirty changes first (`PATCH`) before `POST /approve`, checks blocking errors (`validation_status === "failed"` disables Approve), and routes `potential_duplicate` through `M-02`. In **Public Demo Mode**, interactive mutations update browser `sessionStorage` + call stateless `POST /demo/validate-sandbox`. |
-| `GET /api/v1/dashboard/summary` | **`[GAP-01]`** | `S-01`, `R-04` | Implement in Milestone 1 (Phase 7 backend work) enforcing `is_demo` partitioning & strict per-currency aggregation. |
-| `GET /api/v1/invoices` | **`[GAP-02]`** | `S-02`, `R-03` | Implement paginated/searchable/filterable list endpoint enforcing `is_demo` partitioning; merge client `sessionStorage` demo sandbox additions/edits on top of Demo response cleanly on client. |
-| `GET /api/v1/invoices/export.csv` | **`[GAP-03]`** | `S-02`, `M-04` | Declare before `GET /invoices/{invoice_id}` in FastAPI; implement `CWE-1236` formula-injection prefixing (`'`), `summary` & `line_items` formats; support matching client CSV download in Demo Sandbox mode. |
-| `GET /api/v1/audit-events` | **`[GAP-04]`** | `S-05` | Workspace-wide paginated/filterable chronological audit feed scoped by `is_demo`. |
+| `GET /api/v1/auth/session`, `POST /auth/register`, `POST /auth/login`, `POST /auth/refresh`, `POST /auth/logout` | **`[AUTH-EXT]`** | `AppShell`, `A-01`, `A-02`, `api.ts` | Access + refresh tokens stored strictly in `sessionStorage`; `api.ts` uses a single-flight `401 -> POST /auth/refresh -> retry` lock so concurrent requests never cause false refresh-reuse detection! |
+| `GET / PATCH /api/v1/auth/profile`, `POST /auth/change-password`, `POST /auth/forgot-password`, `POST /auth/reset-password` | **`[AUTH-EXT]`** | `A-03`, `A-04`, `A-05` | Profile edit updates header display name immediately; `change-password` rotates local session tokens cleanly; `forgot-password` renders uniform anti-enumeration notice. |
+| `GET /api/v1/demo/samples`, `POST /demo/extract-sample`, `POST /demo/validate-sandbox`, `GET /demo/dashboard/summary`, `GET /demo/invoices*`, `GET /demo/audit-events`, `GET /demo/assets/{asset_key}` | `[READY]` + **`[AUTH-EXT]`** | `S-01..S-05`, `R-02` | Public Demo routes read strictly synthetic `is_demo=true AND user_id IS NULL` rows + `sessionStorage` Sandbox overlay (`Reset Demo` clears). Note **`GAP-08`** regarding `seed.py` asset keys. |
+| `POST /api/v1/invoices/upload` | `[READY]` | `S-03` | Requires authenticated Bearer access token (`401` otherwise) and stamps `user_id`. Holds uploaded `File` `ObjectURL` in route/context memory for `S-04` preview (`persisted_original_file=false`, **`GAP-05`**). |
+| `GET /invoices/{id}`, `PATCH /{id}`, `POST /validate`, `/approve`, `/reject`, `GET /audit-events` | `[READY]` | `S-04`, `S-04d/e/f/g`, `M-02`, `M-03` | Protected strictly by `user_id` ownership (`404` on foreign/demo UUIDs). `Approve` saves dirty changes first (`PATCH`) before `POST /approve`, checks blocking errors (`validation_status === "failed"` disables Approve), and routes `potential_duplicate` through `M-02`. In **Public Demo Mode**, interactive mutations update `sessionStorage` + call `/demo/validate-sandbox`. |
+| `GET /api/v1/dashboard/summary` | **`[GAP-01]`** | `S-01`, `R-04` | Implement in Backend Auth & Phase 7 milestone enforcing `is_demo = false AND user_id = current_user.id` partitioning & single-currency aggregation. |
+| `GET /api/v1/invoices` | **`[GAP-02]`** | `S-02`, `R-03` | Implement paginated/searchable/filterable list endpoint enforcing `user_id` partitioning; Public Demo uses `/demo/invoices` + client `sessionStorage` sandbox merge. |
+| `GET /api/v1/invoices/export.csv` | **`[GAP-03]`** | `S-02`, `M-04` | Declare before `GET /invoices/{invoice_id}` in FastAPI; strictly user-scoped, CWE-1236 formula-injection safe (`'`); Demo Sandbox exports sanitized CSV client-side. |
+| `GET /api/v1/audit-events` | **`[GAP-04]`** | `S-05` | Protected workspace-wide chronological audit feed scoped by `is_demo = false AND user_id = current_user.id` (Public Demo calls `/demo/audit-events`). |
 
 ---
 
@@ -137,8 +144,8 @@ Confirmed against `frontend/package.json` and `AGENTS.md`:
 
 | Milestone | Scope | Key Deliverables & Verification Gates |
 |---|---|---|
-| **M1 — Missing Phase 7 Backend Endpoints** | Resolve `GAP-01`, `GAP-02`, `GAP-03`, `GAP-04`, and optionally map seeded assets (`GAP-08`) | `GET /dashboard/summary`, `GET /invoices`, `GET /invoices/export.csv` (`CWE-1236`), `GET /audit-events`; `pytest` + `ruff check .` passing 100% |
-| **M2 — Frontend Tokens, Router & Sandbox/Auth Core** | Design system foundation & dual-mode client architecture | Update `index.css` & shadcn primitives; install `recharts` & router; `AuthContext` (`sessionStorage`), `DemoSandboxStore` (`sessionStorage` overlay), `api.ts` typed endpoints |
+| **M1 — Backend Auth Extension & Phase 7 Endpoints** | Implement `0003_user_auth_workspaces`, `auth_service`, `/auth/*`, strict `user_id` isolation across all services/routes, `/demo/*` read routes, `GAP-01..04`, `GAP-07..08` | Full `pytest` auth, refresh-reuse, workspace isolation (User A vs User B vs Demo), and Phase 7 suite + `ruff check .` passing 100% |
+| **M2 — Frontend Tokens, Auth Views & Sandbox Core** | Design system foundation, single-flight token refresh & auth screens (`A-01..A-05`) | Update `index.css` & shadcn primitives; install `recharts` & router; `AuthContext` + single-flight `refresh` (`sessionStorage`), `/login`, `/register`, `/forgot-password`, `/reset-password`, `/settings/profile`, `DemoSandboxStore` |
 | **M3 — AppShell, Upload/Sample Modal (`S-03`) & Split Review Workbench (`S-04`)** | Priority AP processing flow | Responsive `AppShell`, `S-03` dual dropzone/sample picker, `DocumentViewer` (Demo PDF, Blob URL, or `GAP-05` local file re-attach), Direction 3 `ReviewStepHeader`, editable header/line items, `M-02`/`M-03` dialogs, `S-04d/e/f/g` state handling |
 | **M4 — Dashboard (`S-01`), History & CSV Export (`S-02`), Audit Log (`S-05`)** | Analytics, ledger management & compliance | Single-currency Recharts dashboard, filterable/paginated table + mobile cards, `M-04` CSV export, `S-05` diff-expandable audit log |
 | **M5 — Comprehensive QA, Accessibility & Build Verification** | End-to-end polish & CI readiness | `npx tsc --noEmit`, Vitest + RTL component/sandbox/math-display tests (`npm test`), `npm run build`, live FastAPI + Vite browser walkthrough across Desktop (`1440px`), Tablet (`768px`), Mobile (`390px`) |

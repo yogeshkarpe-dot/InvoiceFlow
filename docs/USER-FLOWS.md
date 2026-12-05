@@ -13,16 +13,45 @@ flowchart LR
     Health -->|"> 2.5s"| Wake["Show Cold-Start Wake Banner"] --> Ready
     Health -->|"< 2.5s"| Ready["Ready"]
 
-    Ready --> Demo["Public Demo Mode\n(is_demo = true + Browser Sandbox)"]
-    Ready -->|"Operator Sign In\nPOST /auth/login"| Op["Operator Workspace\n(is_demo = false)"]
+    Ready --> Demo["Public Demo Mode\n(/api/v1/demo/* + Browser Sandbox)"]
+    Ready -->|"Sign In (/login)\nPOST /auth/login"| Auth["Private User Workspace\n(is_demo = false AND user_id = me)"]
+    Ready -->|"Create Account (/register)\nPOST /auth/register"| EmptyUser["Fresh Empty Workspace"] --> Auth
+    Auth -->|"Forgot / Reset Password"| Reset["/forgot-password -> /reset-password"]
+    Auth -->|"Profile & Change Password"| Profile["/settings/profile"]
 
     Demo -->|"Try Sample"| SampleModal["S-03 Sample Picker\nPOST /demo/extract-sample"]
-    Op -->|"Upload PDF/PNG/JPEG"| UploadModal["S-03 Live Upload\nPOST /invoices/upload"]
+    Auth -->|"Upload PDF/PNG/JPEG"| UploadModal["S-03 Live Upload\nPOST /invoices/upload"]
 
     SampleModal --> Review["S-04 Split-Screen Review\n/invoices/:id"]
     UploadModal --> Review
-    Demo -->|"View History / Dashboard"| Review
-    Op -->|"View History / Dashboard"| Review
+    Demo -->|"View Demo History / Dashboard"| Review
+    Auth -->|"View Private History / Dashboard"| Review
+```
+
+---
+
+## 1A. Authentication, Silent Token Refresh & Isolation Sequence
+
+```mermaid
+sequenceDiagram
+    actor U as User Browser
+    participant API as FastAPI Auth
+    participant DB as PostgreSQL
+
+    U->>API: POST /auth/register or POST /auth/login
+    API->>DB: Verify scrypt hash + insert refresh_tokens (family_id)
+    API-->>U: access_token (15m, tv=N) + refresh_token (7d) + user profile
+
+    U->>API: Protected call (Authorization: Bearer access_token)
+    API->>DB: Check user active + token_version == N, query WHERE user_id = me AND is_demo = false
+    alt Access Token Expired (401)
+        U->>API: POST /auth/refresh { refresh_token }
+        API->>DB: Row-lock token hash; revoke old & mint successor in same family_id
+        API-->>U: Fresh access_token + refresh_token
+    else Stolen/Reused Refresh Token
+        API->>DB: Revoke ENTIRE family_id immediately
+        API-->>U: 401 AUTH_REFRESH_REUSE_DETECTED -> Force re-login
+    end
 ```
 
 ---
@@ -57,7 +86,7 @@ stateDiagram-v2
 
 ### Journey 2: Public Demo Interactive Sandbox (Sample Extraction → Fix Error → Approve)
 1. Visitor clicks **+ Upload / Try Sample** (`S-03`).
-2. Upload dropzone shows a lock notice (*"Sign in as Operator to upload custom files"*), while the **Try Synthetic Sample** section displays the 4 fixtures from `GET /api/v1/demo/samples`:
+2. Upload dropzone shows a lock notice (*"Sign in or create a free account to upload live PDFs/images"*), while the **Try Synthetic Sample** section displays the 4 fixtures from `GET /api/v1/demo/samples`:
    - `northstar-clean` (clean USD invoice)
    - `cascade-supply-eur` (EUR invoice with omitted `due_date`, `po_number`, `discount_amount` demonstrating `null` preservation)
    - `metro-multipage` (2-page USD electrical invoice)
@@ -74,31 +103,48 @@ stateDiagram-v2
 
 ---
 
-### Journey 3: Operator Sign-In & Live Upload Extraction
-1. Operator clicks **Operator Sign In** (`M-01`), enters `OPERATOR_PASSCODE`, and submits `POST /api/v1/auth/login`.
-   - On `401`, inline error shows *"Invalid operator passcode"*.
-   - On `429` (`> 5` attempts/min), shows rate-limit cooldown guidance.
-2. Token is stored in `sessionStorage`; header switches to **Operator Workspace** and queries reload under `is_demo = false`.
-3. Operator opens **+ Upload / Try Sample** (`S-03`) and drops a PDF, PNG, or JPEG (`<= 5 MB`).
-4. Client performs quick extension & size check, then submits `POST /api/v1/invoices/upload` while displaying the 3-step extraction progress state.
+### Journey 3A: Self-Serve Registration (`/register`) & Private Workspace Onboarding
+1. Visitor clicks **Sign In / Register** from the Public Demo header -> clicks **Create Account** (`/register`, `A-02`).
+2. Visitor enters `Full Name`, `Email`, `Password` (`>= 8` chars with letter + number), and `Confirm Password`, and submits `POST /api/v1/auth/register`.
+   - Duplicate email renders an actionable `409 EMAIL_ALREADY_REGISTERED` alert with direct link to `/login`.
+3. Account (`users` row) is created, `access_token` (`15m`) + `refresh_token` (`7d`) are stored in browser `sessionStorage`, and user lands inside a **clean, empty Private Workspace (`S-01` Empty Onboarding State)** strictly isolated from `is_demo` data and all other users.
+4. Empty state guides the user directly to **Upload First Invoice (`S-03`)**.
+
+---
+
+### Journey 3B: Returning Sign-In (`/login`), Silent Refresh & Live Upload Extraction
+1. User opens `/login` (`A-01`), enters email + password, and submits `POST /api/v1/auth/login`.
+   - On `401 INVALID_CREDENTIALS`, inline alert shows *"Invalid email or password"* uniformly without leaking account existence.
+   - On `429 RATE_LIMITED`, shows rate-limit cooldown guidance.
+2. Access + refresh tokens are stored in `sessionStorage`; header switches to **Private Workspace · `<Full Name>`** with links to **Profile (`/settings/profile`)** and **Sign Out**; all workspace views query protected user-scoped endpoints (`/api/v1/dashboard/summary`, `/api/v1/invoices`).
+3. If the short-lived `15m` access token expires while active, the API client silently calls `POST /api/v1/auth/refresh` once in-flight (single-flight lock), rotates the refresh token, and replays the request transparently. If refresh fails or detects reuse, sessions are cleared and the user returns cleanly to `/login`.
+4. User opens **+ Upload / Try Sample** (`S-03`) and drops a PDF, PNG, or JPEG (`<= 5 MB`), triggering `POST /api/v1/invoices/upload` with `user_id` ownership stamped cleanly.
 5. **Outcome Branching:**
    - **Success (`201 Created`):** Frontend keeps the browser `File` `ObjectURL` in session navigation state and opens `/invoices/:id` (`S-04`) showing the uploaded document on the left and extracted + validated fields on the right.
-   - **Active Business Duplicate (`409 CONFLICT`):** Backend `uq_invoices_workspace_vendor_invnum` detected an existing non-rejected invoice with the same normalized vendor & invoice number. Modal shows a clear duplicate conflict card explaining the active collision so no duplicate record is created.
+   - **Active Business Duplicate (`409 CONFLICT`):** Backend partial unique index `uq_invoices_user_vendor_invnum` detected an existing non-rejected invoice with the same normalized vendor & invoice number **within this user's own workspace** (never leaking another user's records). Modal shows a clear duplicate conflict card.
    - **Validation/File Error (`413` / `415` / `422`):** Shows exact cause (e.g., `> 5 pages`, encrypted PDF, spoofed format) with `Choose Another File`.
    - **AI Transient Error (`429` / `504` / `422`):** Preserves modal state with a **Retry Extraction** button (re-submitting the local `File` already held in the browser without re-picking!).
 
 ---
 
+### Journey 3C: User Profile, Change Password (`/settings/profile`) & Password Reset (`/forgot-password` → `/reset-password`)
+1. **Profile Update (`A-05`):** Authenticated user opens `/settings/profile` via the header user menu, updates `Full Name`, and clicks **Save Profile** (`PATCH /api/v1/auth/profile`) with toast confirmation and live header update.
+2. **Change Password (`A-05`):** User enters `Current Password`, `New Password`, and `Confirm Password`. Submitting `POST /api/v1/auth/change-password` validates current password, increments `users.token_version`, revokes all prior refresh tokens across other browsers/devices immediately, issues fresh session tokens, and logs `auth.password_changed`.
+3. **Password Reset (`A-03` → `A-04`):** From `/login`, clicking **Forgot password?** opens `/forgot-password` (`POST /auth/forgot-password`), showing uniform anti-enumeration confirmation. Opening `/reset-password?token=...` lets the user enter a strong new password (`POST /auth/reset-password`), revokes all existing sessions, and offers a single click to **Sign In with New Password**.
+4. **Sign Out:** Clicking **Sign Out** calls `POST /api/v1/auth/logout` (optionally with `revoke_all: true` from security settings), clears `sessionStorage` tokens, and returns the visitor safely to **Public Demo Mode**.
+
+---
+
 ### Journey 4: Resolving Blocking Errors, Warnings & Unpersisted File Previews (`S-04`)
-1. Operator opens an invoice in `Pending Review` (`needs_review`).
+1. Authenticated user opens an invoice in `Pending Review` (`needs_review`).
 2. **Document Preview Check:**
    - If opened immediately after upload in the current browser session, the left pane renders the local `ObjectURL` preview.
    - If opened in a later browser session (`demo_asset_key == null`, `persisted_original_file == false`), the left pane displays the deliberate **"Source File Not Persisted (MVP Privacy Policy)"** panel with filename, byte size, and SHA-256 fingerprint, plus an optional **"Load Local Reference File"** picker to preview a local copy side-by-side.
 3. **Resolving Validation Issues:**
    - Blocking `error` badges (`LINE_MATH_MISMATCH`, `SUBTOTAL_MISMATCH`, `TAX_MISMATCH`, `DISCOUNT_EXCEEDS_SUBTOTAL`, `TOTAL_MISMATCH`, `MISSING_REQUIRED_FIELD`) keep **Approve** blocked (`409 VALIDATION_GATE_FAILED`).
    - Non-blocking `warning` badges (`DUE_BEFORE_INVOICE_DATE`, `NO_LINE_ITEMS`, `MISSING_SUBTOTAL`) render in amber and allow approval with visibility.
-   - When Operator edits fields or line items and clicks **Save & Revalidate**, `PATCH /api/v1/invoices/{id}` updates the DB, records `changed_fields` before/after diffs in `audit_events`, and refreshes `validation_status` and `duplicate_status`.
-   - If Operator clicks **Approve** with unsaved form edits, the UI automatically runs `PATCH` first (revalidating edited values) and only proceeds to `POST /approve` if revalidation passes without blocking errors.
+   - When user edits fields or line items and clicks **Save & Revalidate**, `PATCH /api/v1/invoices/{id}` updates the DB, records `changed_fields` before/after diffs in `audit_events`, and refreshes `validation_status` and `duplicate_status`.
+   - If user clicks **Approve** with unsaved form edits, the UI automatically runs `PATCH` first (revalidating edited values) and only proceeds to `POST /approve` if revalidation passes without blocking errors.
 
 ---
 
@@ -106,17 +152,17 @@ stateDiagram-v2
 1. Extraction or edit flags `duplicate_status = "potential_duplicate"` (via `exact_file_duplicate`, `vendor_invoice_number_duplicate`, or `±3` day `near_duplicate`).
 2. **Duplicate Alert Banner** at the top of `S-04` lists each matched invoice (`signal_type`, `severity`, `reason`, `matched_invoice_number`) with a link to inspect the conflicting invoice.
 3. **Path A — Confirm Duplicate & Reject (`M-03`):**
-   - Operator clicks **Reject**, enters `"Duplicate submission of already-approved bill INV-2026-410"` (`>= 5` chars), and confirms `POST /reject`.
+   - User clicks **Reject**, enters `"Duplicate submission of already-approved bill INV-2026-410"` (`>= 5` chars), and confirms `POST /reject`.
    - Invoice moves to `Rejected` (`rejected`, locked immutable); audit log records `invoice.rejected`; active uniqueness index ignores rejected rows so legitimate future revisions are never blocked.
 4. **Path B — False Positive / Separate Milestone Override (`M-02`):**
-   - Operator clicks **Approve**.
+   - User clicks **Approve**.
    - Because `duplicate_status == "potential_duplicate"`, `M-02` intercepts approval and requires checking *"I confirm this is not a duplicate payment"* and entering `duplicate_override_reason >= 5` chars.
    - Submitting sends `confirm_duplicate_override: true` + reason to `POST /approve`; audit log records both approval and override justification.
 
 ---
 
 ### Journey 6: Safe Repeated Approval Handling
-1. Operator double-clicks **Approve** or retries after a slow network response.
+1. User double-clicks **Approve** or retries after a slow network response.
 2. Backend row-locks (`FOR UPDATE`) and sees `status == "approved"`, returning `200 OK` idempotently with the frozen `InvoiceDetailResponse` and zero extra `invoice.approved` audit rows.
 3. Frontend updates cleanly to the locked **Approved** state without flashing false errors.
 

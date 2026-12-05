@@ -33,47 +33,51 @@ Business logic lives inside cohesive domain service modules rather than controll
 backend/app/
 ├── main.py                  # FastAPI lifespan, CORS, rate-limit middleware, router mount
 ├── core/
-│   ├── config.py            # Pydantic BaseSettings (env vars, limits, model config)
-│   ├── security.py          # HMAC-SHA256 bearer token issue/verify, constant-time passcode check
-│   ├── rate_limit.py        # Lightweight in-memory sliding-window limiter (login, demo, upload)
+│   ├── config.py            # Pydantic BaseSettings (env vars, limits, token TTLs, model config, optional SMTP)
+│   ├── security.py          # scrypt password hashing, HMAC-SHA256 access tokens, SHA-256 refresh/reset token helpers
+│   ├── rate_limit.py        # Lightweight in-memory sliding-window limiter (auth, reset, demo, upload)
 │   └── errors.py            # Standardized JSON error envelope & exception handlers
 ├── db/
 │   ├── base.py              # SQLAlchemy DeclarativeBase + common UUID/timestamp mixins
 │   └── session.py           # Engine (pool_pre_ping, pool_recycle=300, prepare_threshold=None)
 ├── models/
-│   ├── vendor.py            # Vendor ORM model
+│   ├── user.py              # User, RefreshToken & PasswordResetToken ORM models
+│   ├── vendor.py            # Vendor ORM model (workspace-isolated via is_demo + user_id)
 │   ├── invoice.py           # Invoice + InvoiceLineItem + InvoiceDocument ORM models
-│   └── audit_event.py       # Append-only AuditEvent ORM model
+│   └── audit_event.py       # Append-only AuditEvent ORM model (workflow + auth security events)
 ├── schemas/
-│   ├── auth.py              # Login/Session payloads
+│   ├── auth.py              # Register, Login, Refresh, Logout, Session, Profile, Change/Reset Password schemas
 │   ├── dashboard.py         # KPI & Recharts series schemas
 │   ├── extraction.py        # Strict Pydantic schema passed to Gemini response_schema
 │   ├── invoice.py           # List, Detail, Update, Approve, Reject, ValidationIssue schemas
 │   ├── demo.py              # Demo sample metadata & sandbox validation schemas
 │   └── audit.py             # AuditEvent response schemas
 ├── services/
-│   ├── file_validation.py   # 5 MB cap, magic-byte MIME verification, SHA-256 hash
+│   ├── auth_service.py      # Registration, login, token rotation/reuse detection, profile, password change/reset
+│   ├── password_reset_notifier.py # Configurable free SMTP or dev/test outbox password-reset dispatcher
+│   ├── file_validation.py   # 5 MB cap, magic-byte MIME verification, PDF page limit, SHA-256 hash
 │   ├── gemini_extractor.py  # google-genai client call, timeout/retry mapping, prompt versioning
-│   ├── vendor_service.py    # Vendor name normalization & canonical upsert
+│   ├── vendor_service.py    # Vendor name normalization & workspace-scoped upsert
 │   ├── validation.py        # Pure Python Decimal deterministic math & rule engine
-│   ├── duplicate.py         # Exact SHA-256, vendor+number, and ±3 day near-duplicate detector
-│   ├── invoice_service.py   # Orchestrates upload, edits, approvals, rejections, deletions
-│   ├── dashboard_service.py # SQL aggregations for KPIs, monthly spend, status, top vendors
+│   ├── duplicate.py         # Exact SHA-256, vendor+number, and ±3 day near-duplicate detector (workspace-scoped)
+│   ├── invoice_workflow.py  # Orchestrates workspace-scoped edits, revalidation, approvals, rejections, deletions
+│   ├── invoice_approval.py  # Transactional row-locked approval/rejection state gates
+│   ├── dashboard_service.py # SQL aggregations scoped to authenticated user_id or is_demo=true
 │   ├── csv_export.py        # Streaming CSV generator + CWE-1236 formula neutralization
-│   └── audit_service.py     # Append-only AuditEvent writer & query helpers
+│   └── audit_service.py     # Append-only AuditEvent writer & workspace-scoped query helpers
 ├── demo/
 │   ├── assets/              # Bundled synthetic invoice PDFs and PNGs
-│   ├── samples.py           # Registry + deterministic extraction payloads for 3 interactive samples
+│   ├── samples.py           # Registry + deterministic extraction payloads for 4 interactive samples
 │   └── seed.py              # Idempotent CLI & startup-optional seeder for is_demo=true rows
 └── api/
-    ├── deps.py              # Auth mode resolver (demo vs operator), DB session dependency
+    ├── deps.py              # AuthContext resolver (user access token + token_version check vs demo), DB session
     └── routes/
         ├── health.py        # /health
-        ├── auth.py          # /auth/session, /auth/login, /auth/logout
-        ├── dashboard.py     # /dashboard/summary
-        ├── demo.py          # /demo/samples, /demo/extract-sample, /demo/validate-sandbox, /demo/assets/{key}
-        ├── invoices.py      # /invoices/* (note: /export.csv mounted BEFORE /{invoice_id})
-        └── audit.py         # /audit-events
+        ├── auth.py          # /auth/register, /login, /refresh, /logout, /session, /profile, /change-password, /forgot-password, /reset-password
+        ├── dashboard.py     # /dashboard/summary (authenticated user workspace)
+        ├── demo.py          # /demo/samples, /demo/extract-sample, /demo/validate-sandbox, /demo/dashboard/summary, /demo/invoices/*, /demo/audit-events, /demo/assets/{key}
+        ├── invoices.py      # /invoices/* (protected; note: /export.csv mounted BEFORE /{invoice_id})
+        └── audit.py         # /audit-events (authenticated user workspace)
 ```
 
 ---
@@ -85,17 +89,20 @@ frontend/src/
 ├── main.tsx
 ├── App.tsx                  # Router, Query/State wrapper, Cold-start health monitor
 ├── lib/
-│   ├── api.ts               # Fetch wrapper with Bearer token, cold-start tracking, error parsing
+│   ├── api.ts               # Fetch wrapper with Bearer token, automatic single-flight 401 refresh retry, cold-start tracking
+│   ├── auth.ts              # Access/refresh sessionStorage manager & silent refresh queue
 │   ├── format.ts            # Decimal currency formatting, date formatting
 │   ├── demoSandbox.ts       # sessionStorage Demo Sandbox overlay & CSV helper
 │   └── csv.ts               # Client-side sanitized CSV builder for modified Demo Sandbox state
 ├── types/
+│   ├── auth.ts              # UserProfile, AuthTokens, SessionStatusResponse types
 │   └── invoice.ts           # TypeScript interfaces matching docs/API_CONTRACT.md verbatim
 ├── components/
-│   ├── ui/                  # shadcn/ui primitives (Button, Card, Badge, Table, Dialog, etc.)
-│   ├── layout/              # AppShell, Header (Mode badge, Wake banner, Operator Sign-In)
-│   └── common/              # StatusBadge, ValidationBadge, DuplicateBadge, EmptyState
+│   ├── ui/                  # shadcn/ui primitives (Button, Card, Badge, Table, Dialog, Input, etc.)
+│   ├── layout/              # AppShell, TopContextBar (Demo vs Private Workspace user menu), AuthShell
+│   └── common/              # StatusBadge, ValidationBadge, DuplicateBadge, EmptyState, PasswordInput
 ├── features/
+│   ├── auth/                # LoginForm, RegisterForm, ForgotPasswordForm, ResetPasswordForm, ProfileSecurityCards
 │   ├── dashboard/           # KpiGrid, SpendTrendChart, StatusChart, TopVendorsChart, AttentionList
 │   ├── upload/              # UploadDropzone, TrySamplePicker, ExtractionProgress
 │   ├── review/              # SplitReviewLayout, DocumentViewer, InvoiceForm, LineItemsEditor,
@@ -103,6 +110,11 @@ frontend/src/
 │   ├── history/             # InvoiceFilters, InvoiceTable, CsvExportMenu
 │   └── audit/               # AuditTimeline, GlobalAuditPage
 └── pages/
+    ├── LoginPage.tsx
+    ├── RegisterPage.tsx
+    ├── ForgotPasswordPage.tsx
+    ├── ResetPasswordPage.tsx
+    ├── ProfileSettingsPage.tsx
     ├── DashboardPage.tsx
     ├── InvoicesPage.tsx
     ├── InvoiceReviewPage.tsx
@@ -115,7 +127,7 @@ frontend/src/
 
 ```mermaid
 sequenceDiagram
-    actor Op as Operator
+    actor User as Authenticated User
     participant UI as React SPA
     participant API as FastAPI Backend
     participant Gem as Google Gemini API
@@ -123,13 +135,13 @@ sequenceDiagram
     participant Dup as Duplicate Detector
     participant DB as Neon PostgreSQL
 
-    Op->>UI: Drop PDF/PNG/JPEG (<= 5 MB, <= 5 PDF pages) + Sign-in Token
-    UI->>API: POST /api/v1/invoices/upload (multipart)
-    API->>API: Check Auth, Rate Limit, 5 MB Cap, Magic Bytes, PDF Page Limit, SHA-256
+    User->>UI: Drop PDF/PNG/JPEG (<= 5 MB, <= 5 PDF pages) with valid session
+    UI->>API: POST /api/v1/invoices/upload (Authorization: Bearer access_token)
+    API->>API: Verify Access Token + token_version + user_id, Rate Limit, File Checks, SHA-256
     API->>Gem: generate_content(Part.from_bytes, response_schema=GeminiWireInvoiceSchema)
     alt Gemini Extraction Succeeds
         Gem-->>API: Validated JSON -> ExtractedInvoiceData (Decimal/date)
-        API->>DB: Single transaction: Vendor + Invoice + LineItems + AuditEvent (No raw file stored)
+        API->>DB: Single transaction (scoped user_id): Vendor + Invoice + LineItems + AuditEvent
         DB-->>API: Committed
         API-->>UI: 201 Created (ExtractionResponse, persisted_original_file=false)
     else Gemini Fails / Timeout / Rate Limit / Invalid Schema
@@ -167,12 +179,14 @@ sequenceDiagram
 - **Decision:** Keep all mathematical checks, tolerance bounds (`0.02` per line, `0.05` aggregate), required-field checks, and duplicate matching strictly in deterministic Python (`Decimal`) services.
 - **Consequences:** 100% reproducible, unit-testable verification; `validation_status` refreshes automatically after every human edit.
 
-### ADR-05: Dual-Mode Access (Public Demo Sandbox + Single-Operator Passcode)
-- **Context:** Public portfolio sites must let visitors explore immediately without signup, yet exposing an unauthenticated live Gemini + Neon write endpoint invites quota abuse and PII leaks.
+### ADR-05: Dual-Mode Access (Isolated Public Demo Sandbox + Per-User Private Workspaces)
+- **Context:** Public portfolio visitors must still explore the full product in `< 60s` with zero signup, while registered operators require independent user accounts (`users`), profile/password self-service, password reset, and strict workspace isolation (`user_id`), without introducing enterprise multi-tenancy or RBAC complexity.
 - **Decision:**
-  1. **Public Demo Mode (default):** Serves read-only `is_demo = true` Neon seed rows + deterministic `/api/v1/demo/extract-sample` + stateless `/api/v1/demo/validate-sandbox`, while visitor edits/approvals live in an isolated browser `sessionStorage` sandbox with a **Reset Demo** control.
-  2. **Operator Mode:** Authenticates via `POST /api/v1/auth/login` against `OPERATOR_PASSCODE`, returning an `HMAC-SHA256` signed bearer token (`Authorization: Bearer <token>`) stored in `sessionStorage` (avoiding cross-site cookie blocking between `*.pages.dev` and `*.onrender.com`).
-- **Consequences:** Zero-friction safe public demo + protected live AI/DB workspace without building full multi-user registration in a 3-day sprint.
+  1. **Public Demo Mode (`/api/v1/demo/*`):** Anonymous visitors read strictly synthetic `is_demo = true, user_id IS NULL` Neon seed rows + deterministic `/api/v1/demo/extract-sample` + stateless `/api/v1/demo/validate-sandbox`. Interactive demo edits stay strictly in each visitor's browser `sessionStorage` with a **Reset Demo** control.
+  2. **Authenticated User Workspaces (`/api/v1/auth/*`, `/api/v1/invoices/*`, `/api/v1/dashboard/summary`, `/api/v1/audit-events`):** Users register (`POST /auth/register`) and sign in (`POST /auth/login`) via salted `scrypt` password verification, receiving a short-lived `HMAC-SHA256` Bearer access token (`15 min`, validated against `users.token_version`) and a stateful opaque refresh token (`7 days`, stored SHA-256 hashed in `refresh_tokens` with single-use rotation and replay detection). Every query scopes strictly to `is_demo = false AND user_id = auth.user_id`.
+  3. **Cross-Origin Token Delivery:** Tokens are stored in browser `sessionStorage` and sent via `Authorization: Bearer` (avoiding third-party `SameSite=None` cookie blocking between `*.pages.dev` and `*.onrender.com`).
+  4. **Local Development Opt-In:** `ALLOW_LOCAL_DEV_UNAUTHENTICATED_EXTRACTION=true` (strictly invalid in `APP_ENV=production`) resolves a deterministic synthetic local-dev user row solely on `/invoices/upload` for local CLI/Swagger debugging.
+- **Consequences:** Instant unauthenticated portfolio evaluation with zero Gemini/DB abuse risk, paired with genuine user authentication, refresh rotation, password reset, and strict `user_id` data isolation at \$0 cost.
 
 ### ADR-06: Render 512 MB RAM & Neon Scale-to-Zero Tuning
 - **Context:** Render Free has `512 MB` RAM and sleeps after 15 min; Neon Free scales to zero after 5 min and uses PgBouncer pooling.

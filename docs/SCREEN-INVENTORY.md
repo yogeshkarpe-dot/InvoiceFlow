@@ -11,11 +11,11 @@
 
 ## Global Persistent Chrome (`AppShell`)
 
-Present across all authenticated and public views:
-- **Navigation Shell:** Primary destinations (`Dashboard`, `Invoices`, `Audit Log`).
-- **Workspace Mode Indicator:**
-  - Public Demo Mode: `"Demo Sandbox · Synthetic Invoices"` pill + **Reset Demo** button + **Operator Sign In** button.
-  - Operator Mode: `"Operator Workspace"` pill + session expiry indicator + **Sign Out** button.
+Present across all workspace views (excluded on standalone `/login`, `/register`, `/forgot-password`, `/reset-password` auth cards):
+- **Navigation Shell:** Primary destinations (`Dashboard`, `Invoices`, `Audit Log`, plus `Profile & Security` when authenticated).
+- **Workspace Mode Indicator & Account Controls:**
+  - Public Demo Mode: `"Demo Sandbox · Synthetic Invoices"` pill + **Reset Demo** button + **Sign In / Register** links (`/login` / `/register`).
+  - Authenticated User Workspace: `"Private Workspace · <Full Name>"` pill + **Profile** link (`/settings/profile`) + **Sign Out** button (`POST /auth/logout`).
 - **Primary Global Action:** `+ Upload / Try Sample` button.
 - **Backend Wake Indicator:** Driven by `GET /api/v1/health` `[READY]` (triggers non-blocking wake banner if latency `> 2.5 s`, plus subtle status dot showing DB / Gemini readiness).
 
@@ -25,15 +25,19 @@ Present across all authenticated and public views:
 
 | ID | Screen / Overlay | Route | Primary Purpose | Backend Readiness |
 | :--- | :--- | :--- | :--- | :--- |
-| **S-01** | Executive Dashboard | `/` | Spend overview, pending queue, validation/duplicate risk visibility | `[GAP-01]` (needs `/dashboard/summary`) |
-| **S-02** | Invoice History & Management | `/invoices` | Search, multi-filter, sort, paginate, and export invoices | `[GAP-02, GAP-03]` (needs `GET /invoices`, `export.csv`) |
-| **S-03** | Upload & Sample Extraction Modal | Overlay (`+ Upload / Try Sample`) | Upload live PDF/PNG/JPEG or run zero-cost synthetic demo extraction | `[READY]` (`/invoices/upload`, `/demo/samples`, `/demo/extract-sample`) |
-| **S-04** | Invoice Review, Correction & Details Workbench | `/invoices/:id` | Side-by-side preview, edit fields & line items, validation/duplicate resolution, approve/reject, audit timeline | `[READY]` (except `[GAP-05]` historical live file stream & `[GAP-08]` seeded asset key map) |
-| **S-05** | Global Audit Log | `/audit` | Workspace-wide chronological compliance & edit event stream | `[GAP-04]` (needs `GET /audit-events`) |
-| **M-01** | Operator Sign-In Dialog | Modal | Passcode authentication for Operator Mode | `[READY]` (`POST /auth/login`) |
+| **A-01** | Sign In | `/login` | Email + password login, error feedback, Forgot Password & Create Account links, Demo exit | `[AUTH-EXT]` (`POST /auth/login`) |
+| **A-02** | Create Account | `/register` | Self-serve registration (`full_name`, `email`, `password` strength check), creates isolated workspace | `[AUTH-EXT]` (`POST /auth/register`) |
+| **A-03** | Forgot Password | `/forgot-password` | Request single-use password reset with uniform anti-enumeration feedback | `[AUTH-EXT]` (`POST /auth/forgot-password`) |
+| **A-04** | Reset Password | `/reset-password` | Token verification (`?token=...`) + strong new password form revoking all prior sessions | `[AUTH-EXT]` (`POST /auth/reset-password`) |
+| **A-05** | Profile & Security Settings | `/settings/profile` | View/edit `full_name`, inspect login timestamps, Change Password, Sign Out All Devices | `[AUTH-EXT]` (`GET/PATCH /auth/profile`, `/auth/change-password`) |
+| **S-01** | Executive Dashboard | `/` | Spend overview, pending queue, validation/duplicate risk visibility (Demo vs User scoped) | `[GAP-01]` + `/demo/dashboard/summary` |
+| **S-02** | Invoice History & Management | `/invoices` | Search, multi-filter, sort, paginate, and export invoices (Demo vs User scoped) | `[GAP-02, GAP-03]` + `/demo/invoices` |
+| **S-03** | Upload & Sample Extraction Modal | Overlay (`+ Upload / Try Sample`) | Upload live PDF/PNG/JPEG (Authenticated) or run zero-cost synthetic demo extraction | `[READY]` (`/invoices/upload`, `/demo/samples`, `/demo/extract-sample`) |
+| **S-04** | Invoice Review, Correction & Details Workbench | `/invoices/:id` | Side-by-side preview, edit fields & line items, validation/duplicate resolution, approve/reject, audit timeline | `[READY]` (plus `/demo/invoices/:id`, `[GAP-05]` & `[GAP-08]`) |
+| **S-05** | Global Audit Log | `/audit` | Workspace-wide chronological invoice & account security audit stream (`user_id` or `is_demo` scoped) | `[GAP-04]` + `/demo/audit-events` |
 | **M-02** | Duplicate Override Approval Confirmation | Modal | Explicit acknowledgement + `>= 5` char reason for flagged duplicates | `[READY]` (`POST /invoices/{id}/approve`) |
 | **M-03** | Rejection Reason Dialog | Modal | Mandatory `>= 5` char rejection reason + terminal lock warning | `[READY]` (`POST /invoices/{id}/reject`) |
-| **M-04** | CSV Export Options Popover / Dialog | Overlay | Choose `Summary` vs `Line Items` export respecting active filters | `[GAP-03]` (Operator) / Client Sandbox (Demo) |
+| **M-04** | CSV Export Options Popover / Dialog | Overlay | Choose `Summary` vs `Line Items` export respecting active filters | `[GAP-03]` (User Workspace) / Client Sandbox (Demo) |
 
 ---
 
@@ -100,14 +104,14 @@ Present across all authenticated and public views:
 - **Purpose:** Intake a real PDF/PNG/JPEG invoice (Operator / authorized Local Dev) OR trigger a safe synthetic sample extraction (Public Demo Mode).
 - **Components:**
   - **Mode-Aware Intake Tabs / Sections:**
-    - *Live File Upload (`Operator Mode` / enabled Local Dev):* Drag-and-drop dropzone accepting `.pdf`, `.png`, `.jpg`, `.jpeg`; displays explicit limits (`Max 5 MB · Max 5 PDF pages · Original file bytes not persisted in MVP`). Locked with clear CTA (`"Sign in as Operator to upload custom files"`) when unauthenticated in Public Demo Mode.
+    - *Live File Upload (`Authenticated User Workspace` / enabled Local Dev):* Drag-and-drop dropzone accepting `.pdf`, `.png`, `.jpg`, `.jpeg`; displays explicit limits (`Max 5 MB · Max 5 PDF pages · Original file bytes not persisted in MVP`). Locked with clear CTA (`"Sign in or create an account to upload live PDFs/images"`) -> routes to `/login` or `/register` when unauthenticated in Public Demo Mode.
     - *Try Synthetic Sample (`Public Demo Mode`):* Cards populated from `GET /api/v1/demo/samples` (`Northstar Clean`, `Cascade Supply EUR`, `Metro Multipage`, `Apex Missing Tax`) clearly labeled `"Fixture-Backed Demo (No live AI call)"`.
   - **Extraction Progress Stepper:** `1. Validating file & SHA-256` → `2. Extracting structured data` → `3. Running math & duplicate checks`.
 - **API Dependencies:**
   - `GET /api/v1/demo/samples` `[READY]`
   - `POST /api/v1/demo/extract-sample` `[READY]`
   - `POST /api/v1/invoices/upload` `[READY]`
-- **Available Actions:** Select/drop file, trigger sample extraction, open Operator Sign-In (`M-01`), cancel/close, retry on failure.
+- **Available Actions:** Select/drop file, trigger sample extraction, navigate to Sign In (`A-01`) / Register (`A-02`), cancel/close, retry on failure.
 - **UI States:**
   - *Idle/Ready:* Dropzone + sample cards.
   - *Loading:* Stepper progress indicator (upload disabled during in-flight request).
@@ -174,9 +178,36 @@ Present across all authenticated and public views:
 
 ---
 
-### Supporting Modals (`M-01` – `M-04`)
+### Authentication & Account Screens (`A-01` – `A-05`)
 
-- **M-01 Operator Sign-In:** Single passcode field (`POST /api/v1/auth/login` `[READY]`), handles `401` invalid passcode and `429` rate limit cleanly, stores Bearer token in `sessionStorage` only.
+#### `A-01`: Sign In (`/login`)
+- **Purpose:** Authenticate returning users into their isolated private invoice workspace.
+- **Components:** `AuthShell` centered card on `#FAF9F6`, Email input, Password input with show/hide toggle (`lucide-react` `Eye`/`EyeOff`), `"Forgot password?"` link (`A-03`), `"Sign In"` Cobalt primary button, `"Continue in Public Demo"` safe secondary action (`/`), and `"Create account"` link (`A-02`).
+- **States:** Submitting spinner, uniform `401` inline alert (`"Invalid email or password"`), `429` cooldown banner, expired session notice (`"Your session expired — sign in again to continue"`).
+
+#### `A-02`: Create Account (`/register`)
+- **Purpose:** Self-serve registration creating an isolated user account (`users`) and empty private workspace.
+- **Components:** `Full Name` input, `Work Email` input, `Password` input (with clear minimum rules checklist: `>= 8` characters, at least 1 letter & 1 digit), `Confirm Password` input, isolated workspace privacy callout (`"Invoices & vendors stay strictly private to your account"`), `"Create Private Workspace"` button, link to `/login`.
+- **States:** Inline client validation, `409 EMAIL_ALREADY_REGISTERED` alert with `/login` shortcut, loading submit, instant redirect to `/`.
+
+#### `A-03`: Forgot Password (`/forgot-password`)
+- **Purpose:** Issue a single-use `30-minute` password reset link without leaking email existence.
+- **Components:** Email input, `"Send Reset Instructions"` CTA, anti-enumeration confirmation card (`"If an account exists for <email>, reset instructions have been issued"`), explicit portfolio note regarding optional SMTP / local dev outbox, `"Back to Sign In"` link.
+
+#### `A-04`: Reset Password (`/reset-password?token=...`)
+- **Purpose:** Consume the single-use reset token, set a strong new password, and revoke all existing active sessions.
+- **Components:** Masked token validation badge, `New Password` + `Confirm New Password` inputs, strength rules checklist, `"Update Password & Revoke Old Sessions"` button, invalid/expired `400` error recovery card (`"Request a new reset link"` -> `/forgot-password`), success confirmation (`"Go to Sign In"`).
+
+#### `A-05`: Profile & Security Settings (`/settings/profile`)
+- **Purpose:** Allow authenticated users to manage profile metadata, rotate their password safely, and terminate sessions cleanly.
+- **Components (Protected `AppShell` Route):**
+  1. **Profile Details Card:** Editable `Full Name`, read-only `Email` badge, read-only `Created At` & `Last Sign-In` timestamps, `Save Profile` button (`PATCH /api/v1/auth/profile`).
+  2. **Change Password & Sessions Card:** `Current Password`, `New Password`, `Confirm New Password`, Warm Advisory notice (`"Updating your password invalidates all other active sessions immediately"`), `Change Password` CTA (`POST /api/v1/auth/change-password`), plus secondary danger-outline button `Sign Out All Sessions` (`POST /api/v1/auth/logout` with `revoke_all: true`).
+
+---
+
+### Supporting Modals (`M-02` – `M-04`)
+
 - **M-02 Duplicate Override Confirmation:** Triggered when approving an invoice with `duplicate_status == "potential_duplicate"`; renders matched invoice summary + mandatory checkbox + `>= 5` char `duplicate_override_reason` before `POST /approve`.
 - **M-03 Rejection Dialog:** Mandatory `>= 5` char `rejection_reason` textarea + explicit warning that rejection is permanent (`POST /reject`).
 - **M-04 CSV Export Dialog:** Lets user select `Summary (1 row per invoice)` vs `Line Items (1 row per item)` and confirms active filters + formula-injection safety (`CWE-1236`).

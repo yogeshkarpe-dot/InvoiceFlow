@@ -18,9 +18,9 @@ This research synthesis is grounded directly in the implemented repository code 
 
 | Persona | Role & Context | Core Pain Points | Primary Product Jobs-to-be-Done |
 | :--- | :--- | :--- | :--- |
-| **Bookkeeper / AP Reviewer** *(Primary Daily Operator)* | Processes 10–100 vendor bills/week for an SMB or accounting clients | Repetitive manual data entry; silent vendor math/rounding mistakes; accidentally paying duplicate scans (`INV-410` vs `INV-41O`); losing audit context when spreadsheets change | Upload PDFs/photos quickly; spot exact missing/mismatched figures immediately; fix line items and revalidate; approve or reject with a clean audit trail; export clean CSVs |
-| **SMB Owner / Finance Lead** | Approves spend and monitors monthly vendor bills | Unclear pending liability across currencies; lack of proof that bills were checked before payout; fear of unbudgeted tool costs | Check KPI summary & spend charts by currency; review flagged anomalies before sign-off; trust deterministic math and audit logs |
-| **Portfolio Evaluator / Prospective Client** *(Public Demo Visitor)* | Technical recruiter, founder, or client testing the deployed live URL | Login walls block evaluation; generic static screenshots feel fake | Explore real charts and split-screen review immediately with synthetic invoices, test fixing a math error and approving in a safe browser sandbox, and reset cleanly |
+| **Bookkeeper / AP Reviewer** *(Authenticated User)* | Registers a private workspace; processes 10–100 vendor bills/week for an SMB or accounting clients | Repetitive manual data entry; silent vendor math/rounding mistakes; accidentally paying duplicate scans (`INV-410` vs `INV-41O`); losing audit context when spreadsheets change; needing isolated access and secure credential hygiene | Register/sign in securely; upload PDFs/photos quickly; spot exact missing/mismatched figures immediately; fix line items and revalidate; approve or reject with a clean audit trail; manage profile/password; export clean CSVs |
+| **SMB Owner / Finance Lead** *(Authenticated User)* | Approves spend and monitors monthly vendor bills inside their isolated workspace | Unclear pending liability across currencies; lack of proof that bills were checked before payout; fear of unbudgeted tool costs or cross-account leaks | Check KPI summary & spend charts by currency; review flagged anomalies before sign-off; rotate account password or recover access smoothly if forgotten |
+| **Portfolio Evaluator / Prospective Client** *(Public Demo Visitor)* | Technical recruiter, founder, or client testing the deployed live URL | Login walls block immediate evaluation; generic static screenshots feel fake | Explore real charts and split-screen review immediately in isolated Public Demo Mode (`is_demo = true`), test fixing a math error and approving in a safe browser sandbox, or register an account to evaluate live Gemini extraction |
 
 ---
 
@@ -29,10 +29,9 @@ This research synthesis is grounded directly in the implemented repository code 
 ### 3.1 Implemented Endpoints
 1. **Health & Cold-Start Readiness (`health.py`):**
    - `GET /api/v1/health` → `{ status, database ("ok" | "unavailable"), demo_seeded, gemini_configured, timestamp }`
-2. **Authentication (`auth.py` & `deps.py`):**
-   - `GET /api/v1/auth/session` → `{ authenticated, mode ("demo" | "operator"), expires_at }`
-   - `POST /api/v1/auth/login` → verifies `OPERATOR_PASSCODE` (rate-limited `5/min/IP`), returns HMAC-SHA256 Bearer token (`8h` TTL)
-   - `POST /api/v1/auth/logout` → stateless acknowledgement
+2. **Authentication & Account Lifecycle *(Planned Extension Replacing Shared Passcode)* (`auth.py`, `auth_service.py`, `deps.py`):**
+   - *Current Step 6 Baseline:* `GET /auth/session`, passcode `POST /auth/login`, `POST /auth/logout` (`is_demo` binary partition).
+   - *Authentication MVP Extension Target:* Self-serve `POST /auth/register`, salted `scrypt` `POST /auth/login`, rotating `POST /auth/refresh` (with family replay revocation), `POST /auth/logout`, `GET / PATCH /auth/profile`, `POST /auth/change-password`, `POST /auth/forgot-password` (anti-enumeration), and `POST /auth/reset-password`, with strict `user_id` + `token_version` enforcement on every protected endpoint (`users` / `refresh_tokens` / `password_reset_tokens` via Alembic `0003_user_auth_workspaces`).
 3. **Safe Public Demo (`demo.py` & `demo_extractor.py`):**
    - `GET /api/v1/demo/samples` → lists 4 documented synthetic PDFs from `samples/` (`northstar-clean`, `cascade-supply-eur`, `metro-multipage`, `apex-missing-tax`)
    - `POST /api/v1/demo/extract-sample` → runs `DemoExtractionProvider` + `validate_invoice()` (zero Gemini calls, `persisted_original_file: false`)
@@ -89,7 +88,8 @@ Designing strictly from actual repository code reveals **8 explicit backend gaps
 
 ## 5. UX Design Implications
 
-1. **Dual-Mode Clarity Without Friction:** Default to **Public Demo Mode** with a clear non-intrusive mode pill (`Demo Sandbox` vs `Operator Workspace`), persistent `"Reset Demo"` control, and single-click `"Operator Sign In"` modal.
+1. **Dual-Mode Clarity Without Friction:** Default to **Public Demo Mode** with a clear workspace pill (`Demo Sandbox` vs `Private Workspace · <Name>`), persistent `"Reset Demo"` control, and direct navigation to **Sign In (`/login`)** or **Create Account (`/register`)**. Once authenticated, the header surfaces the user's profile link (`/settings/profile`) and `Sign Out` control.
+2. **Strict Workspace Partitioning Mindset:** Users must understand clearly whether they are operating inside Public Demo Mode (synthetic fixtures, `sessionStorage` edits) or their private persisted workspace (`user_id` isolated), with clear onboarding when a newly registered workspace starts with `0` invoices.
 2. **Honest Handling of `null` vs `0.00`:** Because the extraction engine never invents missing fields (`tax_amount = null`, `currency = null`, `due_date = null`), form inputs must visually distinguish `"Not detected (null)"` from `"0.00"` so reviewers spot unstated taxes or missing currencies immediately.
 3. **Deterministic Variance Transparency:** Validation errors must show **expected vs. actual vs. delta** (e.g., `Expected $1,390.00 · Found $1,440.00 · Δ $50.00`) right next to the offending line item or header total—never generic red error banners.
 4. **Render Free-Tier Cold-Start UX:** Health checks exceeding `2.5s` trigger a calm inline wake indicator so evaluators do not interpret a 30–60s cold start as a broken site.

@@ -6,15 +6,15 @@
 
 ---
 
-## 1. Authentication & Mode Scoping
+## 1. Authentication & Workspace Isolation
 
-- **Public Demo Mode (Default when unauthenticated):**
-  - Requests without an `Authorization` header resolve to `mode = "demo"`, scoping read endpoints (`GET /dashboard/summary`, `GET /invoices`, `GET /invoices/{id}`, `GET /invoices/export.csv`, `GET /audit-events`) exclusively to pre-seeded synthetic `is_demo = true` records. Interactive edits happen solely in the visitor's own browser `sessionStorage` so one visitor's data or changes are never exposed to another visitor.
-  - Interactive demo endpoints (`/api/v1/demo/*`) allow visitors to test sample extraction and deterministic validation safely without calling Gemini or writing to Neon.
-- **Operator Mode (Authenticated):**
-  - `POST /api/v1/auth/login` verifies `OPERATOR_PASSCODE` and returns an `HMAC-SHA256` signed bearer token (`Authorization: Bearer <token>`, 8-hour TTL).
-  - Authenticated requests resolve to `mode = "operator"`, scoping reads and writes to persistent live records (`is_demo = false`).
-  - Mutating invoice endpoints (`/upload`, `PATCH`, `/validate`, `/retry-extraction`, `/approve`, `/reject`, `DELETE`) require Operator authentication (`401 Unauthorized` if missing/expired/invalid).
+- **Public Demo Mode (`/api/v1/demo/*`):**
+  - Anonymous visitors require zero signup and interact exclusively via dedicated `/api/v1/demo/*` endpoints scoped strictly to seeded synthetic rows (`is_demo = true AND user_id IS NULL`). Interactive sample extractions, edits, approvals, and rejections live strictly in each visitor's browser `sessionStorage` so visitors can never view or mutate another visitor's data or shared database state.
+- **Authenticated User Workspaces (`/api/v1/auth/*`, `/api/v1/dashboard/summary`, `/api/v1/invoices/*`, `/api/v1/audit-events`):**
+  - Users register (`POST /auth/register`) or sign in (`POST /auth/login`) with email + password to receive a short-lived signed Bearer **access token** (`15 min` default TTL) and a rotatable opaque **refresh token** (`7 days` default TTL, SHA-256 hashed in PostgreSQL).
+  - **Every protected endpoint (`GET/POST/PATCH/DELETE` on `/invoices/*`, `/dashboard/summary`, `/audit-events`, `/auth/profile`, `/auth/change-password`) requires a valid Bearer access token (`401 AUTH_REQUIRED`) whose embedded `token_version` matches the active `users` row.**
+  - All database queries in authenticated routes enforce `is_demo = false AND user_id = current_user.id`. Accessing another user's or demo UUID returns `404 INVOICE_NOT_FOUND` (never `403` leakage or foreign payload).
+  - *Local Development Note:* `ALLOW_LOCAL_DEV_UNAUTHENTICATED_EXTRACTION=true` (permitted only when `APP_ENV=development`) maps unauthenticated `/invoices/upload` CLI/Swagger calls to a deterministic synthetic dev workspace user rather than exposing anonymous production Gemini access.
 
 ---
 
@@ -35,7 +35,7 @@ All `4xx` / `5xx` JSON errors follow one consistent envelope:
 }
 ```
 
-Standard error codes: `UNAUTHORIZED`, `FORBIDDEN`, `NOT_FOUND`, `CONFLICT`, `PAYLOAD_TOO_LARGE`, `UNSUPPORTED_MEDIA_TYPE`, `RATE_LIMITED`, `EXTRACTION_FAILED`, `VALIDATION_ERROR`, `VALIDATION_GATE_FAILED`, `DUPLICATE_OVERRIDE_REQUIRED`, `STORAGE_QUOTA_REACHED`, `INTERNAL_ERROR`.
+Standard error codes: `AUTH_REQUIRED`, `AUTH_TOKEN_INVALID`, `AUTH_REFRESH_REUSE_DETECTED`, `INVALID_CREDENTIALS`, `EMAIL_ALREADY_REGISTERED`, `INVALID_OR_EXPIRED_RESET_TOKEN`, `PASSWORD_SAME_AS_CURRENT`, `FORBIDDEN`, `NOT_FOUND`, `CONFLICT`, `PAYLOAD_TOO_LARGE`, `UNSUPPORTED_MEDIA_TYPE`, `RATE_LIMITED`, `EXTRACTION_FAILED`, `VALIDATION_ERROR`, `VALIDATION_GATE_FAILED`, `DUPLICATE_OVERRIDE_REQUIRED`, `STORAGE_QUOTA_REACHED`, `DOCUMENT_PERSISTENCE_DISABLED`, `INTERNAL_ERROR`.
 
 ---
 
@@ -58,45 +58,121 @@ Standard error codes: `UNAUTHORIZED`, `FORBIDDEN`, `NOT_FOUND`, `CONFLICT`, `PAY
 ```
 
 #### `GET /api/v1/auth/session`
-- **Auth:** Optional Bearer Token
-- **200 Response:**
+- **Auth:** Optional Bearer Access Token
+- **200 Response (Unauthenticated / Public Demo):**
 ```json
 {
   "authenticated": false,
   "mode": "demo",
-  "expires_at": null
+  "expires_at": null,
+  "user": null
 }
 ```
-
-#### `POST /api/v1/auth/login`
-- **Auth:** Public (Rate-limited: `5` attempts / minute / IP)
-- **Request:** `{ "passcode": "string" }`
-- **200 Response:**
+- **200 Response (Authenticated):**
 ```json
 {
-  "access_token": "<signed-token>",
-  "token_type": "bearer",
-  "mode": "operator",
-  "expires_at": "2026-12-05T20:00:00Z"
+  "authenticated": true,
+  "mode": "user",
+  "expires_at": "2026-12-05T12:15:00Z",
+  "user": {
+    "id": "uuid",
+    "email": "alex.rivera@example.com",
+    "full_name": "Alex Rivera",
+    "is_active": true,
+    "created_at": "2026-12-01T10:00:00Z",
+    "password_updated_at": "2026-12-01T10:00:00Z",
+    "last_login_at": "2026-12-05T12:00:00Z"
+  }
 }
 ```
-- **Errors:** `401 UNAUTHORIZED`, `429 RATE_LIMITED`.
+
+#### `POST /api/v1/auth/register`
+- **Auth:** Public (Rate-limited: `5` req / min / IP)
+- **Request:** `{ "full_name": "Alex Rivera", "email": "alex.rivera@example.com", "password": "<min 8 chars, letter+digit>" }`
+- **Behavior:** Normalizes `email` lowercase trimmed, enforces strong password policy, hashes via salted `hashlib.scrypt`, creates `users` row + empty private workspace, logs `auth.registered` audit event, issues access + refresh tokens.
+- **201 Response (`AuthTokenResponse`):**
+```json
+{
+  "access_token": "<hmac-sha256-access-token>",
+  "refresh_token": "<opaque-refresh-token>",
+  "token_type": "bearer",
+  "mode": "user",
+  "expires_at": "2026-12-05T12:15:00Z",
+  "refresh_expires_at": "2026-12-12T12:00:00Z",
+  "user": {
+    "id": "uuid",
+    "email": "alex.rivera@example.com",
+    "full_name": "Alex Rivera",
+    "is_active": true,
+    "created_at": "2026-12-05T12:00:00Z",
+    "password_updated_at": "2026-12-05T12:00:00Z",
+    "last_login_at": "2026-12-05T12:00:00Z"
+  }
+}
+```
+- **Errors:** `409 EMAIL_ALREADY_REGISTERED`, `422 VALIDATION_ERROR`, `429 RATE_LIMITED`.
+
+#### `POST /api/v1/auth/login`
+- **Auth:** Public (Rate-limited: `5` req / min / IP and `10` req / 15 min / email)
+- **Request:** `{ "email": "alex.rivera@example.com", "password": "string" }`
+- **Behavior:** Constant-time `scrypt` verification (running dummy scrypt if email not found), checks `is_active`, updates `last_login_at`, creates new refresh token family in `refresh_tokens`, returns `AuthTokenResponse`.
+- **200 Response:** `AuthTokenResponse` (same schema as `/auth/register`).
+- **Errors:** `401 INVALID_CREDENTIALS` (uniform message for missing email, wrong password, or inactive account), `429 RATE_LIMITED`.
+
+#### `POST /api/v1/auth/refresh`
+- **Auth:** Public with Refresh Token (Rate-limited: `20` req / min / IP)
+- **Request:** `{ "refresh_token": "<opaque-refresh-token>" }`
+- **Behavior:** Computes SHA-256 hash, row-locks `refresh_tokens`, checks expiry and revocation. If already revoked (**replay detected**), revokes all tokens in that `family_id` and returns `401 AUTH_REFRESH_REUSE_DETECTED`. Otherwise revokes old token, creates successor in same `family_id`, and returns fresh `AuthTokenResponse`.
+- **200 Response:** `AuthTokenResponse`.
+- **Errors:** `401 AUTH_TOKEN_INVALID`, `401 AUTH_REFRESH_REUSE_DETECTED`, `429 RATE_LIMITED`.
 
 #### `POST /api/v1/auth/logout`
-- **Auth:** Optional
-- **200 Response:** `{ "ok": true }` (client discards `sessionStorage` token).
+- **Auth:** Optional Bearer Token / Refresh Token body
+- **Request (optional):** `{ "refresh_token": "<opaque-refresh-token>", "revoke_all": false }`
+- **Behavior:** Revokes submitted `refresh_token` if present; if authenticated Bearer token is provided and `revoke_all: true`, revokes all active `refresh_tokens` and increments `token_version`. Client clears `sessionStorage` and returns to Public Demo Mode.
+- **200 Response:** `{ "ok": true }`
+
+#### `GET /api/v1/auth/profile`
+- **Auth:** Authenticated User Required (`401 AUTH_REQUIRED`)
+- **200 Response (`UserProfileResponse`):** Same `user` object schema as `/auth/session`.
+
+#### `PATCH /api/v1/auth/profile`
+- **Auth:** Authenticated User Required (`401 AUTH_REQUIRED`)
+- **Request:** `{ "full_name": "Alex M. Rivera" }` (`2..120` chars trimmed)
+- **Behavior:** Updates `full_name` and `updated_at`, logs `auth.profile_updated` audit event scoped to `user_id`.
+- **200 Response:** Updated `UserProfileResponse`.
+
+#### `POST /api/v1/auth/change-password`
+- **Auth:** Authenticated User Required (`401 AUTH_REQUIRED`, Rate-limited: `5` req / min / user)
+- **Request:** `{ "current_password": "string", "new_password": "string" }`
+- **Behavior:** Verifies `current_password`, rejects reuse (`422 PASSWORD_SAME_AS_CURRENT`), hashes `new_password` with fresh salt, increments `token_version`, revokes all existing refresh tokens for user, issues a fresh token pair for the active session, and emits `auth.password_changed` audit event.
+- **200 Response:** Fresh `AuthTokenResponse`.
+- **Errors:** `401 INVALID_CREDENTIALS` (wrong `current_password`), `422 PASSWORD_SAME_AS_CURRENT | VALIDATION_ERROR`.
+
+#### `POST /api/v1/auth/forgot-password`
+- **Auth:** Public (Rate-limited: `5` req / min / IP and `3` req / 15 min / email)
+- **Request:** `{ "email": "alex.rivera@example.com" }`
+- **Behavior:** Always validates email format and returns identical anti-enumeration response. If an active user exists, generates single-use `30-minute` SHA-256 token in `password_reset_tokens` (expiring prior unused tokens) and dispatches via `PasswordResetNotifier` (SMTP when configured; non-production dev/test outbox otherwise). **Never returns reset token in HTTP body.**
+- **200 Response:** `{ "ok": true, "message": "If an account with that email exists, password reset instructions have been issued." }`
+
+#### `POST /api/v1/auth/reset-password`
+- **Auth:** Public (Rate-limited: `5` req / min / IP)
+- **Request:** `{ "token": "<single-use-reset-token>", "new_password": "string" }`
+- **Behavior:** Verifies SHA-256 token exists, `used_at IS NULL`, `expires_at > now()`. Atomically updates `password_hash`, `password_updated_at`, increments `token_version += 1`, marks `used_at = now()`, revokes ALL active `refresh_tokens` for that user, and logs `auth.password_reset`.
+- **200 Response:** `{ "ok": true, "message": "Password reset successful. Sign in with your new password." }`
+- **Errors:** `400 INVALID_OR_EXPIRED_RESET_TOKEN`, `422 VALIDATION_ERROR`, `429 RATE_LIMITED`.
 
 ---
 
 ### 3.2 Dashboard
 
 #### `GET /api/v1/dashboard/summary`
-- **Auth:** Optional (scoped by mode)
+- **Auth:** Authenticated User Required (`401 AUTH_REQUIRED`; strictly scoped to `is_demo = false AND user_id = current_user.id`. Unauthenticated Public Demo traffic calls `GET /api/v1/demo/dashboard/summary`).
 - **Query Params:** `currency` (optional 3-letter ISO code; defaults to `"USD"` or top currency present if `"USD"` has 0 invoices)
 - **200 Response:**
 ```json
 {
-  "mode": "demo",
+  "mode": "user",
   "active_currency": "USD",
   "available_currencies": ["USD", "EUR"],
   "kpis": {
@@ -167,18 +243,27 @@ Standard error codes: `UNAUTHORIZED`, `FORBIDDEN`, `NOT_FOUND`, `CONFLICT`, `PAY
 }
 ```
 
+#### `GET /api/v1/demo/dashboard/summary`
+- **Auth:** Public (read-only strictly scoped to `is_demo = true AND user_id IS NULL`)
+- **200 Response:** Identical shape to `GET /api/v1/dashboard/summary` with `"mode": "demo"`.
+
+#### `GET /api/v1/demo/invoices`, `GET /api/v1/demo/invoices/{invoice_id}`, `GET /api/v1/demo/invoices/{invoice_id}/audit-events`, `GET /api/v1/demo/audit-events`
+- **Auth:** Public (read-only strictly scoped to `is_demo = true AND user_id IS NULL`)
+- **Behavior:** Mirrors filter, search, pagination, detail, and audit schemas for seeded demo fixtures without accessing any live user workspace (`is_demo = false`).
+
 #### `GET /api/v1/demo/assets/{asset_key}`
 - **Auth:** Public
-- **200 Response:** Binary synthetic PDF/PNG stream with `Content-Type` and `X-Content-Type-Options: nosniff`.
+- **200 Response:** Binary synthetic PDF/PNG stream with `Content-Type`, `X-Content-Type-Options: nosniff`, and `Content-Security-Policy: default-src 'none'; sandbox`.
 
 ---
 
-### 3.4 Invoice CRUD, Upload, Validation & Workflows
+### 3.4 Invoice CRUD, Upload, Validation & Workflows (Protected User Workspace)
 
 > **Routing Note:** `GET /api/v1/invoices/export.csv` MUST be declared before `GET /api/v1/invoices/{invoice_id}` in FastAPI.
+> **Authorization Rule:** Every endpoint in Section 3.4 requires valid user authentication (`401 AUTH_REQUIRED`) and filters strictly by `is_demo = false AND user_id = current_user.id`. Accessing another user's invoice ID or a `demo` invoice ID returns `404 INVOICE_NOT_FOUND`.
 
 #### `POST /api/v1/invoices/upload`
-- **Auth:** Operator Required (`401` if unauthenticated; or local dev only when `APP_ENV=development` and `ALLOW_LOCAL_DEV_UNAUTHENTICATED_EXTRACTION=true`)
+- **Auth:** Authenticated User Required (`401` if unauthenticated; or local dev only when `APP_ENV=development` and `ALLOW_LOCAL_DEV_UNAUTHENTICATED_EXTRACTION=true` mapping to synthetic local dev owner)
 - **Rate Limit:** `10` uploads / min
 - **Request:** `multipart/form-data` with field `file` (PDF, PNG, JPEG; max `5 MB`; max `5` PDF pages).
 - **Behavior:**
@@ -190,7 +275,7 @@ Standard error codes: `UNAUTHORIZED`, `FORBIDDEN`, `NOT_FOUND`, `CONFLICT`, `PAY
 - **Errors:** `401 UNAUTHORIZED`, `409 CONFLICT`, `413 PAYLOAD_TOO_LARGE`, `415 UNSUPPORTED_MEDIA_TYPE`, `422 PDF_PAGE_LIMIT_EXCEEDED | PDF_ENCRYPTED | EXTRACTION_INVALID_RESPONSE | EXTRACTION_FAILED`, `429 RATE_LIMITED`, `503 AI_NOT_CONFIGURED`, `504 EXTRACTION_TIMEOUT`.
 
 #### `GET /api/v1/invoices`
-- **Auth:** Optional (scoped by mode)
+- **Auth:** Authenticated User Required (`401 AUTH_REQUIRED`; strictly scoped to `is_demo = false AND user_id = current_user.id`)
 - **Query Params:**
   - `q` (search string matching vendor name, invoice number, PO number, or line item description)
   - `status` (optional enum)
@@ -233,14 +318,14 @@ Standard error codes: `UNAUTHORIZED`, `FORBIDDEN`, `NOT_FOUND`, `CONFLICT`, `PAY
 ```
 
 #### `GET /api/v1/invoices/export.csv`
-- **Auth:** Optional (scoped by mode)
+- **Auth:** Authenticated User Required (`401 AUTH_REQUIRED`; strictly scoped to `is_demo = false AND user_id = current_user.id`)
 - **Query Params:** All filter params from `GET /api/v1/invoices` + `export_mode=summary|line_items` (default `summary`).
 - **200 Response:** `text/csv; charset=utf-8` with `Content-Disposition: attachment; filename="invoiceflow-export-YYYYMMDD.csv"`, streamed with CWE-1236 formula neutralization.
 - **Summary Columns:** `invoice_id,status,vendor_name,vendor_tax_id,invoice_number,invoice_date,due_date,currency,po_number,subtotal_amount,tax_amount,discount_amount,total_amount,validation_status,duplicate_status,ai_confidence,reviewed_by,reviewed_at,rejection_reason`
 - **Line Items Columns:** All summary key columns (`invoice_id,status,vendor_name,invoice_number,invoice_date,currency,invoice_total`) + `line_order,description,quantity,unit_price,line_tax_amount,line_total`.
 
 #### `GET /api/v1/invoices/{invoice_id}`
-- **Auth:** Optional (scoped by mode; returns `404` if accessing live invoice while in demo mode or vice versa)
+- **Auth:** Authenticated User Required (`401 AUTH_REQUIRED`; returns `404` if not found in `current_user.id` live workspace)
 - **200 Response (`InvoiceDetail`):**
 ```json
 {
@@ -328,11 +413,11 @@ Standard error codes: `UNAUTHORIZED`, `FORBIDDEN`, `NOT_FOUND`, `CONFLICT`, `PAY
 ```
 
 #### `GET /api/v1/invoices/{invoice_id}/document`
-- **Auth:** Optional (scoped by mode; live uploads require Operator Bearer token; demo invoices stream static asset)
-- **200 Response:** Raw binary PDF or image with `Content-Type`, `X-Content-Type-Options: nosniff`, `Cache-Control: private, no-store` (live) or `public, max-age=3600` (demo).
+- **Auth:** Authenticated User Required (`401 AUTH_REQUIRED`; validates `user_id` ownership first, returning `404` on mismatch)
+- **MVP Behavior:** Original uploaded files are not persisted to disk or `invoice_documents` in this MVP (`501 DOCUMENT_PERSISTENCE_DISABLED`); the UI displays local session File preview when uploaded in-session or local re-attach guidance (`persisted_original_file = false`). When binary storage is later enabled, streams `Content-Type`, `X-Content-Type-Options: nosniff`, `Cache-Control: private, no-store`.
 
 #### `PATCH /api/v1/invoices/{invoice_id}`
-- **Auth:** Operator Required (`401`)
+- **Auth:** Authenticated User Required (`401 AUTH_REQUIRED`; workspace-scoped `user_id`)
 - **Precondition:** `status` MUST NOT be `approved` or `rejected` (`409 CONFLICT` otherwise).
 - **Request:** Editable invoice fields + full ordered replacement array `line_items` (optional; if omitted, existing line items are preserved).
 ```json
@@ -368,18 +453,18 @@ Standard error codes: `UNAUTHORIZED`, `FORBIDDEN`, `NOT_FOUND`, `CONFLICT`, `PAY
 - **200 Response:** Updated `InvoiceDetail`.
 
 #### `POST /api/v1/invoices/{invoice_id}/validate`
-- **Auth:** Operator Required
+- **Auth:** Authenticated User Required (`401 AUTH_REQUIRED`; workspace-scoped `user_id`)
 - **Behavior:** Re-runs deterministic validation & duplicate check on current stored state and logs `invoice.validated`.
 - **200 Response:** Updated `InvoiceDetail`.
 
 #### `POST /api/v1/invoices/{invoice_id}/retry-extraction`
-- **Auth:** Operator Required
+- **Auth:** Authenticated User Required (`401 AUTH_REQUIRED`; workspace-scoped `user_id`)
 - **Precondition:** `status == 'failed'` (`409 CONFLICT` otherwise).
-- **Behavior:** Re-runs Gemini extraction against stored `invoice_documents` bytes, updates fields, runs validation + duplicate check.
+- **Behavior:** Re-runs Gemini extraction against stored `invoice_documents` bytes (or returns `501 DOCUMENT_PERSISTENCE_DISABLED` / guides manual upload retry when raw file was not persisted), updates fields, runs validation + duplicate check.
 - **200 Response:** Updated `InvoiceDetail`.
 
 #### `POST /api/v1/invoices/{invoice_id}/approve`
-- **Auth:** Operator Required
+- **Auth:** Authenticated User Required (`401 AUTH_REQUIRED`; workspace-scoped `user_id`)
 - **Precondition & Behavior:**
   - If `status == 'approved'`: handled **idempotently** (`200 OK`), returning the frozen approved invoice unchanged without duplicating `invoice.approved` audit events or altering `reviewed_at`/`reviewed_by`.
   - Otherwise `status` MUST be `'needs_review'` (`409 CONFLICT` if `rejected`, `failed`, `uploaded`, or `extracting`).
@@ -396,13 +481,13 @@ Standard error codes: `UNAUTHORIZED`, `FORBIDDEN`, `NOT_FOUND`, `CONFLICT`, `PAY
 - **200 Response:** Updated `InvoiceDetail` (`status = "approved"`).
 
 #### `POST /api/v1/invoices/{invoice_id}/reject`
-- **Auth:** Operator Required
+- **Auth:** Authenticated User Required (`401 AUTH_REQUIRED`; workspace-scoped `user_id`)
 - **Precondition:** `status IN ('needs_review', 'failed')` (`409 CONFLICT` otherwise).
 - **Request:** `{ "rejection_reason": "Duplicate submission of already-paid October bill." }` (`min_length=5`)
 - **200 Response:** Updated `InvoiceDetail` (`status = "rejected"`).
 
 #### `DELETE /api/v1/invoices/{invoice_id}`
-- **Auth:** Operator Required
+- **Auth:** Authenticated User Required (`401 AUTH_REQUIRED`; workspace-scoped `user_id`)
 - **Precondition:** `status IN ('uploaded', 'extracting', 'needs_review', 'failed')`. Deleting `approved` or `rejected` invoices returns `409 CONFLICT` to preserve financial audit records.
 - **204 Response:** Empty body. Cascades `invoice_line_items` and `invoice_documents`, and records a standalone `invoice.deleted` audit event (`invoice_id = NULL`, `metadata_json = {"deleted_invoice_id": "...", "invoice_number": "..."}`) so deletion remains audited.
 
@@ -416,8 +501,8 @@ Standard error codes: `UNAUTHORIZED`, `FORBIDDEN`, `NOT_FOUND`, `CONFLICT`, `PAY
   "id": "uuid",
   "invoice_id": "uuid-or-null",
   "event_type": "invoice.updated",
-  "actor_type": "operator",
-  "actor_label": "Operator",
+  "actor_type": "user",
+  "actor_label": "Alex Rivera (alex.rivera@example.com)",
   "summary": "Updated line item 1 quantity and re-ran validation (passed).",
   "metadata_json": {
     "changed_fields": {
@@ -429,10 +514,10 @@ Standard error codes: `UNAUTHORIZED`, `FORBIDDEN`, `NOT_FOUND`, `CONFLICT`, `PAY
 ```
 
 #### `GET /api/v1/invoices/{invoice_id}/audit-events`
-- **Auth:** Optional (scoped by mode)
+- **Auth:** Authenticated User Required (`401 AUTH_REQUIRED`; strictly scoped to `user_id`; public demo calls `GET /api/v1/demo/invoices/{invoice_id}/audit-events`)
 - **200 Response:** `{ "items": [ AuditEvent ] }` ordered `created_at DESC`.
 
 #### `GET /api/v1/audit-events`
-- **Auth:** Optional (scoped by mode)
+- **Auth:** Authenticated User Required (`401 AUTH_REQUIRED`; strictly scoped to `user_id`; public demo calls `GET /api/v1/demo/audit-events`)
 - **Query Params:** `event_type`, `invoice_id`, `page` (default `1`), `page_size` (default `30`, max `100`).
 - **200 Response:** Paginated `{ "items": [ AuditEvent ], "pagination": { ... } }`.

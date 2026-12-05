@@ -37,9 +37,9 @@ Small businesses and independent accounting firms still process a substantial sh
 
 | Persona | Profile | Primary Goals |
 | :--- | :--- | :--- |
-| **Bookkeeper / AP Reviewer** *(Primary Operator)* | Handles daily bills for a small business or multi-client accounting practice | Upload PDFs/images, verify extracted line items side-by-side, resolve math/duplicate flags, approve/reject, export CSV |
-| **Small Business Owner / Finance Lead** | Reviews spend trends and high-risk exceptions | Check dashboard spend & pending backlog, verify audit trail before paying vendors |
-| **Portfolio Evaluator / Prospective Client** *(Public Demo Visitor)* | Recruiter, engineering manager, or freelance client testing the live URL | Explore real charts, inspect sample PDFs, test extraction/editing/approval/CSV safely without signing up |
+| **Bookkeeper / AP Reviewer** *(Authenticated User)* | Registered small-business bookkeeper or accounting practitioner managing an isolated workspace | Register/sign in securely, upload PDFs/images, verify extracted line items side-by-side, resolve math/duplicate flags, approve/reject, manage profile/password, export CSV |
+| **Small Business Owner / Finance Lead** *(Authenticated User)* | Reviews spend trends and high-risk exceptions inside their private workspace | Check dashboard spend & pending backlog, verify audit trail before paying vendors, rotate credentials safely |
+| **Portfolio Evaluator / Prospective Client** *(Public Demo Visitor)* | Recruiter, engineering manager, or freelance client testing the live URL | Explore synthetic charts/invoices immediately in Public Demo Mode without signing up, or register a private workspace to test live Gemini uploads |
 
 ---
 
@@ -57,10 +57,12 @@ Small businesses and independent accounting firms still process a substantial sh
 - Filtered CSV export (`summary` and `line_items` modes) with formula-injection protection.
 - Append-only audit event timeline (per invoice and global log).
 - Safe Public Demo Mode with synthetic pre-seeded invoices, interactive sample extraction, browser-local sandbox edits, and reset.
-- Single-operator passcode login protecting live uploads, Gemini API usage, and persistent database writes.
+- Independent user accounts (`users`) and strict workspace isolation: self-serve email/password registration, login, logout, `scrypt` password hashing, short-lived Bearer access tokens, rotating opaque refresh tokens, profile editing, change password, and single-use password reset flow.
 
 ### 4.2 Explicitly Out of Scope (Phase 2 Backlog)
-- Multi-tenant organization accounts, self-serve user signup, or OAuth/SSO.
+- Enterprise multi-tenancy (shared organization workspaces, team member invitations, seat management).
+- Complex role-based access control (RBAC roles/permissions matrices) or subscription billing/metering.
+- External OAuth/SSO identity providers (Google/Okta/SAML).
 - Direct ERP/accounting integrations (QuickBooks Online, Xero, NetSuite API sync).
 - Automated email inbox polling (IMAP/Gmail webhook ingestion).
 - Payment execution (ACH, Stripe, Wise payouts).
@@ -81,14 +83,14 @@ Small businesses and independent accounting firms still process a substantial sh
 | **BR-04** | **Tax, Discount & Total Reconciliation:** When line-level `tax_amount` values exist, `|sum(line_tax) - tax_amount| <= 0.05` (`TAX_MISMATCH` error otherwise). `discount_amount` must not exceed subtotal (`DISCOUNT_EXCEEDS_SUBTOTAL` error). `expected_total = subtotal_amount + tax_amount - discount_amount` (treating `NULL` `tax_amount` or `discount_amount` as `0.00` strictly inside arithmetic comparison without overwriting stored `NULL` fields, and falling back to `sum(line_total)` if `subtotal_amount` is null). `|expected_total - total_amount|` must be `<= 0.05`; otherwise trigger `TOTAL_MISMATCH` (`error`). |
 | **BR-05** | **Required & Sanity Checks:** An invoice cannot pass validation if `vendor_name`, `invoice_number`, `invoice_date`, `currency`, or `total_amount` is missing (`error`), if dates fall outside `1970–2100` (`INVALID_DATE_RANGE` error), if any monetary total/subtotal/tax/discount is `< 0` (`error`), or if `due_date < invoice_date` (`warning`). |
 | **BR-06** | **Approval Gate, Revalidation & Repeated Approvals:** Approval always revalidates current/edited fields inside the transaction. An invoice with `validation_status = 'failed'` (at least one `error`-severity issue) **cannot** be approved (`409 Conflict`). `warning`-severity issues do not block approval. Repeated approval requests on an already-`approved` invoice return idempotently without duplicating audit events or altering timestamps. |
-| **BR-07** | **Duplicate Detection Signals & DB Uniqueness:** Three deterministic checks run per workspace (`is_demo` scope isolated): (1) **Exact File Hash** (`file_sha256` match against an existing non-rejected invoice, `high` severity); (2) **Vendor + Invoice Number** (case-insensitive trimmed normalized vendor name + normalized invoice number match, `high` severity; also enforced at the database layer via partial unique index `uq_invoices_workspace_vendor_invnum` for non-rejected invoices); (3) **Near-Duplicate** (same normalized vendor + exact `total_amount` + `invoice_date` within `±3 days`, `medium` severity). |
+| **BR-07** | **Duplicate Detection Signals & DB Uniqueness:** Three deterministic checks run strictly within the caller's authorized workspace (`(is_demo = true, user_id IS NULL)` in Public Demo or `(is_demo = false, user_id = auth.user_id)` in an authenticated user workspace): (1) **Exact File Hash** (`file_sha256` match against an existing non-rejected invoice, `high` severity); (2) **Vendor + Invoice Number** (case-insensitive trimmed normalized vendor name + normalized invoice number match, `high` severity; also enforced at the database layer via partial unique indexes scoped per `user_id` and `is_demo` for non-rejected invoices); (3) **Near-Duplicate** (same normalized vendor + exact `total_amount` + `invoice_date` within `±3 days`, `medium` severity). |
 | **BR-08** | **Duplicate Override Control:** If `duplicate_status = 'potential_duplicate'`, approval requires explicit reviewer acknowledgment (`confirm_duplicate_override = true`) and a non-empty `duplicate_override_reason` recorded in the audit trail. |
 | **BR-09** | **Rejection Requirement:** Rejecting an invoice requires a non-empty `rejection_reason` (`>= 5` characters) and moves status to `rejected`. |
 | **BR-10** | **Terminal State Immutability:** Once an invoice reaches `approved` or `rejected`, its extracted fields, line items, and decision cannot be modified (`409 Conflict`), and `approved` invoices cannot be deleted. |
 | **BR-11** | **Vendor Canonicalization:** Extracted vendor names are normalized (lowercase, whitespace collapsed, trailing legal punctuation stripped) to group spend accurately under a canonical `vendors` record while preserving `vendor_name_extracted` verbatim. |
 | **BR-12** | **Currency Honesty on Dashboard:** Dashboard spend KPIs and monthly spend charts must never blindly add different currencies (e.g., `USD + EUR`). Spend aggregations are scoped to a selected currency (defaulting to `USD`, with a currency selector whenever multiple currencies exist). |
-| **BR-13** | **Public Demo Safety:** Anonymous public traffic accesses only synthetic `is_demo = true` records and allowlisted static sample extractions. Live file uploads and Google Gemini API calls require authenticated Operator Mode. |
-| **BR-14** | **Audit Completeness:** Uploads, extraction outcomes, manual edits (with changed field diffs), validation runs, duplicate flags, approvals, and rejections must emit immutable `audit_events`. |
+| **BR-13** | **Public Demo & Private Workspace Isolation:** Anonymous public traffic accesses only synthetic `is_demo = true` (`user_id IS NULL`) records and allowlisted static sample extractions via `/api/v1/demo/*` plus browser `sessionStorage`. All live workspace endpoints (`/api/v1/invoices/*`, `/api/v1/dashboard/summary`, `/api/v1/audit-events`, `/api/v1/auth/profile`, `/api/v1/auth/change-password`) require valid user authentication and enforce `is_demo = false AND user_id = current_user.id` on every read, write, duplicate check, and export. |
+| **BR-14** | **Audit Completeness:** Uploads, extraction outcomes, manual edits (with changed field diffs), validation runs, duplicate flags, approvals, rejections, and account security events (registration, profile update, password change/reset) emit immutable `audit_events` scoped to the owning workspace. |
 | **BR-15** | **Free-Tier Storage Guard:** Uploaded files are capped at `5 MB` each, and live stored documents in PostgreSQL are capped at a `500 MB` aggregate soft threshold so Neon's `1 GB` free tier cannot be exhausted silently. |
 | **BR-16** | **No Fabricated Invoice Data:** AI extraction prompts and schemas must return `null` for any missing or illegible field (including `currency`, `tax_amount`, `discount_amount`, `due_date`, or `invoice_number`). Missing required fields are flagged for human completion rather than guessed. |
 
@@ -116,7 +118,8 @@ Small businesses and independent accounting firms still process a substantial sh
 - **Gemini Free Tier:** ~10–15 RPM and ~500 RPD project cap.
 
 ### Key Assumptions
-- **Single-Operator Live Workspace:** Live authenticated usage serves a single business or evaluator using a shared `OPERATOR_PASSCODE` rather than multi-user RBAC accounts.
+- **Independent User-Isolated Workspaces:** Registered users each own an isolated private invoice workspace (`1 user = 1 private workspace`) enforced via `user_id` foreign keys and query filters, without enterprise organization/team sharing, complex RBAC, or billing complexity.
+- **Zero-Cost Password Reset Delivery:** Password reset dispatches single-use tokens through an optional free SMTP relay (`SMTP_HOST` when configured) or a non-production dev/test outbox helper, never leaking reset tokens in HTTP responses or production logs.
 - **Synchronous Extraction:** Invoices are typical SMB documents (1–5 pages, `<= 5 MB`), making synchronous FastAPI request processing viable without a job queue.
 - **English/Latin Invoices Primary:** Gemini handles multilingual text well, though normalization heuristics target standard Latin/ASCII invoice numbering and ISO dates.
 

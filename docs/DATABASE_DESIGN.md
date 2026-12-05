@@ -10,15 +10,54 @@
 
 ```mermaid
 erDiagram
+    USERS ||--o{ REFRESH_TOKENS : "holds"
+    USERS ||--o{ PASSWORD_RESET_TOKENS : "requests"
+    USERS ||--o{ VENDORS : "owns"
+    USERS ||--o{ INVOICES : "owns"
+    USERS ||--o{ AUDIT_EVENTS : "records"
     VENDORS ||--o{ INVOICES : "canonicalizes"
     INVOICES ||--o{ INVOICE_LINE_ITEMS : "contains"
     INVOICES ||--o| INVOICE_DOCUMENTS : "stores_binary"
     INVOICES ||--o{ AUDIT_EVENTS : "logs"
     INVOICES ||--o{ INVOICES : "duplicate_of"
 
+    USERS {
+        uuid id PK
+        varchar email UK
+        varchar full_name
+        varchar password_hash
+        boolean is_active
+        integer token_version
+        timestamptz password_updated_at
+        timestamptz last_login_at
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    REFRESH_TOKENS {
+        uuid id PK
+        uuid user_id FK
+        char token_hash UK
+        uuid family_id
+        timestamptz expires_at
+        timestamptz revoked_at
+        uuid replaced_by_id FK
+        timestamptz created_at
+    }
+
+    PASSWORD_RESET_TOKENS {
+        uuid id PK
+        uuid user_id FK
+        char token_hash UK
+        timestamptz expires_at
+        timestamptz used_at
+        timestamptz created_at
+    }
+
     VENDORS {
         uuid id PK
         boolean is_demo
+        uuid user_id FK
         varchar name
         varchar normalized_name
         varchar tax_id
@@ -31,6 +70,7 @@ erDiagram
     INVOICES {
         uuid id PK
         boolean is_demo
+        uuid user_id FK
         uuid vendor_id FK
         varchar status
         varchar source_type
@@ -97,6 +137,7 @@ erDiagram
         uuid id PK
         uuid invoice_id FK
         boolean is_demo
+        uuid user_id FK
         varchar event_type
         varchar actor_type
         varchar actor_label
@@ -118,19 +159,78 @@ Defined as application-level string `Enum`s enforced by PostgreSQL `CHECK` const
 | `source_type` | `'upload'`, `'demo_seed'`, `'demo_sample'` |
 | `validation_status` | `'pending'`, `'passed'`, `'warning'`, `'failed'` |
 | `duplicate_status` | `'none'`, `'potential_duplicate'` |
-| `actor_type` | `'operator'`, `'system'`, `'demo_seed'` |
+| `actor_type` | `'user'`, `'operator'` *(legacy alias)*, `'system'`, `'demo_seed'` |
 
 ---
 
 ## 3. Table Definitions
 
-### 3.1 `vendors`
-Canonicalizes vendor names per workspace (`is_demo`) to prevent duplicate vendor fragmentation across dashboard aggregations and search.
+### 3.1 `users`
+Independent registered user accounts. Each user owns one isolated private workspace (`user_id`), without multi-tenant team/org sharing or complex RBAC roles.
 
 | Column | Type | Nullable | Default | Constraints / Notes |
 | :--- | :--- | :--- | :--- | :--- |
 | `id` | `UUID` | NO | `gen_random_uuid()` | Primary key |
-| `is_demo` | `BOOLEAN` | NO | `false` | Isolates synthetic demo vendors from live workspace |
+| `email` | `VARCHAR(255)` | NO | — | Trimmed lowercase normalized email; `UNIQUE` (`uq_users_email`) |
+| `full_name` | `VARCHAR(120)` | NO | — | User display name (`2..120` chars) |
+| `password_hash` | `VARCHAR(255)` | NO | — | Salted `scrypt` digest (`scrypt$n$r$p$salt_b64$hash_b64`) |
+| `is_active` | `BOOLEAN` | NO | `true` | Soft disable switch without cascade data destruction |
+| `token_version` | `INTEGER` | NO | `1` | Monotonic counter incremented on password change/reset/revoke-all to invalidate existing access tokens immediately |
+| `password_updated_at` | `TIMESTAMPTZ` | NO | `now()` | Timestamp of last password set/change/reset |
+| `last_login_at` | `TIMESTAMPTZ` | YES | `NULL` | Timestamp of most recent successful login |
+| `created_at` | `TIMESTAMPTZ` | NO | `now()` | Account creation UTC timestamp |
+| `updated_at` | `TIMESTAMPTZ` | NO | `now()` | Last profile/security modification UTC timestamp |
+
+**Indexes & Constraints:**
+- `UNIQUE (email)` (`uq_users_email`)
+
+---
+
+### 3.2 `refresh_tokens`
+Stateful opaque refresh token store supporting strict single-use token rotation and token-family replay detection. Raw refresh tokens are **never** persisted.
+
+| Column | Type | Nullable | Default | Constraints / Notes |
+| :--- | :--- | :--- | :--- | :--- |
+| `id` | `UUID` | NO | `gen_random_uuid()` | Primary key |
+| `user_id` | `UUID` | NO | — | FK → `users.id` (`ON DELETE CASCADE`) |
+| `token_hash` | `CHAR(64)` | NO | — | Hex SHA-256 of opaque refresh token (`UNIQUE`, `uq_refresh_tokens_hash`) |
+| `family_id` | `UUID` | NO | — | Token family identifier linking rotated tokens in a login chain |
+| `expires_at` | `TIMESTAMPTZ` | NO | — | Expiry timestamp (default `now() + 7 days`) |
+| `revoked_at` | `TIMESTAMPTZ` | YES | `NULL` | Set atomically when rotated, logged out, or invalidated |
+| `replaced_by_id` | `UUID` | YES | `NULL` | FK → `refresh_tokens.id` (`ON DELETE SET NULL`) pointing to successor token |
+| `created_at` | `TIMESTAMPTZ` | NO | `now()` | Issuance UTC timestamp |
+
+**Indexes:**
+- `ix_refresh_tokens_user_active` on `(user_id, revoked_at, expires_at)`
+- `ix_refresh_tokens_family` on `(family_id)`
+
+---
+
+### 3.3 `password_reset_tokens`
+Single-use short-lived reset token store. Raw tokens are **never** persisted.
+
+| Column | Type | Nullable | Default | Constraints / Notes |
+| :--- | :--- | :--- | :--- | :--- |
+| `id` | `UUID` | NO | `gen_random_uuid()` | Primary key |
+| `user_id` | `UUID` | NO | — | FK → `users.id` (`ON DELETE CASCADE`) |
+| `token_hash` | `CHAR(64)` | NO | — | Hex SHA-256 of single-use URL token (`UNIQUE`, `uq_password_reset_tokens_hash`) |
+| `expires_at` | `TIMESTAMPTZ` | NO | — | Short expiry (`now() + 30 minutes`) |
+| `used_at` | `TIMESTAMPTZ` | YES | `NULL` | Non-null once consumed atomically in reset transaction |
+| `created_at` | `TIMESTAMPTZ` | NO | `now()` | Issuance UTC timestamp |
+
+**Indexes:**
+- `ix_password_reset_tokens_user_created` on `(user_id, created_at DESC)`
+
+---
+
+### 3.4 `vendors`
+Canonicalizes vendor names strictly within each workspace (`(is_demo = true, user_id IS NULL)` vs. `(is_demo = false, user_id = <UUID>)`) to prevent duplicate vendor fragmentation or cross-user metadata leakage.
+
+| Column | Type | Nullable | Default | Constraints / Notes |
+| :--- | :--- | :--- | :--- | :--- |
+| `id` | `UUID` | NO | `gen_random_uuid()` | Primary key |
+| `is_demo` | `BOOLEAN` | NO | `false` | Isolates synthetic demo vendors from live user workspaces |
+| `user_id` | `UUID` | YES | `NULL` | FK → `users.id` (`ON DELETE CASCADE`); enforced `NULL` iff `is_demo = true` (`ck_vendors_workspace_owner`) |
 | `name` | `VARCHAR(255)` | NO | — | Display name (e.g., `"Northstar Cloud Hosting LLC"`) |
 | `normalized_name` | `VARCHAR(255)` | NO | — | Lowercase trimmed punctuation-stripped canonical key |
 | `tax_id` | `VARCHAR(100)` | YES | `NULL` | Extracted tax/EIN/VAT ID |
@@ -140,18 +240,21 @@ Canonicalizes vendor names per workspace (`is_demo`) to prevent duplicate vendor
 | `updated_at` | `TIMESTAMPTZ` | NO | `now()` | Auto-updated on change |
 
 **Indexes & Constraints:**
-- `UNIQUE (is_demo, normalized_name)` (`uq_vendors_demo_normalized_name`)
-- `ix_vendors_demo_name` on `(is_demo, name)`
+- `ck_vendors_workspace_owner`: `CHECK ((is_demo = true AND user_id IS NULL) OR (is_demo = false AND user_id IS NOT NULL))`
+- `uq_vendors_demo_normalized_name` (**Partial Unique Index**) on `(normalized_name)` `WHERE is_demo = true`
+- `uq_vendors_user_normalized_name` (**Partial Unique Index**) on `(user_id, normalized_name)` `WHERE is_demo = false`
+- `ix_vendors_workspace_name` on `(is_demo, user_id, name)`
 
 ---
 
-### 3.2 `invoices`
-Core invoice header, extraction provenance, validation snapshot, duplicate flag, and review decision.
+### 3.5 `invoices`
+Core invoice header, ownership boundary, extraction provenance, validation snapshot, duplicate flag, and review decision.
 
 | Column | Type | Nullable | Default | Constraints / Notes |
 | :--- | :--- | :--- | :--- | :--- |
 | `id` | `UUID` | NO | `gen_random_uuid()` | Primary key |
-| `is_demo` | `BOOLEAN` | NO | `false` | `true` = synthetic public demo row; `false` = live operator row |
+| `is_demo` | `BOOLEAN` | NO | `false` | `true` = synthetic public demo row; `false` = authenticated user workspace row |
+| `user_id` | `UUID` | YES | `NULL` | FK → `users.id` (`ON DELETE CASCADE`); enforced `CHECK ((is_demo = true AND user_id IS NULL) OR (is_demo = false AND user_id IS NOT NULL))` (`ck_invoices_workspace_owner`) |
 | `vendor_id` | `UUID` | YES | `NULL` | FK → `vendors.id` (`ON DELETE SET NULL`) |
 | `status` | `VARCHAR(32)` | NO | `'uploaded'` | `CHECK (status IN ('uploaded','extracting','needs_review','approved','rejected','failed'))` |
 | `source_type` | `VARCHAR(32)` | NO | `'upload'` | `CHECK (source_type IN ('upload','demo_seed','demo_sample'))` |
@@ -187,22 +290,24 @@ Core invoice header, extraction provenance, validation snapshot, duplicate flag,
 | `duplicate_details_json` | `JSONB` | NO | `'[]'::jsonb` | List of duplicate match records (`matched_invoice_id`, `matched_invoice_number`, `signal_type`, `severity`, `reason`) |
 | `review_notes` | `TEXT` | YES | `NULL` | Optional reviewer notes / duplicate override reason |
 | `rejection_reason` | `TEXT` | YES | `NULL` | Mandatory reason when `status = 'rejected'` |
-| `reviewed_by` | `VARCHAR(64)` | YES | `NULL` | Actor label (`operator` or `demo_seed`) |
+| `reviewed_by` | `VARCHAR(128)` | YES | `NULL` | Actor identifier (e.g., user email/name or `"demo_seed"`) |
 | `reviewed_at` | `TIMESTAMPTZ` | YES | `NULL` | Decision timestamp |
 | `created_at` | `TIMESTAMPTZ` | NO | `now()` | Upload/creation timestamp |
 | `updated_at` | `TIMESTAMPTZ` | NO | `now()` | Last modification timestamp |
 
 **Indexes & Unique Constraints:**
-- `ix_invoices_demo_status_created` on `(is_demo, status, created_at DESC)` — powers Dashboard & History filters.
-- `ix_invoices_demo_sha256` on `(is_demo, file_sha256)` — O(1) exact-file duplicate lookup.
-- `ix_invoices_demo_vendor_invnum` on `(is_demo, vendor_id, invoice_number_normalized)` — vendor + invoice# duplicate lookup.
-- `uq_invoices_workspace_vendor_invnum` (**Partial Unique Index**) on `(is_demo, vendor_id, invoice_number_normalized)` `WHERE vendor_id IS NOT NULL AND invoice_number_normalized IS NOT NULL AND status != 'rejected'` — enforces database-level uniqueness of normalized invoice numbers per vendor and workspace while retaining `rejected` audit history.
-- `ix_invoices_demo_date` on `(is_demo, invoice_date DESC)` — date range filters & monthly spend charts.
+- `ck_invoices_workspace_owner`: `CHECK ((is_demo = true AND user_id IS NULL) OR (is_demo = false AND user_id IS NOT NULL))`
+- `ix_invoices_workspace_status_created` on `(is_demo, user_id, status, created_at DESC)` — powers Dashboard & History filters.
+- `ix_invoices_workspace_sha256` on `(is_demo, user_id, file_sha256)` — O(1) exact-file duplicate lookup scoped per workspace.
+- `ix_invoices_workspace_vendor_invnum` on `(is_demo, user_id, vendor_id, invoice_number_normalized)` — vendor + invoice# duplicate lookup scoped per workspace.
+- `uq_invoices_demo_vendor_invnum` (**Partial Unique Index**) on `(vendor_id, invoice_number_normalized)` `WHERE is_demo = true AND vendor_id IS NOT NULL AND invoice_number_normalized IS NOT NULL AND status != 'rejected'`
+- `uq_invoices_user_vendor_invnum` (**Partial Unique Index**) on `(user_id, vendor_id, invoice_number_normalized)` `WHERE is_demo = false AND vendor_id IS NOT NULL AND invoice_number_normalized IS NOT NULL AND status != 'rejected'` — enforces database-level uniqueness of normalized invoice numbers per vendor within each user's workspace while retaining `rejected` audit history.
+- `ix_invoices_workspace_date` on `(is_demo, user_id, invoice_date DESC)` — date range filters & monthly spend charts.
 
 ---
 
-### 3.3 `invoice_line_items`
-Ordered billing lines belonging to an invoice.
+### 3.6 `invoice_line_items`
+Ordered billing lines belonging to an invoice (workspace isolation enforced via parent `invoices.user_id` & `invoices.is_demo`).
 
 | Column | Type | Nullable | Default | Constraints / Notes |
 | :--- | :--- | :--- | :--- | :--- |
@@ -222,8 +327,8 @@ Ordered billing lines belonging to an invoice.
 
 ---
 
-### 3.4 `invoice_documents`
-Separated binary storage table (`1:1` schema capability for future phases). **MVP Policy:** Original uploaded files are processed strictly in memory and **not persisted** in `invoice_documents` in this MVP.
+### 3.7 `invoice_documents`
+Separated binary storage table (`1:1` schema capability for future phases, accessed strictly via verified parent `invoices` workspace ownership). **MVP Policy:** Original uploaded files are processed strictly in memory and **not persisted** in `invoice_documents` in this MVP.
 
 | Column | Type | Nullable | Default | Constraints / Notes |
 | :--- | :--- | :--- | :--- | :--- |
@@ -235,23 +340,25 @@ Separated binary storage table (`1:1` schema capability for future phases). **MV
 
 ---
 
-### 3.5 `audit_events`
-Append-only operational ledger for every workflow action and field edit.
+### 3.8 `audit_events`
+Append-only operational and security ledger for every invoice workflow action, field edit, and account security change.
 
 | Column | Type | Nullable | Default | Constraints / Notes |
 | :--- | :--- | :--- | :--- | :--- |
 | `id` | `UUID` | NO | `gen_random_uuid()` | Primary key |
-| `invoice_id` | `UUID` | YES | `NULL` | FK → `invoices.id` (`ON DELETE CASCADE`) |
+| `invoice_id` | `UUID` | YES | `NULL` | FK → `invoices.id` (`ON DELETE CASCADE`); `NULL` for workspace/account-level security events (`auth.*`) |
 | `is_demo` | `BOOLEAN` | NO | `false` | Matches parent workspace mode |
-| `event_type` | `VARCHAR(64)` | NO | — | e.g., `invoice.uploaded`, `invoice.extracted`, `invoice.updated`, `invoice.approved`, `invoice.rejected` |
-| `actor_type` | `VARCHAR(32)` | NO | — | `CHECK (actor_type IN ('operator','system','demo_seed'))` |
-| `actor_label` | `VARCHAR(128)` | NO | — | Human-readable actor (`"Operator"`, `"Gemini Extractor"`, `"Demo Seed"`) |
+| `user_id` | `UUID` | YES | `NULL` | FK → `users.id` (`ON DELETE CASCADE`); enforced `CHECK ((is_demo = true AND user_id IS NULL) OR (is_demo = false AND user_id IS NOT NULL))` (`ck_audit_events_workspace_owner`) |
+| `event_type` | `VARCHAR(64)` | NO | — | e.g., `invoice.uploaded`, `invoice.extracted`, `invoice.updated`, `invoice.approved`, `invoice.rejected`, `auth.registered`, `auth.profile_updated`, `auth.password_changed`, `auth.password_reset` |
+| `actor_type` | `VARCHAR(32)` | NO | — | `CHECK (actor_type IN ('user','operator','system','demo_seed'))` |
+| `actor_label` | `VARCHAR(128)` | NO | — | Human-readable actor (e.g., `"Alex Rivera (alex@example.com)"`, `"Gemini Extractor"`, `"Demo Seed"`) |
 | `summary` | `TEXT` | NO | — | Concise audit summary |
-| `metadata_json` | `JSONB` | NO | `'{}'::jsonb` | Structured payload (e.g., `changed_fields` before/after map, `rejection_reason`, `validation_status`) |
+| `metadata_json` | `JSONB` | NO | `'{}'::jsonb` | Structured payload (e.g., `changed_fields` before/after map, `rejection_reason`, `validation_status`; never secrets/passwords) |
 | `created_at` | `TIMESTAMPTZ` | NO | `now()` | Immutable event timestamp |
 
-**Indexes:**
-- `ix_audit_events_demo_created` on `(is_demo, created_at DESC)`
+**Indexes & Constraints:**
+- `ck_audit_events_workspace_owner`: `CHECK ((is_demo = true AND user_id IS NULL) OR (is_demo = false AND user_id IS NOT NULL))`
+- `ix_audit_events_workspace_created` on `(is_demo, user_id, created_at DESC)`
 - `ix_audit_events_invoice_created` on `(invoice_id, created_at DESC)`
 
 ---
@@ -269,7 +376,15 @@ Neon Free provides **1 GB** total storage:
 
 ## 5. Migrations & Seeding Policy
 
-1. **Alembic Migrations (`0001_initial_schema` → `0002_nullable_line_total`):** Creates all 5 tables (`vendors`, `invoices`, `invoice_line_items`, `invoice_documents`, `audit_events`), `CHECK` constraints, foreign keys, and indexes (including partial unique index `uq_invoices_workspace_vendor_invnum`), with `line_total` nullable so omitted line values are never invented. `alembic/env.py` imports `app.models` and reads `DIRECT_DATABASE_URL` when configured, falling back to `DATABASE_URL`.
+1. **Alembic Migrations (`0001_initial_schema` → `0002_nullable_line_total` → `0003_user_auth_workspaces`):**
+   - `0001_initial_schema` → `0002_nullable_line_total`: Creates core invoice tables with nullable `line_total`.
+   - `0003_user_auth_workspaces`:
+     1. Creates `users`, `refresh_tokens`, and `password_reset_tokens` tables and indexes.
+     2. Adds nullable `user_id` (`UUID` FK → `users.id ON DELETE CASCADE`) to `vendors`, `invoices`, and `audit_events`.
+     3. Migrates any pre-existing orphaned live rows (`is_demo = false AND user_id IS NULL`, if present in an upgraded environment) onto a deterministic inactive legacy owner row (`legacy-operator@local.invoiceflow.invalid`, `is_active = false`) so no historical row is lost.
+     4. Adds workspace-ownership `CHECK` constraints (`ck_vendors_workspace_owner`, `ck_invoices_workspace_owner`, `ck_audit_events_workspace_owner`) and expands `ck_audit_events_actor_type` to permit `'user'`.
+     5. Replaces single-tenant constraints/indexes with workspace-scoped partial unique indexes (`uq_vendors_demo_normalized_name`, `uq_vendors_user_normalized_name`, `uq_invoices_demo_vendor_invnum`, `uq_invoices_user_vendor_invnum`) and `(is_demo, user_id, ...)` composite indexes.
+   - `alembic/env.py` imports `app.models` and reads `DIRECT_DATABASE_URL` when configured, falling back to `DATABASE_URL`.
 2. **Idempotent Demo Seed (`python -m app.demo.seed`):**
    - Uses deterministic `uuid5` identifiers per synthetic record so repeated runs update/preserve rows cleanly without duplicates.
    - Seeds 6 fictional vendors (`.example` contact domains) and 8 synthetic invoices across Sept–Nov 2026 (`USD` primary + `EUR` sample), covering `approved`, `needs_review`, `rejected`, a deterministic math-mismatch invoice (`TOTAL_MISMATCH`), and a near-duplicate invoice pair (`INV-MES-2026-410` vs OCR-variant `INV-MES-2026-41O`), plus line items and `audit_events`.

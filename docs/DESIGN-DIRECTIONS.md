@@ -45,7 +45,7 @@ Inspired by modern fintech treasury platforms like **Mercury** and **Stripe**, *
   - *Pending Review:* `#1E40AF` text on `#EFF6FF` border `#BFDBFE`
 
 ### Application Shell & Navigation
-- Slim `228px` fixed left sidebar (`Dashboard`, `Invoices`, `Audit Log`) anchored by a clean **Workspace Mode Card** at the bottom (`Demo Sandbox` + `Reset` or `Operator Workspace` + `Sign Out`).
+- Slim `228px` fixed left sidebar (`Dashboard`, `Invoices`, `Audit Log`, plus `Profile & Security` when signed in) anchored by a clean **Workspace Mode Card** at the bottom (`Demo Sandbox` + `Reset` + `Sign In / Register` or `Private Workspace · <Name>` + `Sign Out`).
 - Top `52px` context header displaying breadcrumb path, passive backend health/cold-start pill, and primary `+ Upload / Try Sample` button.
 
 ### Dashboard Composition
@@ -94,7 +94,7 @@ Engineered like **Linear** meets **Brex** for professional bookkeepers who live 
 
 ### Application Shell & Navigation
 - Collapsible left dark rail (`216px` expanded, `64px` icon-only rail) maximizing screen real estate on 13" laptops during split-screen invoice reviews.
-- Compact `48px` top command bar featuring workspace mode lock pill (`Demo` / `Operator`), quick-search/filter trigger, and `+ Upload Invoice` CTA.
+- Compact `48px` top command bar featuring workspace mode lock pill (`Public Demo` / `Private Workspace`), quick-search/filter trigger, user settings menu, and `+ Upload Invoice` CTA.
 
 ### Dashboard Composition
 - **Unified Telemetry Strip:** Single horizontal 4-segment KPI bar separated by vertical hairlines (high information density, minimal vertical height).
@@ -138,7 +138,7 @@ Inspired by **Gusto**, **Modern Xero**, and **Notion**, *Warm Advisory* makes AI
   - *Blocking Error / Rejected:* `#BE123C` (Rose Crimson) on `#FFF1F2` border `#FECDD3`
 
 ### Application Shell & Navigation
-- **Zero-Sidebar Top Bar (`64px`):** Brand mark left, segmented primary tabs center-left (`Dashboard`, `Invoices`, `Audit Log`), right-aligned **Mode Pill** (`Public Demo` / `Operator`) + `Reset Demo` + `+ Upload Invoice` button.
+- **Zero-Sidebar Top Bar (`64px`):** Brand mark left, segmented primary tabs center-left (`Dashboard`, `Invoices`, `Audit Log`), right-aligned **Mode Pill** (`Public Demo` / `Private Workspace`) + user profile/auth CTA + `Reset Demo` + `+ Upload Invoice` button.
 - Frees 100% of horizontal width (`1440px`) for wide tables and spacious split-screen review!
 
 ### Dashboard Composition
@@ -161,10 +161,23 @@ Inspired by **Gusto**, **Modern Xero**, and **Notion**, *Warm Advisory* makes AI
 
 ---
 
+## Authentication & Account Screens Across Directions (`A-01` – `A-05`)
+
+To incorporate user registration, login/logout, password reset, and profile/change-password management seamlessly without breaking visual coherence, each direction adapts the 5 core auth surfaces (`Sign In`, `Create Account`, `Forgot Password`, `Reset Password`, `Profile & Security`):
+
+| Screen Surface | Direction 1: **Precision Ledger** | Direction 2: **Auditor's Cockpit** | Direction 3: **Warm Advisory** |
+| :--- | :--- | :--- | :--- |
+| **`A-01`–`A-04` Auth Layout** | Centered split summary + crisp `1px`-bordered `#FFFFFF` card (`8px` radius) on Warm Alabaster `#FAF9F6`; Cobalt `#1D4ED8` primary CTA | Left obsidian `#090D16` brand/security column paired with high-contrast compact `#FFFFFF` form card and Emerald `#059669` CTA | Full Warm Linen `#F7F5F2` backdrop, spacious `12px`-rounded white card, humanist guidance bullets & Forest `#14532D` CTA |
+| **Password Policy & Error States** | Inline rule checklist (`>= 8` chars, letter + digit) using crisp neutral/status badges (`#475569` / `#047857` / `#B91C1C`) and eye-reveal toggle | Condensed 1-line inline requirement pill strip and `2px` left semantic border accents on `401` / `409` / `400` error cards | Warm Advisory `#FDF8F6` callout strip explaining *why* invalid reset links or wrong credentials are blocked |
+| **`A-05` Profile & Security (`/settings/profile`)** | Two clean stacked `8px`-radius ledger cards (**Profile Details** + **Password & Sessions**) inside the standard `AppShell` sidebar layout | Compact two-column security grid inside the obsidian-rail workstation | Single-column generous `max-w-2xl` advisory layout with subtle security reassurance callouts |
+
+### Approved Design Direction Applied for Auth MVP Extension
+**Hybrid Selection (Direction 1 Overall Workspace + Direction 3 Guided Clarity):**
+- Standalone routes (`/login`, `/register`, `/forgot-password`, `/reset-password`) use Direction 1's calm Warm Alabaster `#FAF9F6` backdrop, `1px solid #E2E8F0` white cards, Cobalt `#1D4ED8` primary buttons, and crisp monospace/tabular metadata accents, combined with Direction 3's warm advisory info strips (`#FDF8F6` / `#F5EBE6`) on workspace-isolation assurances and `"Changing password revokes other sessions"` notices.
+- `/settings/profile` (`A-05`) lives directly inside the Direction 1 `AppShell` navigation alongside Dashboard, Invoices, and Audit Log.
+
+---
+
 ## Recommendation & Decision Prompt
 
-- **If prioritizing classic fintech elegance and universal clarity:** Choose **Direction 1 (Precision Ledger)**.
-- **If prioritizing maximum accounting speed, variance visibility, and dark-backdrop PDF reading:** Choose **Direction 2 (Auditor's Cockpit)**.
-- **If prioritizing SMB warmth and maximum horizontal split-screen width:** Choose **Direction 3 (Warm Advisory)**.
-
-> **Next Step:** Confirm which direction (`Direction 1`, `Direction 2`, or `Direction 3` — or a specific hybrid tweak) you approve before proceeding to high-fidelity Figma creation per [FIGMA-IMPLEMENTATION-PLAN.md](FIGMA-IMPLEMENTATION-PLAN.md).
+- **Approved Visual Direction:** Hybrid (**Direction 1 Precision Ledger** workspace & auth cards + **Direction 3 Warm Advisory** guided review & security clarity) per Figma master file `B5MJC8igZp2LsCZFlr4Lc7`.

@@ -10,17 +10,17 @@
 ```mermaid
 flowchart TD
     T01["T-01 Monorepo & Tooling Setup"] --> T02["T-02 Config, DB Session & Alembic Schema"]
-    T02 --> T03["T-03 Auth, Rate Limit & Error Envelope"]
+    T02 --> T03["T-03 Auth Users, Refresh Tokens, Reset Flow & Workspace Isolation"]
     T02 --> T04["T-04 File Validation & Gemini Extractor"]
     T02 --> T05["T-05 Deterministic Validator & Duplicate Detector"]
-    T04 --> T06["T-06 Invoice CRUD, Upload & Workflow Service"]
+    T04 --> T06["T-06 Workspace-Scoped Invoice CRUD, Upload & Workflow Service"]
     T05 --> T06
     T03 --> T06
     T06 --> T07["T-07 Dashboard, CSV Export & Audit Endpoints"]
-    T06 --> T08["T-08 Synthetic Demo Assets, Samples & Seeder"]
+    T06 --> T08["T-08 Synthetic Demo Assets, Read Routes & Seeder"]
 
     T01 --> T09["T-09 React + Vite + Tailwind + shadcn/ui Shell"]
-    T09 --> T10["T-10 API Client, Cold-Start Banner & Auth Modal"]
+    T09 --> T10["T-10 API Client, Refresh Rotation & Auth/Profile Views"]
     T07 --> T11["T-11 Dashboard KPIs & Recharts Views"]
     T10 --> T11
     T08 --> T12["T-12 Upload Dropzone & Demo Sample Modal"]
@@ -44,10 +44,10 @@ flowchart TD
 | :--- | :--- | :--- | :--- | :--- |
 | **T-01** | **Monorepo Scaffold & Dev Config** | 0.75h | — | `backend/` (`pyproject.toml`/`requirements.txt`, `ruff`), `frontend/` (Vite React TS, Tailwind, shadcn/ui, Lucide, Recharts), `.gitignore`, `.env.example` files created. |
 | **T-02** | **Core Config, SQLAlchemy Models & Initial Alembic Migration** | 1.5h | T-01 | `core/config.py`, `db/session.py` (`pool_pre_ping`, `prepare_threshold=None`), ORM models (`vendors`, `invoices`, `invoice_line_items`, `invoice_documents`, `audit_events`), and `0001_initial_schema` pass `alembic upgrade head` on PostgreSQL. |
-| **T-03** | **Auth, Security Primitives, Rate Limiter & Error Envelope** | 1.0h | T-02 | `HMAC-SHA256` bearer token login/session endpoints, constant-time `OPERATOR_PASSCODE` check, IP sliding-window rate limiter, standard `{ "error": ... }` exception handlers, and `/api/v1/health`. |
+| **T-03** | **User Auth, Migration `0003`, Tokens & Workspace Isolation** | 1.5h | T-02 | `users`, `refresh_tokens`, `password_reset_tokens` ORM models & Alembic migration `0003_user_auth_workspaces`; `scrypt` hashing; HMAC access tokens (`token_version` checked) + rotating SHA-256 refresh tokens + replay detection; `/auth/{register,login,refresh,logout,session,profile,change-password,forgot-password,reset-password}`; `user_id` isolation deps; rate limiting. |
 | **T-04** | **Upload Hardening & Google Gemini Structured Extractor** | 1.75h | T-02 | Magic-byte MIME + `5 MB` cap + SHA-256 (`file_validation.py`); `GeminiInvoiceExtraction` Pydantic schema (null for missing fields, never invented); `google-genai` `Part.from_bytes` service validating output against schema (`gemini_extractor.py`). |
-| **T-05** | **Deterministic Validation Engine & Duplicate Detector** | 1.5h | T-02 | Pure Python `Decimal` rules (`BR-01`..`BR-05`) returning structured issues + `validation_status`; duplicate service (`BR-07`) checking SHA-256, normalized vendor+invoice#, and `±3` day near-duplicates scoped by `is_demo`. |
-| **T-06** | **Invoice Ingestion, Edit, Workflow & Audit Services + Routes** | 1.5h | T-03, T-04, T-05 | `POST /upload`, `GET /invoices/{id}`, `GET /document`, `PATCH`, `POST /validate`, `POST /retry-extraction`, `POST /approve`, `POST /reject`, `DELETE` with atomic `audit_events` and status gates (`409`). |
+| **T-05** | **Deterministic Validation Engine & Duplicate Detector** | 1.5h | T-02 | Pure Python `Decimal` rules (`BR-01`..`BR-05`) returning structured issues + `validation_status`; duplicate service (`BR-07`) checking SHA-256, normalized vendor+invoice#, and `±3` day near-duplicates strictly scoped by `(is_demo, user_id)`. |
+| **T-06** | **Invoice Ingestion, Edit, Workflow & Audit Services + Routes** | 1.5h | T-03, T-04, T-05 | Protected `POST /upload`, `GET /invoices/{id}`, `GET /document`, `PATCH`, `POST /validate`, `POST /retry-extraction`, `POST /approve`, `POST /reject`, `DELETE` strictly enforcing `is_demo = false AND user_id = current_user.id` with atomic `audit_events` and status gates (`409` / `404`). |
 
 **Day 1 Checkpoint:** Can upload a real PDF via Swagger UI (`/docs`), extract via Gemini, inspect deterministic validation & duplicate results, edit, and approve/reject in PostgreSQL.
 
@@ -57,10 +57,10 @@ flowchart TD
 
 | Task ID | Title | Est. | Depends On | Definition of Done |
 | :--- | :--- | :--- | :--- | :--- |
-| **T-07** | **History Search, Dashboard Summary, CSV Export & Audit Routes** | 1.5h | T-06 | `GET /invoices` search/filter/sort/pagination, `GET /invoices/export.csv` (registered before `/{invoice_id}`, `summary` + `line_items`, CWE-1236 safe), `GET /dashboard/summary`, `GET /audit-events`. |
-| **T-08** | **Synthetic Invoice Assets, Interactive Samples & Idempotent Seeder** | 1.5h | T-06 | Generate 6–7 clean synthetic invoice PDF/PNG fixtures stored in `backend/app/demo/assets/` (matching `demo_asset_key`), `demo.py` endpoints (`/samples`, `/extract-sample`, `/validate-sandbox`, `/assets/{key}`), and idempotent `app.demo.seed`. |
-| **T-09** | **Frontend Design System, App Shell & Routing** | 1.0h | T-01 | Clean professional accounting UI shell (sidebar/topbar, responsive nav, status/validation/duplicate badges, reusable loading/empty/success/error state components, `types/invoice.ts`). |
-| **T-10** | **API Client, Cold-Start Wake Banner & Operator Sign-In Modal** | 1.0h | T-03, T-09 | Fetch client attaching Bearer token from `sessionStorage`, `>2.5s` cold-start wake banner, Demo vs. Operator mode indicator, Sign-In / Sign-Out flow. |
+| **T-07** | **History Search, Dashboard Summary, CSV Export & Audit Routes** | 1.5h | T-06 | Protected user-scoped `GET /invoices` search/filter/sort/pagination, `GET /invoices/export.csv` (registered before `/{invoice_id}`, `summary` + `line_items`, CWE-1236 safe), `GET /dashboard/summary`, `GET /audit-events`. |
+| **T-08** | **Synthetic Invoice Assets, Demo Read/Sample Routes & Seeder** | 1.5h | T-06 | Generate synthetic invoice PDF/PNG fixtures in `backend/app/demo/assets/` (matching `demo_asset_key`), `demo.py` endpoints (`/samples`, `/extract-sample`, `/validate-sandbox`, `/dashboard/summary`, `/invoices*`, `/audit-events`, `/assets/{key}`) strictly returning `is_demo = true` rows, idempotent `app.demo.seed`. |
+| **T-09** | **Frontend Design System, App Shell & Routing** | 1.0h | T-01 | Clean Precision Ledger accounting UI shell (sidebar/topbar, workspace badge & user menu, responsive nav, status/validation/duplicate badges, reusable loading/empty/success/error state components, `types/invoice.ts`, `types/auth.ts`). |
+| **T-10** | **API Client, Silent Refresh, Wake Banner & Auth/Profile Views** | 1.25h | T-03, T-09 | Fetch client attaching Bearer token + single-flight `401` refresh retry, `>2.5s` cold-start wake banner, Login (`/login`), Register (`/register`), Forgot/Reset Password (`/forgot-password`, `/reset-password`), Profile & Change Password (`/settings/profile`). |
 | **T-11** | **Invoice Dashboard Page (KPIs & Recharts)** | 1.5h | T-07, T-10 | 4 KPI cards, currency selector, Monthly Spend chart, Status Breakdown chart, Top Vendors chart, and Attention Queue linking to review page. |
 | **T-12** | **Upload Dropzone & Try Sample Extraction Modal** | 1.5h | T-08, T-10 | Drag-and-drop PDF/image uploader (Operator Mode), gated guidance + 3-card **Try Synthetic Sample** flow (Public Demo Mode), progress indicator, redirect to review page. |
 

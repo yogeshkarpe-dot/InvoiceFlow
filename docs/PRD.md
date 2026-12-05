@@ -32,13 +32,13 @@ Enable uploading single PDF or image invoices with pre-flight client validation 
 - **AC-02.2:** Rejects files larger than `5 MB` on the client immediately and enforces `413 Payload Too Large` on the backend.
 - **AC-02.3:** Backend inspects file magic bytes + container structure (rejecting mismatched/unsupported formats with `415 Unsupported Media Type`) and limits PDFs to `<= 5` pages (`422 PDF_PAGE_LIMIT_EXCEEDED`).
 - **AC-02.4:** Displays upload + AI extraction progress state (`Uploading -> Extracting -> Validating`) and wakes sleeping Render/Neon gracefully without cryptic errors.
-- **AC-02.5:** Unauthenticated visitors in Public Demo Mode see the upload dropzone clearly gated with `"Sign in as Operator to upload custom files"` alongside one-click **Try Synthetic Sample Invoice** buttons.
+- **AC-02.5:** Unauthenticated visitors in Public Demo Mode see the upload dropzone clearly gated with `"Sign in or create an account to upload live PDFs/images"` alongside one-click **Try Synthetic Sample Invoice** buttons.
 
 ### FR-03: AI-Powered Structured Invoice Extraction
 **Priority:** P0 | **Requirement:** Core #3  
 Extract structured invoice data using Google Gemini API JSON schema output.
 
-- **AC-03.1:** Backend extracts via `ExtractionProvider` (`GeminiExtractionProvider` for live Operator/local-dev extraction; `DemoExtractionProvider` for deterministic synthetic fixtures), sending raw bytes inline via `google-genai` (`types.Part.from_bytes`) with `response_mime_type="application/json"` and `response_schema=GeminiWireInvoiceSchema`, then validating into `ExtractedInvoiceData` via Pydantic v2.
+- **AC-03.1:** Backend extracts via `ExtractionProvider` (`GeminiExtractionProvider` for authenticated live extraction or explicit local-dev opt-in; `DemoExtractionProvider` for deterministic synthetic fixtures), sending raw bytes inline via `google-genai` (`types.Part.from_bytes`) with `response_mime_type="application/json"` and `response_schema=GeminiWireInvoiceSchema`, then validating into `ExtractedInvoiceData` via Pydantic v2.
 - **AC-03.2:** Extraction prompt and schema forbid inventing or guessing missing fields and treat embedded PDF/image instructions as untrusted passive data; any absent or illegible attribute returns `null` rather than fabricated defaults.
 - **AC-03.3:** Stores `ai_model`, `ai_prompt_version`, `ai_confidence` (`0.000`–`1.000`), and `raw_extraction_json` on the invoice record; **original uploaded files are NOT persisted to disk or database in MVP** (only `file_sha256`, `file_size_bytes`, `mime_type`, and `original_filename` metadata are stored).
 - **AC-03.4:** If Gemini fails (timeout `504`, rate limit `429`, invalid response `422`, missing config `503`), returns a structured JSON error envelope for user retry without leaking document bytes or API credentials.
@@ -72,7 +72,7 @@ Verify arithmetic and required accounting fields deterministically in Python usi
 
 ### FR-07: Duplicate Invoice Detection
 **Priority:** P0 | **Requirement:** Core #7  
-Detect exact and likely duplicate invoices within the active workspace (`is_demo` scoped).
+Detect exact and likely duplicate invoices within the caller's authorized workspace (`is_demo = true` for Demo vs. `is_demo = false AND user_id = auth.user_id` for authenticated users).
 
 - **AC-07.1:** Detects **Exact File Duplicate** via `file_sha256` match (`high` severity).
 - **AC-07.2:** Detects **Vendor + Invoice Number Duplicate** via normalized vendor name + normalized invoice number (`high` severity).
@@ -128,11 +128,22 @@ Provide complete operational traceability.
 **Priority:** P0 | **Requirement:** Core #13  
 Ensure public visitors experience the full workflow safely on synthetic data with zero risk to API quota or persisted live data.
 
-- **AC-13.1:** Visiting the deployed site without logging in immediately enters **Public Demo Mode** with a visible top banner (`"Public Demo Mode — Synthetic Invoices"`), an **Operator Sign In** button, and a **Reset Demo** button.
+- **AC-13.1:** Visiting the deployed site without logging in immediately enters **Public Demo Mode** with a visible top header (`"Public Demo Mode — Synthetic Invoices"`), a **Sign In / Register** CTA, and a **Reset Demo** button.
 - **AC-13.2:** Loads >= 6 seeded synthetic invoices representing every scenario: valid pending (`needs_review`), math mismatch (`validation_status = 'failed'`), potential duplicate (`duplicate_status = 'potential_duplicate'`), approved (`approved` across multiple months for charts), and rejected (`rejected`).
 - **AC-13.3:** Provides a **Try Sample Invoice Extraction** modal with documented synthetic sample invoices (`northstar-clean`, `cascade-supply-eur`, `metro-multipage`, `apex-missing-tax`) that executes `POST /api/v1/demo/extract-sample` via `DemoExtractionProvider` (explicitly fixture-backed, zero Gemini cost) and loads the result into the visitor's browser `sessionStorage` sandbox.
 - **AC-13.4:** Visitors can edit fields/line items, re-run deterministic validation (`/api/v1/demo/validate-sandbox`), approve, reject, inspect audit events, and export CSV locally inside their isolated browser sandbox without interfering with other visitors or Neon writes.
 - **AC-13.5:** Clicking **Reset Demo** clears `sessionStorage` overrides and restores the pristine seeded dataset.
+
+### FR-14: User Authentication, Account Management & Workspace Isolation
+**Priority:** P0 | **Requirement:** Authentication MVP Extension  
+Enable independent user accounts, secure session lifecycle, profile/password management, password recovery, and strict workspace data isolation without enterprise RBAC or multi-tenant team complexity.
+
+- **AC-14.1 (Registration):** Visitors can register via `/register` (`POST /api/v1/auth/register`) with `full_name`, normalized lowercase `email`, and a strong `password` (`>= 8` characters with at least one letter and one number). Passwords are hashed via memory-hard `hashlib.scrypt` with unique per-user salts. Duplicate emails return `409 Conflict`. Newly registered users start with an empty private workspace and immediately receive access + refresh tokens.
+- **AC-14.2 (Login, Logout & Token Rotation):** Users authenticate via `/login` (`POST /api/v1/auth/login`) returning a short-lived signed `HMAC-SHA256` Bearer access token (`15 min` default TTL) and a stateful opaque refresh token (`7 days` default TTL, stored SHA-256 hashed in `refresh_tokens`). Clients silently exchange refresh tokens via `POST /api/v1/auth/refresh` (with single-use rotation and refresh-family replay detection). `POST /api/v1/auth/logout` revokes the submitted refresh token (or all active tokens on `revoke_all=true`) and returns the browser cleanly to Public Demo Mode.
+- **AC-14.3 (Protected API Endpoints & Workspace Isolation):** All live workspace routes (`/api/v1/invoices/*`, `/api/v1/dashboard/summary`, `/api/v1/audit-events`, `/api/v1/auth/profile`, `/api/v1/auth/change-password`) require a valid access token (`401 AUTH_REQUIRED` otherwise) whose embedded `token_version` matches the active `users` row. Every query filters strictly by `is_demo = false AND user_id = current_user.id`; cross-user access returns `404 Not Found` (`INVOICE_NOT_FOUND`), never exposing existence or fields of another user's records or `is_demo = true` records.
+- **AC-14.4 (User Profile):** Authenticated users can view and update their display name on `/settings/profile` (`GET / PATCH /api/v1/auth/profile`), showing read-only normalized email, account creation date, and last sign-in timestamp.
+- **AC-14.5 (Change Password):** Authenticated users can update their password via `/settings/profile` (`POST /api/v1/auth/change-password`) after confirming their `current_password`. Changing the password increments `token_version`, revokes all prior refresh tokens, rotates in a fresh token pair for the active session, and emits an `auth.password_changed` audit event.
+- **AC-14.6 (Password Reset Flow):** Users can request a reset via `/forgot-password` (`POST /api/v1/auth/forgot-password`), which always returns an anti-enumeration `200 OK` message and generates a single-use `30-minute` SHA-256 hashed token in `password_reset_tokens`. Submitting `/reset-password?token=...` (`POST /api/v1/auth/reset-password`) validates token expiry/unused status, updates `password_hash`, increments `token_version`, marks the token `used_at`, and revokes all active refresh tokens in one transaction.
 
 ---
 
@@ -142,7 +153,7 @@ Ensure public visitors experience the full workflow safely on synthetic data wit
 | :--- | :--- | :--- |
 | **NFR-01** | **Performance & Cold Starts** | Warm API reads `< 500 ms`; extraction `< 10 s`. Frontend pings `/api/v1/health` on startup and displays a non-blocking `"Waking free-tier backend (~30–60s)..."` banner if initial request exceeds `2.5 s`. |
 | **NFR-02** | **Memory Efficiency** | Backend runs cleanly under Render's `512 MB` RAM limit (`1` Uvicorn worker, streaming CSV export, binary `invoice_documents` separated from list queries). |
-| **NFR-03** | **Security** | Bearer token auth for Operator Mode, magic-byte file inspection, rate limiting on auth & demo endpoints, strict CORS allowlist, zero secrets in repo/client bundle. |
+| **NFR-03** | **Security** | Signed Bearer access tokens + rotating SHA-256 hashed refresh tokens, `scrypt` password hashing, `token_version` revocation, magic-byte file inspection, sliding-window rate limiting on auth/reset/demo/upload endpoints, strict CORS allowlist, strict `user_id`/`is_demo` isolation, zero secrets in repo/client bundle. |
 | **NFR-04** | **Accessibility, UI States & Polish** | Clean SaaS aesthetic via shadcn/ui + Tailwind; every view explicitly implements **loading, empty, success, and error states**; keyboard-accessible dialogs, clear status color + text labels (never color-only), responsive desktop + tablet/mobile layouts. |
 | **NFR-05** | **Budget Compliance** | Strict \$0 monthly cloud spend; storage and AI rate-limit guardrails enforced in code. |
 
@@ -150,13 +161,20 @@ Ensure public visitors experience the full workflow safely on synthetic data wit
 
 ## 4. UI Navigation & Screen Map
 
-1. **Top Header Bar:** App brand, Mode indicator (`Public Demo Mode` pill or `Operator Workspace` pill), `Wake/Health` indicator, `+ Upload / Try Sample` CTA, `Reset Demo` (in Demo Mode), `Operator Sign In / Sign Out`.
+1. **Top Header Bar:** App brand, Mode/Workspace pill (`Public Demo Mode` vs. `Private Workspace · <Name>`), `Wake/Health` indicator, `+ Upload / Try Sample` CTA, `Reset Demo` (in Demo Mode), `Sign In / Register` (unauthenticated) or `Profile` & `Sign Out` menu (authenticated).
 2. **Primary Navigation (Left Sidebar / Responsive Drawer):**
    - `Dashboard` (`/`)
    - `Invoices` (`/invoices`)
    - `Audit Log` (`/audit`)
-3. **Invoice Review Workbench** (`/invoices/:id`):
-   - Left Pane: PDF/Image Viewer with zoom & download button.
+   - `Profile & Security` (`/settings/profile`, when authenticated)
+3. **Authentication & Account Routes:**
+   - `/login` (`Sign In`)
+   - `/register` (`Create Account`)
+   - `/forgot-password` (`Request Reset`)
+   - `/reset-password` (`Set New Password`)
+   - `/settings/profile` (`Profile Details & Change Password`)
+4. **Invoice Review Workbench** (`/invoices/:id`):
+   - Left Pane: PDF/Image Viewer with zoom & download button (or local attach guidance for metadata-only uploads).
    - Right Pane: Validation Banner, Duplicate Alert Banner, Editable Header Form, Editable Line Items Table, Approve/Reject Action Bar, Raw AI JSON & Audit Timeline Tabs.
 
 ---
@@ -164,5 +182,5 @@ Ensure public visitors experience the full workflow safely on synthetic data wit
 ## 5. Three-Day MVP Cutline
 
 If schedule pressure occurs during Day 2–3:
-- **Must Ship (P0):** Upload/Sample extraction, Gemini structured JSON, Deterministic validation, Duplicate detection, Split-screen edit & validate, Approve/Reject workflow, Dashboard KPIs + 2 core charts, History search/filter, CSV Summary Export, Invoice Audit Timeline, Safe Public Demo Mode.
+- **Must Ship (P0):** User registration/login/logout/refresh/profile/change-password/reset, strict `user_id` workspace isolation, Upload/Sample extraction, Gemini structured JSON, Deterministic validation, Duplicate detection, Split-screen edit & validate, Approve/Reject workflow, Dashboard KPIs + 2 core charts, History search/filter, CSV Summary Export, Invoice Audit Timeline, Safe Public Demo Mode.
 - **Stretch within Day 3 (Cut if needed without breaking core):** `line_items` CSV export mode (keep `summary`), dedicated global Audit Log page (keep per-invoice Audit Trail tab), multi-currency switcher (keep single-currency USD filter badge).
