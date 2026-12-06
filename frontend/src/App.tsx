@@ -11,6 +11,10 @@ import { ToastProvider } from "@/components/ui/toast";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { DemoSandboxProvider } from "@/contexts/DemoSandboxContext";
+import { ForgotPasswordPage } from "@/pages/auth/ForgotPasswordPage";
+import { LoginPage } from "@/pages/auth/LoginPage";
+import { RegisterPage } from "@/pages/auth/RegisterPage";
+import { ResetPasswordPage } from "@/pages/auth/ResetPasswordPage";
 import { NotFoundPage } from "@/pages/NotFoundPage";
 import { RoutePlaceholderPage } from "@/pages/RoutePlaceholderPage";
 
@@ -100,58 +104,10 @@ export function AppRoutes() {
       {/* Public & Authentication Layout (`AuthLayout`) */}
       <Route element={<GuestOnlyRoute />}>
         <Route element={<AuthLayout />}>
-          <Route
-            path="/login"
-            element={
-              <RoutePlaceholderPage
-                layoutVariant="auth"
-                screenId="A-01"
-                title="Sign In"
-                description="Authenticate into your isolated private invoice workspace with OWASP Argon2id credentials."
-                plannedStep="Step 7.3"
-                accessScope="Guest Only"
-              />
-            }
-          />
-          <Route
-            path="/register"
-            element={
-              <RoutePlaceholderPage
-                layoutVariant="auth"
-                screenId="A-02"
-                title="Create Account"
-                description="Self-serve workspace account creation with password policy guidance and automatic private partition setup."
-                plannedStep="Step 7.3"
-                accessScope="Guest Only"
-              />
-            }
-          />
-          <Route
-            path="/forgot-password"
-            element={
-              <RoutePlaceholderPage
-                layoutVariant="auth"
-                screenId="A-03"
-                title="Forgot Password"
-                description="Anti-enumeration single-use password reset request flow."
-                plannedStep="Step 7.3"
-                accessScope="Guest Only"
-              />
-            }
-          />
-          <Route
-            path="/reset-password"
-            element={
-              <RoutePlaceholderPage
-                layoutVariant="auth"
-                screenId="A-04"
-                title="Reset Password"
-                description="Single-use token reset confirmation that rotates credentials and revokes prior sessions."
-                plannedStep="Step 7.3"
-                accessScope="Guest Only"
-              />
-            }
-          />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
+          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+          <Route path="/reset-password" element={<ResetPasswordPage />} />
         </Route>
       </Route>
 

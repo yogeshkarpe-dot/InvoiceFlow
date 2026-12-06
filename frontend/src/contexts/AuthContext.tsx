@@ -53,7 +53,7 @@ export function AuthProvider({ children, skipInitialRefresh = false }: AuthProvi
 
   const applyAuthBundle = React.useCallback((bundle: AuthTokenResponse) => {
     const previousUserId = credentialsRef.current?.userId ?? null;
-    if (previousUserId && previousUserId !== bundle.user.id) {
+    if (previousUserId !== bundle.user.id) {
       workspaceCache.clearUserCaches();
     }
 

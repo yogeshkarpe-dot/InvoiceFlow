@@ -1,18 +1,29 @@
-import { Link, Outlet } from "react-router-dom";
+import { Link, Outlet, useLocation } from "react-router-dom";
 import { ArrowRight, Check } from "lucide-react";
 
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { sanitizeNextPath } from "@/lib/navigation";
+import { cn } from "@/lib/utils";
 
 /**
  * Shared public & authentication layout matching Figma A-01..A-04 (1440px) and R-05 (390px).
  * Displays isolated workspace architecture guarantees alongside the centered auth card outlet.
  */
 export function AuthLayout() {
+  const location = useLocation();
+  const rawNext = new URLSearchParams(location.search).get("next");
+  const safeNext = sanitizeNextPath(rawNext);
+  const nextQuerySuffix = rawNext && safeNext !== "/" ? `?next=${encodeURIComponent(safeNext)}` : "";
+
+  const isLogin = location.pathname === "/login";
+  const isRegister = location.pathname === "/register";
+  const showMobileModeTabs = isLogin || isRegister;
+
   return (
     <div className="flex min-h-screen flex-col justify-center bg-bg-canvas px-5 py-8 text-text-primary sm:px-6 lg:px-8">
-      <div className="mx-auto flex w-full max-w-[980px] flex-col items-center gap-8 lg:flex-row lg:items-center lg:justify-between lg:gap-12">
+      <div className="mx-auto flex w-full max-w-[980px] flex-col items-center gap-6 lg:flex-row lg:items-center lg:justify-between lg:gap-12">
         {/* Mobile header lockup */}
         <div className="flex flex-col items-center gap-2 lg:hidden">
           <Link
@@ -35,9 +46,9 @@ export function AuthLayout() {
           </Link>
 
           <div className="space-y-2">
-            <h1 className="text-[24px] leading-[32px] font-semibold tracking-[-0.02em] text-text-primary">
+            <p className="text-[24px] leading-[32px] font-semibold tracking-[-0.02em] text-text-primary">
               Private AI invoice triage &amp; deterministic verification.
-            </h1>
+            </p>
             <p className="text-[14px] leading-[20px] text-text-secondary">
               Sign in to access your isolated workspace, live Gemini PDF/image extraction, and
               persistent PostgreSQL ledger.
@@ -69,8 +80,40 @@ export function AuthLayout() {
           </Button>
         </div>
 
-        {/* Route Outlet Container (Auth Card Slot for Step 7.3) */}
+        {/* Route Outlet Container (Auth Card Slot) */}
         <main className="w-full max-w-[440px]">
+          {showMobileModeTabs && (
+            <nav
+              aria-label="Authentication mode"
+              className="mb-4 grid grid-cols-2 rounded-[var(--radius-md)] border border-border-default bg-bg-subtle p-1 lg:hidden"
+            >
+              <Link
+                to={`/login${nextQuerySuffix}`}
+                aria-current={isLogin ? "page" : undefined}
+                className={cn(
+                  "rounded-[var(--radius-sm)] px-3 py-1.5 text-center text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:shadow-[var(--shadow-focus-cobalt)]",
+                  isLogin
+                    ? "bg-bg-surface text-text-primary shadow-[var(--shadow-subtle)]"
+                    : "text-text-secondary hover:text-text-primary",
+                )}
+              >
+                Sign In
+              </Link>
+              <Link
+                to={`/register${nextQuerySuffix}`}
+                aria-current={isRegister ? "page" : undefined}
+                className={cn(
+                  "rounded-[var(--radius-sm)] px-3 py-1.5 text-center text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:shadow-[var(--shadow-focus-cobalt)]",
+                  isRegister
+                    ? "bg-bg-surface text-text-primary shadow-[var(--shadow-subtle)]"
+                    : "text-text-secondary hover:text-text-primary",
+                )}
+              >
+                Create Account
+              </Link>
+            </nav>
+          )}
+
           <Outlet />
 
           <div className="mt-4 lg:hidden">
