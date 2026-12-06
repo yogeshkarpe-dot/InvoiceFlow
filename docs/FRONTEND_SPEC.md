@@ -1,11 +1,11 @@
 # Frontend Implementation Specification — InvoiceFlow AI (MVP)
 
-**Document Version:** 1.2 (Auth Extension, Post-Figma Review & Approved Brand Identity: Concept 02 — Stream Fold)  
+**Document Version:** 1.3 (Step 6.7B Brand Identity Finalization & Design System Integration)  
 **Target Stack:** React 19 + TypeScript + Vite + Tailwind CSS v4 (`@tailwindcss/vite`) + shadcn/ui (`new-york`) + Lucide (`lucide-react`) + Recharts (`recharts`)  
 **Approved Visual Direction:** Hybrid — **Direction 1 (Precision Ledger)** overall workspace & data discipline + **Direction 3 (Warm Advisory)** 3-step guided invoice review workflow  
-**Approved Brand Identity:** **Concept 02 — Stream Fold** (`BrandMark` `48×48` 3-plane vector mark + `Geist` SemiBold wordmark; `#0F172A` Slate + `#1D4ED8` Cobalt / `#60A5FA` dark accent; `B5MJC8igZp2LsCZFlr4Lc7` [Brand Exploration Section](https://www.figma.com/design/B5MJC8igZp2LsCZFlr4Lc7?node-id=37-12))  
+**Approved Brand Identity:** **Concept 02 — Stream Fold** (`BrandMark` `48×48` 3-plane vector mark + `Geist` SemiBold wordmark; `#0F172A` Slate + `#1D4ED8` Cobalt / `#60A5FA` dark accent; [Final Guidelines Section](https://www.figma.com/design/B5MJC8igZp2LsCZFlr4Lc7?node-id=59-439))  
 **Figma Master File:** [InvoiceFlow AI — MVP Design System & Screens](https://www.figma.com/design/B5MJC8igZp2LsCZFlr4Lc7)  
-**Source References:** [API_CONTRACT.md](API_CONTRACT.md) | [DATABASE_DESIGN.md](DATABASE_DESIGN.md) | [SCREEN-INVENTORY.md](SCREEN-INVENTORY.md) | [SECURITY.md](SECURITY.md) | [AGENTS.md](../AGENTS.md)
+**Source References:** [BRAND-GUIDELINES.md](BRAND-GUIDELINES.md) | [DESIGN-TOKENS.md](DESIGN-TOKENS.md) | [API_CONTRACT.md](API_CONTRACT.md) | [DATABASE_DESIGN.md](DATABASE_DESIGN.md) | [SCREEN-INVENTORY.md](SCREEN-INVENTORY.md) | [SECURITY.md](SECURITY.md) | [AGENTS.md](../AGENTS.md)
 
 > **Starter-Plan Canvas Note:** Because the project Figma workspace is on the free Starter plan (capped at 3 pages and 1 mode per variable collection), all 8 design sections (`00 — Cover` through `07 — Developer Handoff`) live inside 3 clean top-level pages, keeping Sections `03`–`06` on Page 2 so interactive prototype transitions work seamlessly end-to-end.
 
@@ -46,6 +46,7 @@ All semantic variables from Figma Page 1 (`01 — Design Foundations`) map clean
 | `text/secondary` | `#475569` | `--muted-foreground` / `--text-secondary` | Table headers, secondary labels (`>= 7.0:1` WCAG AA/AAA safe even on `#F1F5F9`) |
 | `text/muted` | `#64748B` | `--text-muted` | Helper captions strictly on `#FFFFFF` / `#FAF9F6` backgrounds (`4.76:1`) |
 | `brand/primary` | `#1D4ED8` | `--primary` / `--brand-primary` | Cobalt primary actions, active links, `Stream Fold` light accent |
+| `brand/secondary` | `#0F172A` | `--brand-secondary` | Primary `Stream Fold` spine anchor & dark hero panels |
 | `brand/dark-accent` | `#60A5FA` | `--brand-dark-accent` | `Stream Fold` mark & `AI` badge accent on `#0F172A` dark surfaces |
 | `brand/hover` | `#1E40AF` | `--brand-hover` | Primary hover & active status ink |
 | `brand/soft-bg` / `border` | `#EFF6FF` / `#BFDBFE` | `--brand-soft-bg` / `--ring` | Active nav background, focus ring (`3px` spread), `AI` wordmark pill |
@@ -59,9 +60,10 @@ All semantic variables from Figma Page 1 (`01 — Design Foundations`) map clean
 - **Financial & Audit Monospace:** `JetBrains Mono` (`400`, `500`, `700`) with CSS `font-variant-numeric: tabular-nums`.
 - **Mandatory Formatting Rule:** Never parse money, quantities, or totals with JS `Number`/`float` for arithmetic display logic. Preserve backend `Decimal` strings (`"1250.00"`, `"2.0000"`) and render missing values (`null`) explicitly as `"Not detected (null)"` rather than `"0.00"`.
 
-### Approved Brand Identity & Logo Asset Contract (**Concept 02 — Stream Fold**)
-- **Visual Spec:** 3 solid geometric planes separated by negative-space channels inside a `48×48` integer `viewBox` (`constraints: SCALE` when resized).
-- **Clear Space & Scaling:** Minimum digital mark size `16px × 16px` (`public/favicon.svg`); clear space `0.5 × mark height` on all sides.
+### Approved Brand Identity & Logo Asset Contract (**Concept 02 — Stream Fold**, Refined v1.0)
+- **Visual Spec:** 3 solid geometric planes separated by uniform `4.5px` negative-space channels inside `[8..40]` optical bounds on a `48×48` integer `viewBox` (`constraints: SCALE` when resized).
+- **Clear Space & Scaling:** Minimum digital mark size `16px × 16px` (`public/favicon.svg`), horizontal lockup min width `120px`; clear space `0.5 × mark height` on all sides.
+- **Static Production Assets Generated (`frontend/src/assets/brand/` & `frontend/public/`):** `logo-primary.svg`, `logo-light.svg`, `logo-dark.svg`, `logo-stacked.svg`, `logo-symbol.svg`, `logo-monochrome.svg`, `favicon.svg`, `favicon.ico`, `app-icon-192.png`, `app-icon-512.png`, `og-image.png`.
 - **Color Modes:**
   - **Light Canvas (`#FAF9F6` / `#FFFFFF`):** Slate Ink `#0F172A` + Cobalt `#1D4ED8`; `AI` pill uses `bg-[#EFF6FF] border-[#BFDBFE] text-[#1D4ED8]`.
   - **Dark Canvas (`#0F172A`):** White `#FFFFFF` + Dark Accent `#60A5FA`; `AI` pill uses `bg-[#1E293B] border-[#334155] text-[#60A5FA]`.
@@ -70,9 +72,9 @@ All semantic variables from Figma Page 1 (`01 — Design Foundations`) map clean
 
 ```xml
 <svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <path d="M8 8H40L33 15H16V30L8 38V8Z" fill="#0F172A" />
-  <path d="M20 19.5H38L42 26H20V19.5Z" fill="#1D4ED8" />
-  <path d="M20 31.5H35L28 39.5H12L20 31.5Z" fill="#1D4ED8" />
+  <path d="M8 8H40L32.5 15.5H15.5V31.5L8 39V8Z" fill="#0F172A" />
+  <path d="M20 20H36L40 27.5H20V20Z" fill="#1D4ED8" />
+  <path d="M20 32H35L27.5 40H11.5L20 32Z" fill="#1D4ED8" />
 </svg>
 ```
 

@@ -1,0 +1,13 @@
+<svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <style>
+    .sf-spine { fill: #0F172A; }
+    .sf-fold { fill: #1D4ED8; }
+    @media (prefers-color-scheme: dark) {
+      .sf-spine { fill: #FFFFFF; }
+      .sf-fold { fill: #60A5FA; }
+    }
+  </style>
+  <path class="sf-spine" d="M8 8H40L32.5 15.5H15.5V31.5L8 39V8Z"/>
+  <path class="sf-fold" d="M20 20H36L40 27.5H20V20Z"/>
+  <path class="sf-fold" d="M20 32H35L27.5 40H11.5L20 32Z"/>
+</svg>
