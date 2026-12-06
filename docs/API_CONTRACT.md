@@ -120,9 +120,9 @@ Standard error codes: `AUTH_REQUIRED`, `AUTH_TOKEN_INVALID`, `AUTH_REFRESH_REUSE
 #### `POST /api/v1/auth/refresh`
 - **Auth:** Cookie (`invoiceflow_refresh_token`) + CSRF (`Origin`/`Referer` allowlist + `X-CSRF-Token` header matching `invoiceflow_csrf_token` cookie) (Rate-limited: `20` req / min / IP)
 - **Request:** Empty JSON body (credentials strictly read from `HttpOnly` cookie, never request body).
-- **Behavior:** Verifies CSRF origin & double-submit header (`403 CSRF_FAILED` if invalid), computes SHA-256 hash of cookie token, row-locks `refresh_tokens` (`FOR UPDATE`), checks expiry and revocation. If already revoked (**replay detected**), durably commits family revocation across `family_id` **before** raising `401 AUTH_REFRESH_REUSE_DETECTED`. Otherwise inserts successor row in same `family_id`, revokes old token, sets rotated `HttpOnly` refresh + CSRF cookies, and returns fresh `AuthTokenResponse`.
+- **Behavior:** Verifies CSRF origin & double-submit header (`403 CSRF_VALIDATION_FAILED` if invalid), computes SHA-256 hash of cookie token, row-locks `refresh_tokens` (`FOR UPDATE`), checks expiry and revocation. If already revoked (**replay detected**), durably commits family revocation across `family_id` **before** raising `401 AUTH_REFRESH_REUSE_DETECTED`. Otherwise inserts successor row in same `family_id`, revokes old token, sets rotated `HttpOnly` refresh + CSRF cookies, and returns fresh `AuthTokenResponse`.
 - **200 Response:** `AuthTokenResponse`.
-- **Errors:** `401 AUTH_TOKEN_INVALID`, `401 AUTH_REFRESH_REUSE_DETECTED`, `403 CSRF_FAILED`, `429 RATE_LIMITED`.
+- **Errors:** `401 AUTH_TOKEN_INVALID`, `401 AUTH_REFRESH_REUSE_DETECTED`, `403 CSRF_VALIDATION_FAILED`, `429 RATE_LIMITED`.
 
 #### `POST /api/v1/auth/logout`
 - **Auth:** Optional Bearer Token / `HttpOnly` Refresh Cookie (when cookie is relied upon without Bearer auth, CSRF origin + `X-CSRF-Token` check is enforced)
