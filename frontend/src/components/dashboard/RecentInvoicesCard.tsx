@@ -23,7 +23,7 @@ export interface RecentInvoicesCardProps {
 
 /**
  * Recent Invoices summary section (Step 7.4 §7).
- * Uses Precision Ledger table on >= 768px and stacked InvoiceCards on < 768px (Figma R-03/R-04).
+ * Uses Precision Ledger table on >= 1024px and stacked InvoiceCards on < 1024px (Figma R-03/R-04).
  */
 export function RecentInvoicesCard({ items, activeCurrency }: RecentInvoicesCardProps) {
   return (
@@ -45,8 +45,8 @@ export function RecentInvoicesCard({ items, activeCurrency }: RecentInvoicesCard
           </div>
         ) : (
           <>
-            {/* Desktop / Tablet Data Table (>= 768px) */}
-            <div className="hidden rounded-[var(--radius-sm)] border border-border-default md:block">
+            {/* Desktop Data Table (>= 1024px) */}
+            <div className="hidden rounded-[var(--radius-sm)] border border-border-default lg:block">
               <Table>
                 <TableHeader>
                   <TableRow className="hover:bg-bg-muted">
@@ -119,8 +119,8 @@ export function RecentInvoicesCard({ items, activeCurrency }: RecentInvoicesCard
               </Table>
             </div>
 
-            {/* Mobile Stacked Cards (< 768px) */}
-            <div className="space-y-2.5 md:hidden">
+            {/* Mobile / Tablet Stacked Cards (< 1024px) */}
+            <div className="space-y-2.5 lg:hidden">
               {items.map((inv) => {
                 const formattedAmount =
                   inv.total_amount !== null

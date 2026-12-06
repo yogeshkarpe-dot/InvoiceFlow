@@ -65,7 +65,7 @@ export function KpiCard({
         {value}
       </p>
 
-      <p className="truncate text-[11px] leading-[15px] tracking-[0.01em] text-text-muted">
+      <p className="text-[11px] leading-[15px] tracking-[0.01em] text-text-muted">
         {subtext}
       </p>
     </Card>
@@ -109,6 +109,23 @@ export function KpiCardsGrid({ summary }: KpiCardsGridProps) {
       ? `Math/dup alerts · ${flaggedParts.join(" · ")}`
       : "Validation errors & duplicate alerts";
 
+  const approvedZeroSpend =
+    kpis.approved_spend_amount === "0.00" || kpis.approved_spend_amount === "0";
+  const currencyApprovedCount = summary.monthly_spend.reduce(
+    (sum, item) => sum + item.invoice_count,
+    0,
+  );
+  let approvedSpendSubtext: string;
+  if (kpis.approved_count === 0) {
+    approvedSpendSubtext = `0 approved invoices in ${active_currency}`;
+  } else if (approvedZeroSpend) {
+    approvedSpendSubtext = `0 in ${active_currency} · ${kpis.approved_count} total approved`;
+  } else if (available_currencies.length > 1 && currencyApprovedCount > 0) {
+    approvedSpendSubtext = `${currencyApprovedCount} approved invoice${currencyApprovedCount === 1 ? "" : "s"} in ${active_currency}`;
+  } else {
+    approvedSpendSubtext = `${kpis.approved_count} approved invoice${kpis.approved_count === 1 ? "" : "s"} in ${active_currency}`;
+  }
+
   return (
     <section aria-label="Workspace key metrics" className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
       <KpiCard
@@ -130,7 +147,7 @@ export function KpiCardsGrid({ summary }: KpiCardsGridProps) {
       <KpiCard
         metric={`Approved Spend (${active_currency})`}
         value={formatCurrency(kpis.approved_spend_amount, active_currency)}
-        subtext={`${kpis.approved_count} approved invoice${kpis.approved_count === 1 ? "" : "s"} in ${active_currency}`}
+        subtext={approvedSpendSubtext}
         to={`/invoices?status=approved&currency=${encodeURIComponent(active_currency)}`}
         icon={CheckCircle2}
         tone="success"

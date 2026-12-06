@@ -28,7 +28,6 @@ interface MonthlyChartDatum {
 
 interface VendorChartDatum {
   vendorName: string;
-  shortVendorName: string;
   approvedAmount: string;
   invoiceCount: number;
   numericAmount: number;
@@ -42,7 +41,9 @@ interface StatusChartDatum {
   percentage: number;
 }
 
-const ANIMATE_CHARTS = import.meta.env.MODE !== "test";
+// Disable Recharts initial mount animation so desktop, tablet, and mobile SVGs
+// render complete geometry immediately without mid-transition invisible arcs/bars.
+const ANIMATE_CHARTS = false;
 
 const STATUS_STYLE_MAP: Record<string, { label: string; color: string }> = {
   approved: { label: "Approved", color: "#047857" },
@@ -80,32 +81,6 @@ function MonthlySpendTooltip({
   return (
     <div className="rounded-[var(--radius-sm)] border border-border-default bg-bg-surface px-3 py-2 shadow-[var(--shadow-floating)]">
       <p className="text-[12px] font-semibold text-text-primary">{item.month}</p>
-      <p className="font-mono-tabular mt-0.5 text-[13px] font-semibold text-brand-primary">
-        {formatCurrency(item.approvedAmount, currency)}
-      </p>
-      <p className="text-[11px] text-text-secondary">
-        {item.invoiceCount} approved invoice{item.invoiceCount === 1 ? "" : "s"}
-      </p>
-    </div>
-  );
-}
-
-function TopVendorTooltip({
-  active,
-  payload,
-  currency,
-}: {
-  active?: boolean;
-  payload?: ReadonlyArray<{ payload?: VendorChartDatum }>;
-  currency: string;
-}) {
-  if (!active || !payload?.length || !payload[0]?.payload) {
-    return null;
-  }
-  const item = payload[0].payload;
-  return (
-    <div className="rounded-[var(--radius-sm)] border border-border-default bg-bg-surface px-3 py-2 shadow-[var(--shadow-floating)]">
-      <p className="text-[12px] font-semibold text-text-primary">{item.vendorName}</p>
       <p className="font-mono-tabular mt-0.5 text-[13px] font-semibold text-brand-primary">
         {formatCurrency(item.approvedAmount, currency)}
       </p>
@@ -184,10 +159,13 @@ export function SpendCharts({
     };
   });
 
+  const maxVendorNumeric = topVendors.reduce((maxVal, item) => {
+    const val = toNumericChartValue(item.approved_amount);
+    return val > maxVal ? val : maxVal;
+  }, 0);
+
   const vendorData: VendorChartDatum[] = topVendors.map((v) => ({
     vendorName: v.vendor_name,
-    shortVendorName:
-      v.vendor_name.length > 18 ? `${v.vendor_name.slice(0, 17).trimEnd()}…` : v.vendor_name,
     approvedAmount: v.approved_amount,
     invoiceCount: v.invoice_count,
     numericAmount: toNumericChartValue(v.approved_amount),
@@ -302,58 +280,46 @@ export function SpendCharts({
               message={`No vendor spend recorded in ${activeCurrency}.`}
             />
           ) : (
-            <>
-              <div
-                className="h-[155px] w-full"
-                role="img"
-                aria-label={`Top vendors bar chart in ${activeCurrency}`}
-              >
-                <ResponsiveContainer
-                  width="100%"
-                  height={155}
-                  minWidth={180}
-                  initialDimension={{ width: 340, height: 155 }}
-                >
-                  <BarChart
-                    data={vendorData}
-                    layout="vertical"
-                    margin={{ top: 4, right: 12, left: 4, bottom: 0 }}
+            <ul
+              className="flex flex-1 flex-col justify-center space-y-3.5 py-1"
+              aria-label={`Top vendors by approved spend in ${activeCurrency}`}
+            >
+              {vendorData.slice(0, 5).map((v) => {
+                const widthPercent =
+                  maxVendorNumeric > 0 && v.numericAmount > 0
+                    ? Math.max(4, Math.min(100, Math.round((v.numericAmount / maxVendorNumeric) * 100)))
+                    : 0;
+                return (
+                  <li
+                    key={v.vendorName}
+                    className="space-y-1.5"
+                    title={`${v.vendorName} — ${formatCurrency(v.approvedAmount, activeCurrency)} (${v.invoiceCount} approved)`}
                   >
-                    <XAxis type="number" domain={[0, "auto"]} hide />
-                    <YAxis
-                      type="category"
-                      dataKey="shortVendorName"
-                      width={120}
-                      tickLine={false}
-                      axisLine={false}
-                      tick={{ fill: "#0F172A", fontSize: 11 }}
-                    />
-                    <Tooltip
-                      cursor={{ fill: "#F8FAFC" }}
-                      content={<TopVendorTooltip currency={activeCurrency} />}
-                    />
-                    <Bar
-                      dataKey="numericAmount"
-                      barSize={12}
-                      radius={[0, 4, 4, 0]}
-                      fill="#1D4ED8"
-                      background={{ fill: "#F1F5F9", radius: 4 }}
-                      isAnimationActive={ANIMATE_CHARTS}
-                    />
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
-              <ul className="space-y-1 border-t border-border-default pt-2 text-[12px]">
-                {vendorData.slice(0, 3).map((v) => (
-                  <li key={v.vendorName} className="flex items-center justify-between gap-2">
-                    <span className="truncate text-text-secondary">{v.vendorName}</span>
-                    <span className="font-mono-tabular shrink-0 font-medium text-text-primary">
-                      {formatCurrency(v.approvedAmount, activeCurrency)}
-                    </span>
+                    <div className="flex items-baseline justify-between gap-3">
+                      <span className="min-w-0 truncate text-[12px] font-medium text-text-primary">
+                        {v.vendorName}
+                      </span>
+                      <span className="font-mono-tabular shrink-0 text-[12px] font-semibold text-text-primary">
+                        {formatCurrency(v.approvedAmount, activeCurrency)}
+                      </span>
+                    </div>
+                    <div
+                      role="img"
+                      aria-label={`${v.vendorName}: ${formatCurrency(v.approvedAmount, activeCurrency)} across ${v.invoiceCount} approved invoices`}
+                      className="h-2.5 w-full overflow-hidden rounded-full bg-[#F1F5F9]"
+                    >
+                      <div
+                        className="h-full rounded-full bg-[#1D4ED8]"
+                        style={{ width: `${widthPercent}%` }}
+                      />
+                    </div>
+                    <p className="text-[11px] leading-none text-text-muted">
+                      {v.invoiceCount} approved invoice{v.invoiceCount === 1 ? "" : "s"}
+                    </p>
                   </li>
-                ))}
-              </ul>
-            </>
+                );
+              })}
+            </ul>
           )}
         </CardContent>
       </Card>
