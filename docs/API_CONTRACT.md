@@ -472,20 +472,22 @@ Standard error codes: `AUTH_REQUIRED`, `AUTH_TOKEN_INVALID`, `AUTH_REFRESH_REUSE
   - Otherwise `status` MUST be `'needs_review'` (`409 CONFLICT` if `rejected`, `failed`, `uploaded`, or `extracting`).
   - Always **revalidates current/edited fields deterministically** inside the row-locked transaction before approval (`validation_status != 'failed'`, else `409 VALIDATION_GATE_FAILED`).
   - If `duplicate_status == 'potential_duplicate'`, request MUST provide `confirm_duplicate_override: true` and non-empty `duplicate_override_reason` (`>= 5` chars), otherwise `409 DUPLICATE_OVERRIDE_REQUIRED`.
+  - Optional `expected_updated_at` enforces optimistic concurrency against unapproved records (`409 STALE_UPDATE` with `details.current_updated_at` if edited concurrently after page load; repeated requests on already-approved records still return idempotently).
 - **Request:**
 ```json
 {
   "notes": "Verified against signed MSA.",
   "confirm_duplicate_override": false,
-  "duplicate_override_reason": null
+  "duplicate_override_reason": null,
+  "expected_updated_at": "2026-11-16T09:15:00Z"
 }
 ```
 - **200 Response:** Updated `InvoiceDetail` (`status = "approved"`).
 
 #### `POST /api/v1/invoices/{invoice_id}/reject`
 - **Auth:** Authenticated User Required (`401 AUTH_REQUIRED`; workspace-scoped `user_id`)
-- **Precondition:** `status IN ('needs_review', 'failed')` (`409 CONFLICT` otherwise).
-- **Request:** `{ "rejection_reason": "Duplicate submission of already-paid October bill." }` (`min_length=5`)
+- **Precondition:** `status IN ('needs_review', 'failed')` (`409 CONFLICT` otherwise). Optional `expected_updated_at` enforces optimistic concurrency (`409 STALE_UPDATE`).
+- **Request:** `{ "rejection_reason": "Duplicate submission of already-paid October bill.", "expected_updated_at": "2026-11-16T09:15:00Z" }` (`min_length=5`)
 - **200 Response:** Updated `InvoiceDetail` (`status = "rejected"`).
 
 #### `DELETE /api/v1/invoices/{invoice_id}`

@@ -354,6 +354,7 @@ def approve_invoice_endpoint(
         notes=payload.notes,
         confirm_duplicate_override=payload.confirm_duplicate_override,
         duplicate_override_reason=payload.duplicate_override_reason,
+        expected_updated_at=payload.expected_updated_at,
     )
     return to_invoice_detail_response(invoice)
 
@@ -374,6 +375,7 @@ def reject_invoice_endpoint(
         rejection_reason=payload.rejection_reason,
         actor_type=auth.actor_type,
         actor_label=auth.actor_label,
+        expected_updated_at=payload.expected_updated_at,
     )
     return to_invoice_detail_response(invoice)
 

@@ -61,7 +61,7 @@ export function LineItemsEditor({
     : "Incomplete";
 
   return (
-    <div className="space-y-3 border-t border-border-default pt-4">
+    <div id="line-items-section" className="space-y-3 border-t border-border-default pt-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="space-y-0.5">
           <h3 className="text-[13px] font-semibold tracking-tight text-text-primary">
@@ -202,6 +202,7 @@ export function LineItemsEditor({
                     </Label>
                     <Input
                       id={`line-${row.clientKey}-desc`}
+                      data-validation-field={`line_items[${idx}].description`}
                       value={row.description}
                       readOnly={!isEditable}
                       disabled={!isEditable}
@@ -233,6 +234,7 @@ export function LineItemsEditor({
                     </Label>
                     <Input
                       id={`line-${row.clientKey}-qty`}
+                      data-validation-field={`line_items[${idx}].quantity`}
                       value={row.quantity}
                       readOnly={!isEditable}
                       disabled={!isEditable}
@@ -266,6 +268,7 @@ export function LineItemsEditor({
                     </Label>
                     <Input
                       id={`line-${row.clientKey}-price`}
+                      data-validation-field={`line_items[${idx}].unit_price`}
                       value={row.unit_price}
                       readOnly={!isEditable}
                       disabled={!isEditable}
@@ -299,6 +302,7 @@ export function LineItemsEditor({
                     </Label>
                     <Input
                       id={`line-${row.clientKey}-tax`}
+                      data-validation-field={`line_items[${idx}].tax_amount`}
                       value={row.tax_amount}
                       readOnly={!isEditable}
                       disabled={!isEditable}
@@ -332,6 +336,7 @@ export function LineItemsEditor({
                     </Label>
                     <Input
                       id={`line-${row.clientKey}-total`}
+                      data-validation-field={`line_items[${idx}].line_total`}
                       value={row.line_total}
                       readOnly={!isEditable}
                       disabled={!isEditable}

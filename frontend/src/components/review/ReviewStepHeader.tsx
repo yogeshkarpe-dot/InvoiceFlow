@@ -9,21 +9,32 @@ import type { InvoiceDetailResponse } from "@/types/api";
 export interface ReviewStepHeaderProps {
   invoice: InvoiceDetailResponse;
   isDirty: boolean;
+  canApprove: boolean;
 }
 
 function formatConfidencePercent(rawConfidence: string | null | undefined): string | null {
   const scaled = tryParseScaledDecimal(rawConfidence, 3);
   if (scaled === null) return null;
-  // Convert 0.000..1.000 (scale 3) -> exact integer tenths percent without float error
-  const tenthsPercent = scaled; // 0.945 -> 945 tenths of a percent = 94.5%
+  const tenthsPercent = scaled;
   const whole = tenthsPercent / 10n;
   const frac = tenthsPercent < 0n ? -(tenthsPercent % 10n) : tenthsPercent % 10n;
   return `${whole.toString()}.${frac.toString()}%`;
 }
 
-export function ReviewStepHeader({ invoice, isDirty }: ReviewStepHeaderProps) {
+export function ReviewStepHeader({
+  invoice,
+  isDirty,
+  canApprove,
+}: ReviewStepHeaderProps) {
   const isFinalized = invoice.status === "approved" || invoice.status === "rejected";
-  const hasBlockingErrors = invoice.validation_status === "failed";
+  const hasBlockingErrors =
+    invoice.validation_status === "failed" ||
+    invoice.validation_issues.some((issue) => issue.severity === "error");
+  const verificationPassed =
+    !isFinalized &&
+    !isDirty &&
+    invoice.status === "needs_review" &&
+    !hasBlockingErrors;
   const confidencePct = formatConfidencePercent(invoice.ai_confidence);
 
   return (
@@ -37,13 +48,16 @@ export function ReviewStepHeader({ invoice, isDirty }: ReviewStepHeaderProps) {
         <span
           className={cn(
             "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[12px] font-medium",
-            isFinalized
+            isFinalized || verificationPassed
               ? "border-status-success-border bg-status-success-bg text-status-success-fg"
               : "border-brand-soft-border bg-brand-soft-bg text-brand-primary",
           )}
         >
+          {(isFinalized || verificationPassed) && (
+            <CheckCircle2 className="size-3.5" aria-hidden="true" />
+          )}
           <span>
-            2. Verify Math &amp; Corrections{isDirty ? " (Unsaved)" : ""}
+            2. Verify Math &amp; Duplicates{isDirty ? " (Unsaved)" : ""}
           </span>
         </span>
 
@@ -54,7 +68,9 @@ export function ReviewStepHeader({ invoice, isDirty }: ReviewStepHeaderProps) {
               ? "border-status-success-border bg-status-success-bg text-status-success-fg"
               : invoice.status === "rejected"
                 ? "border-status-danger-border bg-status-danger-bg text-status-danger-fg"
-                : "border-border-default bg-bg-surface text-text-secondary",
+                : canApprove
+                  ? "border-brand-soft-border bg-brand-soft-bg text-brand-primary"
+                  : "border-border-default bg-bg-surface text-text-secondary",
           )}
         >
           {isFinalized && <Lock className="size-3" aria-hidden="true" />}
@@ -64,9 +80,13 @@ export function ReviewStepHeader({ invoice, isDirty }: ReviewStepHeaderProps) {
               ? "Approved (Locked)"
               : invoice.status === "rejected"
                 ? "Rejected (Locked)"
-                : hasBlockingErrors
-                  ? "Decision (Fix Errors First · Step 7.8)"
-                  : "Decision (Step 7.8)"}
+                : canApprove
+                  ? "Approve or Reject"
+                  : isDirty
+                    ? "Save Edits to Unlock Decision"
+                    : hasBlockingErrors || invoice.status === "failed"
+                      ? "Resolve Issues First"
+                      : "Pending Extraction"}
           </span>
         </span>
       </div>

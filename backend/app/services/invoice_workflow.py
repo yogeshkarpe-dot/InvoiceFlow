@@ -436,6 +436,54 @@ def to_invoice_detail_response(invoice: Invoice) -> InvoiceDetailResponse:
     )
 
 
+def assert_expected_updated_at(
+    invoice: Invoice,
+    expected_updated_at: datetime | None,
+    *,
+    action_label: str = "saving changes",
+) -> None:
+    """Enforce optimistic concurrency against invoice.updated_at in UTC."""
+    if expected_updated_at is None or invoice.updated_at is None:
+        return
+    expected_utc = (
+        expected_updated_at.replace(tzinfo=UTC)
+        if expected_updated_at.tzinfo is None
+        else expected_updated_at.astimezone(UTC)
+    )
+    current_utc = (
+        invoice.updated_at.replace(tzinfo=UTC)
+        if invoice.updated_at.tzinfo is None
+        else invoice.updated_at.astimezone(UTC)
+    )
+    if expected_utc != current_utc:
+        raise AppError(
+            status_code=status.HTTP_409_CONFLICT,
+            code="STALE_UPDATE",
+            message=(
+                "This invoice was modified after you opened it. "
+                f"Reload the latest server record before {action_label}."
+            ),
+            details={
+                "expected_updated_at": expected_utc.isoformat(),
+                "current_updated_at": current_utc.isoformat(),
+            },
+        )
+
+
+def advance_monotonic_updated_at(invoice: Invoice) -> datetime:
+    """Advance updated_at monotonically even when consecutive writes share a microsecond."""
+    next_updated_at = utc_now()
+    if invoice.updated_at is not None:
+        current_utc = (
+            invoice.updated_at.replace(tzinfo=UTC)
+            if invoice.updated_at.tzinfo is None
+            else invoice.updated_at.astimezone(UTC)
+        )
+        if next_updated_at <= current_utc:
+            next_updated_at = current_utc + timedelta(microseconds=1)
+    return next_updated_at
+
+
 def update_invoice_transaction(
     db: Session,
     *,
@@ -464,30 +512,11 @@ def update_invoice_transaction(
                 details={"current_status": invoice.status},
             )
 
-        if payload.expected_updated_at is not None and invoice.updated_at is not None:
-            expected_utc = (
-                payload.expected_updated_at.replace(tzinfo=UTC)
-                if payload.expected_updated_at.tzinfo is None
-                else payload.expected_updated_at.astimezone(UTC)
-            )
-            current_utc = (
-                invoice.updated_at.replace(tzinfo=UTC)
-                if invoice.updated_at.tzinfo is None
-                else invoice.updated_at.astimezone(UTC)
-            )
-            if expected_utc != current_utc:
-                raise AppError(
-                    status_code=status.HTTP_409_CONFLICT,
-                    code="STALE_UPDATE",
-                    message=(
-                        "This invoice was modified after you opened it. "
-                        "Reload the latest server record before saving changes."
-                    ),
-                    details={
-                        "expected_updated_at": expected_utc.isoformat(),
-                        "current_updated_at": current_utc.isoformat(),
-                    },
-                )
+        assert_expected_updated_at(
+            invoice,
+            payload.expected_updated_at,
+            action_label="saving changes",
+        )
 
         changed_fields: dict[str, dict[str, Any]] = {}
         field_mapping = {
@@ -569,16 +598,7 @@ def update_invoice_transaction(
             }
             invoice.status = InvoiceStatus.NEEDS_REVIEW.value
 
-        next_updated_at = utc_now()
-        if invoice.updated_at is not None:
-            current_utc = (
-                invoice.updated_at.replace(tzinfo=UTC)
-                if invoice.updated_at.tzinfo is None
-                else invoice.updated_at.astimezone(UTC)
-            )
-            if next_updated_at <= current_utc:
-                next_updated_at = current_utc + timedelta(microseconds=1)
-        invoice.updated_at = next_updated_at
+        invoice.updated_at = advance_monotonic_updated_at(invoice)
         val_outcome, dup_details = apply_validation_and_duplicate_checks(db, invoice)
 
         try:
@@ -668,16 +688,7 @@ def revalidate_invoice_transaction(
                 details={"current_status": invoice.status},
             )
         val_outcome, dup_details = apply_validation_and_duplicate_checks(db, invoice)
-        next_updated_at = utc_now()
-        if invoice.updated_at is not None:
-            current_utc = (
-                invoice.updated_at.replace(tzinfo=UTC)
-                if invoice.updated_at.tzinfo is None
-                else invoice.updated_at.astimezone(UTC)
-            )
-            if next_updated_at <= current_utc:
-                next_updated_at = current_utc + timedelta(microseconds=1)
-        invoice.updated_at = next_updated_at
+        invoice.updated_at = advance_monotonic_updated_at(invoice)
         db.flush()
 
         record_audit_event(
@@ -724,6 +735,7 @@ def reject_invoice_transaction(
     user_id: UUID | None = None,
     actor_type: AuditActorType | str = AuditActorType.USER,
     actor_label: str = "User",
+    expected_updated_at: datetime | None = None,
 ) -> Invoice:
     """Atomically reject a pending/failed invoice with required reason and audit trail."""
     cleaned_reason = rejection_reason.strip()
@@ -753,8 +765,14 @@ def reject_invoice_transaction(
                 details={"current_status": invoice.status},
             )
 
+        assert_expected_updated_at(
+            invoice,
+            expected_updated_at,
+            action_label="rejecting",
+        )
+
         previous_status = invoice.status
-        now = utc_now()
+        now = advance_monotonic_updated_at(invoice)
         invoice.status = InvoiceStatus.REJECTED.value
         invoice.rejection_reason = cleaned_reason
         invoice.reviewed_by = actor_label

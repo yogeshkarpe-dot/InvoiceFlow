@@ -1,3 +1,4 @@
+from datetime import datetime
 from typing import Any
 from uuid import UUID
 
@@ -10,12 +11,13 @@ from app.models.enums import (
     AuditActorType,
     DuplicateStatus,
     InvoiceStatus,
-    utc_now,
 )
 from app.models.invoice import Invoice
 from app.services.audit_service import record_audit_event
 from app.services.invoice_workflow import (
+    advance_monotonic_updated_at,
     apply_validation_and_duplicate_checks,
+    assert_expected_updated_at,
     load_invoice_for_workspace,
 )
 from app.services.workspace import workspace_conditions
@@ -55,6 +57,7 @@ def approve_invoice_transaction(
     notes: str | None = None,
     confirm_duplicate_override: bool = False,
     duplicate_override_reason: str | None = None,
+    expected_updated_at: datetime | None = None,
 ) -> Invoice:
     """Atomically revalidate and approve an invoice, handling repeated approvals safely."""
     try:
@@ -77,6 +80,12 @@ def approve_invoice_transaction(
                 message=f"Cannot approve invoice in status '{invoice.status}'.",
                 details={"current_status": invoice.status},
             )
+
+        assert_expected_updated_at(
+            invoice,
+            expected_updated_at,
+            action_label="approving",
+        )
 
         # Always revalidate current/edited values deterministically inside the lock before approval.
         val_outcome, _ = apply_validation_and_duplicate_checks(db, invoice)
@@ -106,7 +115,7 @@ def approve_invoice_transaction(
                 details={"duplicate_status": invoice.duplicate_status},
             )
 
-        now = utc_now()
+        now = advance_monotonic_updated_at(invoice)
         note_parts = [
             part.strip() for part in (notes, cleaned_override_reason) if part and part.strip()
         ]

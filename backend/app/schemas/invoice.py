@@ -198,10 +198,12 @@ class InvoiceApproveRequest(BaseModel):
     notes: str | None = Field(default=None, max_length=2000)
     confirm_duplicate_override: bool = False
     duplicate_override_reason: str | None = Field(default=None, max_length=2000)
+    expected_updated_at: datetime | None = None
 
 
 class InvoiceRejectRequest(BaseModel):
     rejection_reason: str = Field(min_length=5, max_length=2000)
+    expected_updated_at: datetime | None = None
 
     @field_validator("rejection_reason", mode="before")
     @classmethod

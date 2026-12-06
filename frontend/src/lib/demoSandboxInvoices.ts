@@ -4,12 +4,15 @@ import { readDemoSandboxState, type DemoSandboxState } from "@/lib/demoSandboxDa
 import { workspaceCache } from "@/lib/workspaceCache";
 import type {
   AuditEventResponse,
+  DuplicateMatchResponse,
   DuplicateStatus,
   ExtractionResponse,
+  InvoiceApproveRequest,
   InvoiceDetailResponse,
   InvoiceLineItemResponse,
   InvoiceListQuery,
   InvoiceListResponse,
+  InvoiceRejectRequest,
   InvoiceSortBy,
   InvoiceStatus,
   InvoiceSummaryItem,
@@ -229,7 +232,110 @@ export function applyDemoSandboxToInvoiceList(
 }
 
 function normalizeDuplicateKeyPart(value: string | null | undefined): string {
-  return (value ?? "").trim().replace(/\s+/g, " ").toLowerCase();
+  return (value ?? "")
+    .trim()
+    .replace(/[^a-zA-Z0-9]+/g, "")
+    .toLowerCase();
+}
+
+function isWithinDays(leftDate: string | null | undefined, rightDate: string | null | undefined, maxDays: number): boolean {
+  if (!leftDate || !rightDate) return false;
+  const a = Date.parse(leftDate.slice(0, 10) + "T00:00:00Z");
+  const b = Date.parse(rightDate.slice(0, 10) + "T00:00:00Z");
+  if (Number.isNaN(a) || Number.isNaN(b)) return false;
+  return Math.abs(a - b) <= maxDays * 86_400_000;
+}
+
+function computeDemoSandboxDuplicatesForExtraction(
+  extraction: ExtractionResponse,
+  existingAdded: InvoiceSummaryItem[],
+  extractedDetailsById: Record<string, InvoiceDetailResponse>,
+): { status: DuplicateStatus; details: DuplicateMatchResponse[] } {
+  if (extraction.duplicate_status !== "none") {
+    return {
+      status: extraction.duplicate_status,
+      details: extraction.duplicate_details,
+    };
+  }
+
+  const targetVendor = normalizeDuplicateKeyPart(extraction.extracted_data.vendor_name);
+  const targetNumber = normalizeDuplicateKeyPart(extraction.extracted_data.invoice_number);
+  const targetTotal = tryParseScaledDecimal(extraction.extracted_data.total_amount, 2);
+  const targetDate = extraction.extracted_data.invoice_date;
+  const targetSha = extraction.metadata.file_sha256;
+
+  // Gather active non-rejected candidates already present in visitor sandbox + cached base demo list
+  const candidateMap = new Map<string, InvoiceSummaryItem>();
+  for (const cacheKey of workspaceCache.keys()) {
+    if (!cacheKey.startsWith("demo:invoices:")) continue;
+    const cached = workspaceCache.get<{ response?: InvoiceListResponse }>(cacheKey);
+    for (const item of cached?.response?.items ?? []) {
+      if (item.id !== extraction.invoice_id && item.status !== "rejected") {
+        candidateMap.set(item.id, item);
+      }
+    }
+  }
+  for (const item of existingAdded) {
+    if (item.id !== extraction.invoice_id && item.status !== "rejected") {
+      candidateMap.set(item.id, item);
+    }
+  }
+
+  const matches: DuplicateMatchResponse[] = [];
+  for (const cand of candidateMap.values()) {
+    const candDetail = extractedDetailsById[cand.id];
+    const candSha = candDetail?.file_sha256;
+    if (targetSha && candSha && candSha === targetSha) {
+      matches.push({
+        matched_invoice_id: cand.id,
+        matched_invoice_number: cand.invoice_number,
+        matched_vendor_name: cand.vendor_name,
+        signal_type: "exact_file_duplicate",
+        severity: "high",
+        reason: "Exact SHA-256 file hash matches an existing active invoice in Demo Sandbox.",
+      });
+      continue;
+    }
+
+    const candVendor = normalizeDuplicateKeyPart(cand.vendor_name);
+    const candNumber = normalizeDuplicateKeyPart(cand.invoice_number);
+    if (targetVendor && targetNumber && candVendor === targetVendor && candNumber === targetNumber) {
+      matches.push({
+        matched_invoice_id: cand.id,
+        matched_invoice_number: cand.invoice_number,
+        matched_vendor_name: cand.vendor_name,
+        signal_type: "vendor_invoice_number_duplicate",
+        severity: "high",
+        reason: "Normalized vendor and invoice identifier match an existing active invoice.",
+      });
+      continue;
+    }
+
+    const candTotal = tryParseScaledDecimal(cand.total_amount, 2);
+    if (
+      targetVendor &&
+      candVendor === targetVendor &&
+      targetTotal !== null &&
+      candTotal !== null &&
+      targetTotal === candTotal &&
+      isWithinDays(targetDate, cand.invoice_date, 3)
+    ) {
+      matches.push({
+        matched_invoice_id: cand.id,
+        matched_invoice_number: cand.invoice_number,
+        matched_vendor_name: cand.vendor_name,
+        signal_type: "near_duplicate",
+        severity: "medium",
+        reason: `Same vendor, identical total (${extraction.extracted_data.total_amount}), and invoice date within ±3 days.`,
+      });
+    }
+  }
+
+  matches.sort((a, b) => (a.severity === "high" ? 0 : 1) - (b.severity === "high" ? 0 : 1));
+  return {
+    status: matches.length > 0 ? "potential_duplicate" : "none",
+    details: matches,
+  };
 }
 
 /**
@@ -247,22 +353,13 @@ export function recordDemoSandboxExtraction(
     (item) => !deletedSet.has(item.id) && item.id !== extraction.invoice_id,
   );
 
-  const targetVendor = normalizeDuplicateKeyPart(extraction.extracted_data.vendor_name);
-  const targetNumber = normalizeDuplicateKeyPart(extraction.extracted_data.invoice_number);
-  const hasSessionDuplicate =
-    Boolean(targetVendor && targetNumber) &&
-    existingAdded.some(
-      (item) =>
-        normalizeDuplicateKeyPart(item.vendor_name) === targetVendor &&
-        normalizeDuplicateKeyPart(item.invoice_number) === targetNumber,
-    );
-
-  const duplicateStatus: DuplicateStatus =
-    extraction.duplicate_status !== "none"
-      ? extraction.duplicate_status
-      : hasSessionDuplicate
-        ? "potential_duplicate"
-        : "none";
+  const dupComputed = computeDemoSandboxDuplicatesForExtraction(
+    extraction,
+    existingAdded,
+    current.extractedDetailsById ?? {},
+  );
+  const duplicateStatus = dupComputed.status;
+  const duplicateDetails = dupComputed.details;
 
   const summaryItem: InvoiceSummaryItem = {
     id: extraction.invoice_id,
@@ -336,8 +433,8 @@ export function recordDemoSandboxExtraction(
     validation_status: extraction.validation_status,
     validation_issues: extraction.validation_issues,
     duplicate_status: duplicateStatus,
-    duplicate_of_invoice_id: null,
-    duplicate_details: extraction.duplicate_details,
+    duplicate_of_invoice_id: duplicateDetails[0]?.matched_invoice_id ?? null,
+    duplicate_details: duplicateDetails,
     review_notes: null,
     rejection_reason: null,
     reviewed_by: null,
@@ -558,16 +655,10 @@ function buildSimulatedUpdatedDetail(
   return { updated, changedCount: Object.keys(changedFields).length };
 }
 
-/**
- * Records a simulated correction in Public Demo visitor sessionStorage, syncing detail, list,
- * and dashboard views cleanly without mutating backend PostgreSQL rows.
- */
-export function recordDemoSandboxCorrection(
+function persistUpdatedDemoDetail(
   baseDetail: InvoiceDetailResponse,
-  payload: InvoiceUpdateRequest,
-  validateResp: SandboxValidateResponse,
+  updated: InvoiceDetailResponse,
 ): InvoiceDetailResponse {
-  const { updated } = buildSimulatedUpdatedDetail(baseDetail, payload, validateResp);
   const current: DemoSandboxState = readDemoSandboxState() ?? {};
 
   const isVisitorAdded = Boolean(current.extractedDetailsById?.[baseDetail.id]);
@@ -578,7 +669,7 @@ export function recordDemoSandboxCorrection(
 
   const updatedSummaryFields = {
     status: updated.status,
-    vendor_name: updated.vendor_name_extracted,
+    vendor_name: updated.vendor_name_extracted ?? updated.vendor?.name ?? null,
     invoice_number: updated.invoice_number,
     invoice_date: updated.invoice_date,
     due_date: updated.due_date,
@@ -635,4 +726,135 @@ export function recordDemoSandboxCorrection(
 
   workspaceCache.invalidatePrefix("demo:");
   return updated;
+}
+
+/**
+ * Records a simulated correction in Public Demo visitor sessionStorage, syncing detail, list,
+ * and dashboard views cleanly without mutating backend PostgreSQL rows.
+ */
+export function recordDemoSandboxCorrection(
+  baseDetail: InvoiceDetailResponse,
+  payload: InvoiceUpdateRequest,
+  validateResp: SandboxValidateResponse,
+): InvoiceDetailResponse {
+  const { updated } = buildSimulatedUpdatedDetail(baseDetail, payload, validateResp);
+  return persistUpdatedDemoDetail(baseDetail, updated);
+}
+
+/**
+ * Executes a simulated approval or permanent rejection strictly inside the visitor's Demo Sandbox
+ * sessionStorage using identical domain validation and duplicate override rules.
+ */
+export function recordDemoSandboxDecision(
+  baseDetail: InvoiceDetailResponse,
+  decision:
+    | { action: "approve"; payload: InvoiceApproveRequest }
+    | { action: "reject"; payload: InvoiceRejectRequest },
+): InvoiceDetailResponse {
+  const nowIso = new Date().toISOString();
+
+  if (decision.action === "approve") {
+    if (baseDetail.status === "approved") {
+      return baseDetail;
+    }
+    if (baseDetail.status !== "needs_review") {
+      throw new Error(`Cannot approve invoice in status '${baseDetail.status}'.`);
+    }
+    const hasBlockingErrors =
+      baseDetail.validation_status === "failed" ||
+      baseDetail.validation_issues.some((issue) => issue.severity === "error");
+    if (hasBlockingErrors) {
+      throw new Error("Cannot approve invoice while deterministic validation has errors.");
+    }
+    const cleanedOverrideReason = (decision.payload.duplicate_override_reason ?? "").trim();
+    if (
+      baseDetail.duplicate_status === "potential_duplicate" &&
+      (!decision.payload.confirm_duplicate_override || cleanedOverrideReason.length < 5)
+    ) {
+      throw new Error(
+        "Potential duplicate invoice requires explicit confirmation and an override reason of at least 5 characters.",
+      );
+    }
+
+    const noteParts = [decision.payload.notes?.trim(), cleanedOverrideReason].filter(
+      (part): part is string => Boolean(part && part.length > 0),
+    );
+    const mergedNotes =
+      noteParts.length > 0 ? noteParts.join(" | ") : baseDetail.review_notes;
+    const metadata: Record<string, unknown> = {
+      previous_status: baseDetail.status,
+      new_status: "approved",
+      validation_status: baseDetail.validation_status,
+      duplicate_status: baseDetail.duplicate_status,
+      simulated_sandbox: true,
+    };
+    if (cleanedOverrideReason) {
+      metadata.duplicate_override_reason = cleanedOverrideReason;
+    }
+    if (decision.payload.notes?.trim()) {
+      metadata.notes = decision.payload.notes.trim();
+    }
+
+    const approvedEvent: AuditEventResponse = {
+      id: `${baseDetail.id}-ev-app-${Date.now()}`,
+      invoice_id: baseDetail.id,
+      event_type: "invoice.approved",
+      actor_type: "demo_visitor",
+      actor_label: "Public Demo Visitor (Sandbox)",
+      summary:
+        `Simulated approval of ${baseDetail.invoice_number ?? baseDetail.id}` +
+        (cleanedOverrideReason ? " with duplicate override." : "."),
+      metadata_json: metadata,
+      created_at: nowIso,
+    };
+
+    const updated: InvoiceDetailResponse = {
+      ...baseDetail,
+      status: "approved",
+      status_label: STATUS_LABELS.approved,
+      review_notes: mergedNotes,
+      reviewed_by: "Public Demo Visitor (Simulated)",
+      reviewed_at: nowIso,
+      updated_at: nowIso,
+      audit_events: [approvedEvent, ...baseDetail.audit_events],
+    };
+    return persistUpdatedDemoDetail(baseDetail, updated);
+  }
+
+  // Rejection flow
+  if (baseDetail.status !== "needs_review" && baseDetail.status !== "failed") {
+    throw new Error(`Cannot reject invoice in status '${baseDetail.status}'.`);
+  }
+  const cleanedRejectReason = decision.payload.rejection_reason.trim();
+  if (cleanedRejectReason.length < 5) {
+    throw new Error("rejection_reason must contain at least 5 characters.");
+  }
+
+  const rejectedEvent: AuditEventResponse = {
+    id: `${baseDetail.id}-ev-rej-${Date.now()}`,
+    invoice_id: baseDetail.id,
+    event_type: "invoice.rejected",
+    actor_type: "demo_visitor",
+    actor_label: "Public Demo Visitor (Sandbox)",
+    summary: `Simulated rejection of ${baseDetail.invoice_number ?? baseDetail.id}.`,
+    metadata_json: {
+      previous_status: baseDetail.status,
+      new_status: "rejected",
+      rejection_reason: cleanedRejectReason,
+      simulated_sandbox: true,
+    },
+    created_at: nowIso,
+  };
+
+  const updated: InvoiceDetailResponse = {
+    ...baseDetail,
+    status: "rejected",
+    status_label: STATUS_LABELS.rejected,
+    rejection_reason: cleanedRejectReason,
+    reviewed_by: "Public Demo Visitor (Simulated)",
+    reviewed_at: nowIso,
+    updated_at: nowIso,
+    audit_events: [rejectedEvent, ...baseDetail.audit_events],
+  };
+  return persistUpdatedDemoDetail(baseDetail, updated);
 }

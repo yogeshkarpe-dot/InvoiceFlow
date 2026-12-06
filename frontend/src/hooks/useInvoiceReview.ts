@@ -9,6 +9,7 @@ import {
   applyDemoSandboxToInvoiceDetail,
   getDemoSandboxExtractedDetail,
   recordDemoSandboxCorrection,
+  recordDemoSandboxDecision,
 } from "@/lib/demoSandboxInvoices";
 import {
   buildDraftFromDetail,
@@ -22,11 +23,17 @@ import {
 import { workspaceCache } from "@/lib/workspaceCache";
 import { validateDemoSandbox } from "@/services/demoApi";
 import {
+  approveInvoice,
   getInvoiceDetail,
+  rejectInvoice,
   revalidateInvoice,
   updateInvoice,
 } from "@/services/invoicesApi";
-import type { InvoiceDetailResponse, WorkspaceMode } from "@/types/api";
+import type {
+  InvoiceApproveRequest,
+  InvoiceDetailResponse,
+  WorkspaceMode,
+} from "@/types/api";
 
 export interface ConcurrencyConflictState {
   message: string;
@@ -42,8 +49,10 @@ export interface UseInvoiceReviewResult {
   isSlowWake: boolean;
   isSaving: boolean;
   isRevalidating: boolean;
+  isSubmittingDecision: boolean;
   loadError: ApiClientError | Error | null;
   saveError: string | null;
+  decisionError: string | null;
   concurrencyConflict: ConcurrencyConflictState | null;
   staleServerUpdated: boolean;
   validationErrors: ReviewFormValidationResult;
@@ -53,10 +62,13 @@ export interface UseInvoiceReviewResult {
   setDraft: React.Dispatch<React.SetStateAction<InvoiceReviewFormDraft | null>>;
   saveCorrections: () => Promise<boolean>;
   revalidateNow: () => Promise<void>;
+  approveInvoiceNow: (payload?: Omit<InvoiceApproveRequest, "expected_updated_at">) => Promise<boolean>;
+  rejectInvoiceNow: (rejectionReason: string) => Promise<boolean>;
   discardChanges: () => void;
   reloadFromServer: () => void;
   syncBaselineKeepEdits: () => Promise<void>;
   clearSaveError: () => void;
+  clearDecisionError: () => void;
 }
 
 const EMPTY_VALIDATION: ReviewFormValidationResult = {
@@ -83,11 +95,13 @@ interface ReviewReducerState {
   baselineKey: string;
   loadError: ApiClientError | Error | null;
   saveError: string | null;
+  decisionError: string | null;
   conflict: ConcurrencyConflictState | null;
   validation: ReviewFormValidationResult;
   isSlowWake: boolean;
   isSaving: boolean;
   isRevalidating: boolean;
+  isSubmittingDecision: boolean;
   refreshNonce: number;
 }
 
@@ -107,7 +121,11 @@ type ReviewAction =
   | { type: "DISCARD_CHANGES"; scope: string }
   | { type: "RELOAD"; scope: string }
   | { type: "SYNC_BASELINE"; scope: string; invoice: InvoiceDetailResponse }
-  | { type: "CLEAR_SAVE_ERROR"; scope: string };
+  | { type: "CLEAR_SAVE_ERROR"; scope: string }
+  | { type: "DECISION_START"; scope: string }
+  | { type: "DECISION_SUCCESS"; scope: string; invoice: InvoiceDetailResponse }
+  | { type: "DECISION_ERROR"; scope: string; message: string; canonicalInvoice?: InvoiceDetailResponse }
+  | { type: "CLEAR_DECISION_ERROR"; scope: string };
 
 function createInitialScopeState(
   scope: string,
@@ -121,11 +139,13 @@ function createInitialScopeState(
     baselineKey: cached ? `${cached.id}:${cached.updated_at}` : "",
     loadError: null,
     saveError: null,
+    decisionError: null,
     conflict: null,
     validation: EMPTY_VALIDATION,
     isSlowWake: false,
     isSaving: false,
     isRevalidating: false,
+    isSubmittingDecision: false,
     refreshNonce,
   };
 }
@@ -255,6 +275,45 @@ function reviewReducer(state: ReviewReducerState, action: ReviewAction): ReviewR
       };
     case "CLEAR_SAVE_ERROR":
       return { ...state, saveError: null };
+    case "DECISION_START":
+      return { ...state, isSubmittingDecision: true, decisionError: null };
+    case "DECISION_SUCCESS": {
+      const nextKey = `${action.invoice.id}:${action.invoice.updated_at}`;
+      return {
+        ...state,
+        isSubmittingDecision: false,
+        isSlowWake: false,
+        invoice: action.invoice,
+        draft: buildDraftFromDetail(action.invoice),
+        baselineKey: nextKey,
+        validation: EMPTY_VALIDATION,
+        saveError: null,
+        decisionError: null,
+        conflict: null,
+      };
+    }
+    case "DECISION_ERROR": {
+      if (action.canonicalInvoice) {
+        const nextKey = `${action.canonicalInvoice.id}:${action.canonicalInvoice.updated_at}`;
+        return {
+          ...state,
+          isSubmittingDecision: false,
+          isSlowWake: false,
+          invoice: action.canonicalInvoice,
+          draft: buildDraftFromDetail(action.canonicalInvoice),
+          baselineKey: nextKey,
+          decisionError: action.message,
+        };
+      }
+      return {
+        ...state,
+        isSubmittingDecision: false,
+        isSlowWake: false,
+        decisionError: action.message,
+      };
+    }
+    case "CLEAR_DECISION_ERROR":
+      return { ...state, decisionError: null };
     default:
       return state;
   }
@@ -290,6 +349,7 @@ export function useInvoiceReview(invoiceId: string | undefined): UseInvoiceRevie
   }
 
   const saveInFlightRef = React.useRef(false);
+  const decisionInFlightRef = React.useRef(false);
   const mountedRef = React.useRef(true);
 
   React.useEffect(() => {
@@ -601,6 +661,262 @@ export function useInvoiceReview(invoiceId: string | undefined): UseInvoiceRevie
     dispatch({ type: "CLEAR_SAVE_ERROR", scope: scopeIdentity });
   }, [scopeIdentity]);
 
+  const clearDecisionError = React.useCallback(() => {
+    dispatch({ type: "CLEAR_DECISION_ERROR", scope: scopeIdentity });
+  }, [scopeIdentity]);
+
+  const invalidateUserRelatedCachesAfterDecision = React.useCallback(() => {
+    if (!userId) return;
+    workspaceCache.invalidatePrefix(`user:${userId}:invoices:`);
+    workspaceCache.invalidatePrefix(`user:${userId}:dashboard:`);
+    for (const key of workspaceCache.keys()) {
+      if (
+        key.startsWith(`user:${userId}:invoice-detail:`) &&
+        key !== cacheKey
+      ) {
+        workspaceCache.delete(key);
+      }
+    }
+  }, [cacheKey, userId]);
+
+  const approveInvoiceNow = React.useCallback(
+    async (
+      payload: Omit<InvoiceApproveRequest, "expected_updated_at"> = {},
+    ): Promise<boolean> => {
+      if (
+        !invoiceId ||
+        !currentInvoice ||
+        decisionInFlightRef.current ||
+        saveInFlightRef.current
+      ) {
+        return false;
+      }
+
+      if (isDirtyRef.current) {
+        dispatch({
+          type: "DECISION_ERROR",
+          scope: scopeIdentity,
+          message:
+            "Save Changes first so deterministic validation verifies your edits before approval.",
+        });
+        return false;
+      }
+
+      decisionInFlightRef.current = true;
+      dispatch({ type: "DECISION_START", scope: scopeIdentity });
+
+      try {
+        if (mode === "demo") {
+          const updatedDemo = recordDemoSandboxDecision(currentInvoice, {
+            action: "approve",
+            payload,
+          });
+          if (cacheKey) workspaceCache.set(cacheKey, updatedDemo);
+          dispatch({
+            type: "DECISION_SUCCESS",
+            scope: scopeIdentity,
+            invoice: updatedDemo,
+          });
+          toast({
+            tone: "success",
+            title: "Simulated Demo Approval",
+            description: `${updatedDemo.invoice_number ?? updatedDemo.original_filename} marked Approved in browser Demo Sandbox (no database write).`,
+          });
+          return true;
+        }
+
+        const updated = await approveInvoice(
+          invoiceId,
+          {
+            ...payload,
+            expected_updated_at: currentInvoice.updated_at,
+          },
+          {
+            onSlowRequest: () => {
+              if (mountedRef.current) {
+                dispatch({ type: "SET_SLOW_WAKE", scope: scopeIdentity, value: true });
+              }
+            },
+          },
+        );
+        if (!mountedRef.current) return false;
+        if (cacheKey) workspaceCache.set(cacheKey, updated);
+        invalidateUserRelatedCachesAfterDecision();
+        dispatch({
+          type: "DECISION_SUCCESS",
+          scope: scopeIdentity,
+          invoice: updated,
+        });
+        toast({
+          tone: "success",
+          title: "Invoice approved",
+          description: `${updated.invoice_number ?? updated.original_filename} is now locked in Approved state.`,
+        });
+        return true;
+      } catch (err: unknown) {
+        if (!mountedRef.current) return false;
+        let canonical: InvoiceDetailResponse | undefined;
+        if (
+          mode === "user" &&
+          err instanceof ApiClientError &&
+          err.status === 409
+        ) {
+          try {
+            canonical = await getInvoiceDetail("user", invoiceId);
+            if (cacheKey) workspaceCache.set(cacheKey, canonical);
+            invalidateUserRelatedCachesAfterDecision();
+          } catch {
+            // Preserve backend conflict error message even if canonical refresh fails.
+          }
+        }
+        const message =
+          err instanceof Error ? err.message : "Unable to approve invoice.";
+        if (!mountedRef.current) return false;
+        dispatch({
+          type: "DECISION_ERROR",
+          scope: scopeIdentity,
+          message,
+          canonicalInvoice: canonical,
+        });
+        toast({
+          tone: "error",
+          title: "Approval blocked",
+          description: message,
+        });
+        return false;
+      } finally {
+        decisionInFlightRef.current = false;
+      }
+    },
+    [
+      cacheKey,
+      currentInvoice,
+      invalidateUserRelatedCachesAfterDecision,
+      invoiceId,
+      mode,
+      scopeIdentity,
+      toast,
+    ],
+  );
+
+  const rejectInvoiceNow = React.useCallback(
+    async (rejectionReason: string): Promise<boolean> => {
+      if (
+        !invoiceId ||
+        !currentInvoice ||
+        decisionInFlightRef.current ||
+        saveInFlightRef.current
+      ) {
+        return false;
+      }
+
+      const cleaned = rejectionReason.trim();
+      if (cleaned.length < 5) {
+        dispatch({
+          type: "DECISION_ERROR",
+          scope: scopeIdentity,
+          message: "Rejection reason must contain at least 5 characters.",
+        });
+        return false;
+      }
+
+      decisionInFlightRef.current = true;
+      dispatch({ type: "DECISION_START", scope: scopeIdentity });
+
+      try {
+        if (mode === "demo") {
+          const updatedDemo = recordDemoSandboxDecision(currentInvoice, {
+            action: "reject",
+            payload: { rejection_reason: cleaned },
+          });
+          if (cacheKey) workspaceCache.set(cacheKey, updatedDemo);
+          dispatch({
+            type: "DECISION_SUCCESS",
+            scope: scopeIdentity,
+            invoice: updatedDemo,
+          });
+          toast({
+            tone: "info",
+            title: "Simulated Demo Rejection",
+            description: `${updatedDemo.invoice_number ?? updatedDemo.original_filename} locked as Rejected in browser Demo Sandbox.`,
+          });
+          return true;
+        }
+
+        const updated = await rejectInvoice(
+          invoiceId,
+          {
+            rejection_reason: cleaned,
+            expected_updated_at: currentInvoice.updated_at,
+          },
+          {
+            onSlowRequest: () => {
+              if (mountedRef.current) {
+                dispatch({ type: "SET_SLOW_WAKE", scope: scopeIdentity, value: true });
+              }
+            },
+          },
+        );
+        if (!mountedRef.current) return false;
+        if (cacheKey) workspaceCache.set(cacheKey, updated);
+        invalidateUserRelatedCachesAfterDecision();
+        dispatch({
+          type: "DECISION_SUCCESS",
+          scope: scopeIdentity,
+          invoice: updated,
+        });
+        toast({
+          tone: "info",
+          title: "Invoice rejected",
+          description: `${updated.invoice_number ?? updated.original_filename} has been permanently locked as Rejected.`,
+        });
+        return true;
+      } catch (err: unknown) {
+        if (!mountedRef.current) return false;
+        let canonical: InvoiceDetailResponse | undefined;
+        if (
+          mode === "user" &&
+          err instanceof ApiClientError &&
+          err.status === 409
+        ) {
+          try {
+            canonical = await getInvoiceDetail("user", invoiceId);
+            if (cacheKey) workspaceCache.set(cacheKey, canonical);
+            invalidateUserRelatedCachesAfterDecision();
+          } catch {
+            // Preserve server rejection error message cleanly.
+          }
+        }
+        const message =
+          err instanceof Error ? err.message : "Unable to reject invoice.";
+        if (!mountedRef.current) return false;
+        dispatch({
+          type: "DECISION_ERROR",
+          scope: scopeIdentity,
+          message,
+          canonicalInvoice: canonical,
+        });
+        toast({
+          tone: "error",
+          title: "Rejection failed",
+          description: message,
+        });
+        return false;
+      } finally {
+        decisionInFlightRef.current = false;
+      }
+    },
+    [
+      cacheKey,
+      currentInvoice,
+      invalidateUserRelatedCachesAfterDecision,
+      invoiceId,
+      mode,
+      scopeIdentity,
+      toast,
+    ],
+  );
+
   return {
     mode,
     userId,
@@ -610,8 +926,11 @@ export function useInvoiceReview(invoiceId: string | undefined): UseInvoiceRevie
     isSlowWake: state.scope === scopeIdentity ? state.isSlowWake : false,
     isSaving: state.scope === scopeIdentity ? state.isSaving : false,
     isRevalidating: state.scope === scopeIdentity ? state.isRevalidating : false,
+    isSubmittingDecision:
+      state.scope === scopeIdentity ? state.isSubmittingDecision : false,
     loadError: currentLoadError,
     saveError: state.scope === scopeIdentity ? state.saveError : null,
+    decisionError: state.scope === scopeIdentity ? state.decisionError : null,
     concurrencyConflict: state.scope === scopeIdentity ? state.conflict : null,
     staleServerUpdated,
     validationErrors: state.scope === scopeIdentity ? state.validation : EMPTY_VALIDATION,
@@ -621,10 +940,13 @@ export function useInvoiceReview(invoiceId: string | undefined): UseInvoiceRevie
     setDraft,
     saveCorrections,
     revalidateNow,
+    approveInvoiceNow,
+    rejectInvoiceNow,
     discardChanges,
     reloadFromServer,
     syncBaselineKeepEdits,
     clearSaveError,
+    clearDecisionError,
   };
 }
 

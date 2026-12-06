@@ -1,13 +1,16 @@
 import * as React from "react";
 import {
   ArrowLeft,
+  CheckCircle2,
   ChevronDown,
   ChevronUp,
   Clock,
   RefreshCw,
   RotateCcw,
   Save,
+  ShieldAlert,
   ShieldCheck,
+  XCircle,
 } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
 
@@ -19,6 +22,11 @@ import {
 import { InvoiceDocumentViewer } from "@/components/review/InvoiceDocumentViewer";
 import { ReviewStepHeader } from "@/components/review/ReviewStepHeader";
 import { ValidationIssuesPanel } from "@/components/review/ValidationIssuesPanel";
+import {
+  ApproveInvoiceDialog,
+  DuplicateOverrideDialog,
+  RejectInvoiceDialog,
+} from "@/components/review/WorkflowDecisionModals";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -34,6 +42,7 @@ import {
 import { ErrorState } from "@/components/ui/error-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useInvoiceDocument } from "@/hooks/useInvoiceDocument";
 import { useInvoiceReview } from "@/hooks/useInvoiceReview";
 import { useUnsavedNavigationGuard } from "@/hooks/useUnsavedNavigationGuard";
@@ -46,6 +55,10 @@ import {
   type EditableLineItemDraft,
   type InvoiceReviewFormDraft,
 } from "@/lib/invoiceReviewForm";
+import {
+  evaluateApprovalEligibility,
+  resolveValidationFieldTarget,
+} from "@/lib/invoiceWorkflow";
 import { cn } from "@/lib/utils";
 
 type MobileViewMode = WorkbenchSubTab | "document";
@@ -56,15 +69,76 @@ export function InvoiceReviewPage() {
 
   const review = useInvoiceReview(id);
   const docState = useInvoiceDocument(review.invoice, review.mode, review.userId);
-  const navGuard = useUnsavedNavigationGuard(review.isDirty && !review.isSaving);
+  const navGuard = useUnsavedNavigationGuard(
+    review.isDirty && !review.isSaving && !review.isSubmittingDecision,
+  );
 
   const [desktopTab, setDesktopTab] = React.useState<WorkbenchSubTab>("fields");
   const [mobileView, setMobileView] = React.useState<MobileViewMode>("fields");
   const [tabletDocExpanded, setTabletDocExpanded] = React.useState(false);
   const [discardDialogOpen, setDiscardDialogOpen] = React.useState(false);
+  const [approveDialogOpen, setApproveDialogOpen] = React.useState(false);
+  const [duplicateOverrideDialogOpen, setDuplicateOverrideDialogOpen] = React.useState(false);
+  const [rejectDialogOpen, setRejectDialogOpen] = React.useState(false);
 
   const invoice = review.invoice;
   const draft = review.draft;
+
+  const approvalEligibility = React.useMemo(
+    () =>
+      invoice
+        ? evaluateApprovalEligibility({
+            invoice,
+            isDirty: review.isDirty,
+            mode: review.mode,
+            hasUser: Boolean(review.userId),
+          })
+        : {
+            canApprove: false,
+            canReject: false,
+            requiresDuplicateOverride: false,
+            blockCode: null,
+            blockReason: null,
+          },
+    [invoice, review.isDirty, review.mode, review.userId],
+  );
+
+  const handleJumpToField = React.useCallback((field: string) => {
+    setDesktopTab("fields");
+    setMobileView("fields");
+    const target = resolveValidationFieldTarget(field);
+    window.requestAnimationFrame(() => {
+      const element = target.domId
+        ? document.getElementById(target.domId)
+        : target.dataAttrField
+          ? document.querySelector<HTMLElement>(
+              `[data-validation-field="${target.dataAttrField}"]`,
+            )
+          : null;
+      if (element) {
+        element.scrollIntoView?.({ behavior: "smooth", block: "center" });
+        if (typeof element.focus === "function") {
+          element.focus();
+        }
+      }
+    });
+  }, []);
+
+  const handleOpenApproveFlow = React.useCallback(() => {
+    if (!approvalEligibility.canApprove) return;
+    review.clearDecisionError();
+    if (approvalEligibility.requiresDuplicateOverride) {
+      setDuplicateOverrideDialogOpen(true);
+    } else {
+      setApproveDialogOpen(true);
+    }
+  }, [approvalEligibility.canApprove, approvalEligibility.requiresDuplicateOverride, review]);
+
+  const handleOpenRejectFlow = React.useCallback(() => {
+    if (!approvalEligibility.canReject) return;
+    review.clearDecisionError();
+    setRejectDialogOpen(true);
+  }, [approvalEligibility.canReject, review]);
 
   // Keep shell header synchronized cleanly with active invoice without clobbering edits
   React.useEffect(() => {
@@ -302,7 +376,11 @@ export function InvoiceReviewPage() {
       </div>
 
       {/* Direction 3 Warm Advisory 3-Step Header */}
-      <ReviewStepHeader invoice={invoice} isDirty={review.isDirty} />
+      <ReviewStepHeader
+        invoice={invoice}
+        isDirty={review.isDirty}
+        canApprove={approvalEligibility.canApprove}
+      />
 
       {review.isSlowWake && (
         <Alert variant="info" hideIcon>
@@ -415,7 +493,16 @@ export function InvoiceReviewPage() {
           )}
         >
           <Card className="p-4 sm:p-5 space-y-4 shadow-[var(--shadow-card)]">
-            <ValidationIssuesPanel invoice={invoice} />
+            <ValidationIssuesPanel
+              invoice={invoice}
+              mode={review.mode}
+              isDirty={review.isDirty}
+              isEditable={review.isEditable}
+              approvalEligibility={approvalEligibility}
+              onJumpToField={handleJumpToField}
+              onOpenApprove={handleOpenApproveFlow}
+              onOpenReject={handleOpenRejectFlow}
+            />
 
             {/* Background newer server change notice while user has unsaved edits */}
             {review.staleServerUpdated && !review.concurrencyConflict && (
@@ -504,57 +591,134 @@ export function InvoiceReviewPage() {
               onApplyLineSumToSubtotal={handleApplyLineSumToSubtotal}
             />
 
-            {/* Sticky / Pinned Action Footer Bar */}
-            <div className="sticky bottom-16 z-10 rounded-[var(--radius-sm)] border border-border-default bg-bg-muted p-3 md:bottom-0 lg:static">
+            {/* Action Footer Bar (inline on mobile to prevent occluding workbench cards; sticky on tablet md) */}
+            <div className="rounded-[var(--radius-sm)] border border-border-default bg-bg-muted p-3 md:sticky md:bottom-0 md:z-10 lg:static">
               {review.isEditable ? (
-                <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Button
-                      type="button"
-                      variant="default"
-                      size="sm"
-                      disabled={review.isSaving || review.isRevalidating || !review.isDirty}
-                      onClick={() => void review.saveCorrections()}
-                    >
-                      <Save className="size-3.5" aria-hidden="true" />
-                      <span>
-                        {review.isSaving ? "Saving Corrections..." : "Save Changes"}
-                      </span>
-                    </Button>
+                <div className="space-y-2.5">
+                  <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Button
+                        type="button"
+                        variant="default"
+                        size="sm"
+                        disabled={
+                          review.isSaving ||
+                          review.isRevalidating ||
+                          review.isSubmittingDecision ||
+                          !review.isDirty
+                        }
+                        onClick={() => void review.saveCorrections()}
+                      >
+                        <Save className="size-3.5" aria-hidden="true" />
+                        <span>
+                          {review.isSaving ? "Saving Corrections..." : "Save Changes"}
+                        </span>
+                      </Button>
 
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      disabled={review.isSaving || review.isRevalidating}
-                      onClick={() => void review.revalidateNow()}
-                    >
-                      <RefreshCw
-                        className={cn(
-                          "size-3.5",
-                          review.isRevalidating && "animate-spin",
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        disabled={
+                          review.isSaving ||
+                          review.isRevalidating ||
+                          review.isSubmittingDecision
+                        }
+                        onClick={() => void review.revalidateNow()}
+                      >
+                        <RefreshCw
+                          className={cn(
+                            "size-3.5",
+                            review.isRevalidating && "animate-spin",
+                          )}
+                          aria-hidden="true"
+                        />
+                        <span>
+                          {review.isRevalidating ? "Validating..." : "Re-validate"}
+                        </span>
+                      </Button>
+
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        disabled={
+                          !review.isDirty ||
+                          review.isSaving ||
+                          review.isSubmittingDecision
+                        }
+                        onClick={() => setDiscardDialogOpen(true)}
+                      >
+                        <RotateCcw className="size-3.5" aria-hidden="true" />
+                        <span>Discard Changes</span>
+                      </Button>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2">
+                      {approvalEligibility.canReject && (
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          disabled={
+                            review.isSaving ||
+                            review.isRevalidating ||
+                            review.isSubmittingDecision
+                          }
+                          onClick={handleOpenRejectFlow}
+                          className="border-status-danger-border text-status-danger-fg hover:bg-status-danger-bg hover:text-status-danger-fg"
+                        >
+                          <XCircle className="size-3.5" aria-hidden="true" />
+                          <span>Reject...</span>
+                        </Button>
+                      )}
+
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <span className="inline-flex">
+                            <Button
+                              type="button"
+                              variant="success"
+                              size="sm"
+                              disabled={
+                                !approvalEligibility.canApprove ||
+                                review.isSaving ||
+                                review.isRevalidating ||
+                                review.isSubmittingDecision
+                              }
+                              onClick={handleOpenApproveFlow}
+                            >
+                              {approvalEligibility.requiresDuplicateOverride ? (
+                                <ShieldAlert className="size-3.5" aria-hidden="true" />
+                              ) : (
+                                <CheckCircle2 className="size-3.5" aria-hidden="true" />
+                              )}
+                              <span>
+                                {approvalEligibility.requiresDuplicateOverride
+                                  ? "Approve with Override..."
+                                  : "Approve Invoice"}
+                              </span>
+                            </Button>
+                          </span>
+                        </TooltipTrigger>
+                        {!approvalEligibility.canApprove && approvalEligibility.blockReason && (
+                          <TooltipContent className="max-w-[280px]">
+                            {approvalEligibility.blockReason}
+                          </TooltipContent>
                         )}
-                        aria-hidden="true"
-                      />
-                      <span>
-                        {review.isRevalidating ? "Validating..." : "Re-validate"}
-                      </span>
-                    </Button>
-
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      disabled={!review.isDirty || review.isSaving}
-                      onClick={() => setDiscardDialogOpen(true)}
-                    >
-                      <RotateCcw className="size-3.5" aria-hidden="true" />
-                      <span>Discard Changes</span>
-                    </Button>
+                      </Tooltip>
+                    </div>
                   </div>
 
-                  <p className="text-[11px] text-text-secondary">
-                    Approval &amp; rejection controls unlock in Step 7.8.
+                  <p
+                    className="text-[11px] text-text-secondary"
+                    data-testid="approval-eligibility-note"
+                  >
+                    {!approvalEligibility.canApprove && approvalEligibility.blockReason
+                      ? approvalEligibility.blockReason
+                      : approvalEligibility.requiresDuplicateOverride
+                        ? "Accounting checks passed — duplicate override confirmation & justification required to approve."
+                        : "Validated cleanly • Explicit confirmation required to approve (does not execute payment)."}
                   </p>
                 </div>
               ) : (
@@ -634,6 +798,62 @@ export function InvoiceReviewPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {/* Standard Approval Confirmation Dialog (S-04e) */}
+      <ApproveInvoiceDialog
+        open={approveDialogOpen}
+        invoice={invoice}
+        mode={review.mode}
+        isSubmitting={review.isSubmittingDecision}
+        submitError={review.decisionError}
+        onOpenChange={(next) => {
+          if (!next) review.clearDecisionError();
+          setApproveDialogOpen(next);
+        }}
+        onConfirm={async (notes) => {
+          const ok = await review.approveInvoiceNow({ notes });
+          if (ok) setApproveDialogOpen(false);
+        }}
+      />
+
+      {/* Duplicate Override Approval Confirmation Dialog (M-02) */}
+      <DuplicateOverrideDialog
+        open={duplicateOverrideDialogOpen}
+        invoice={invoice}
+        mode={review.mode}
+        isSubmitting={review.isSubmittingDecision}
+        submitError={review.decisionError}
+        onOpenChange={(next) => {
+          if (!next) review.clearDecisionError();
+          setDuplicateOverrideDialogOpen(next);
+        }}
+        onConfirmOverride={async ({ duplicate_override_reason, notes }) => {
+          const ok = await review.approveInvoiceNow({
+            confirm_duplicate_override: true,
+            duplicate_override_reason,
+            notes,
+          });
+          if (ok) setDuplicateOverrideDialogOpen(false);
+        }}
+      />
+
+      {/* Permanent Rejection Dialog (M-03) */}
+      <RejectInvoiceDialog
+        open={rejectDialogOpen}
+        invoice={invoice}
+        mode={review.mode}
+        isDirty={review.isDirty}
+        isSubmitting={review.isSubmittingDecision}
+        submitError={review.decisionError}
+        onOpenChange={(next) => {
+          if (!next) review.clearDecisionError();
+          setRejectDialogOpen(next);
+        }}
+        onConfirmReject={async (rejectionReason) => {
+          const ok = await review.rejectInvoiceNow(rejectionReason);
+          if (ok) setRejectDialogOpen(false);
+        }}
+      />
     </div>
   );
 }

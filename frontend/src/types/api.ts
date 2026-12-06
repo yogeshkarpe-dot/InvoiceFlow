@@ -199,10 +199,12 @@ export interface InvoiceApproveRequest {
   notes?: string | null;
   confirm_duplicate_override?: boolean;
   duplicate_override_reason?: string | null;
+  expected_updated_at?: string | null;
 }
 
 export interface InvoiceRejectRequest {
   rejection_reason: string;
+  expected_updated_at?: string | null;
 }
 
 export interface InvoiceDetailResponse {
