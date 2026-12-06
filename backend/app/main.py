@@ -8,6 +8,7 @@ from app.api.routes import audit, auth, dashboard, demo, health, invoices
 from app.core.config import get_settings
 from app.core.errors import register_error_handlers
 from app.core.logging import configure_logging, request_logging_middleware
+from app.db.session import diagnose_db_health
 
 logger = logging.getLogger("invoiceflow.main")
 
@@ -16,11 +17,23 @@ logger = logging.getLogger("invoiceflow.main")
 async def lifespan(_: FastAPI):
     settings = get_settings()
     logger.info(
-        "Starting %s (env=%s, cors_origins=%s)",
+        "Starting %s (env=%s, db_target=%s, cors_origins=%s)",
         settings.APP_NAME,
         settings.APP_ENV,
+        settings.safe_database_target,
         settings.cors_origins_list,
     )
+    db_status, db_issue = diagnose_db_health()
+    if db_status == "ok":
+        logger.info("Database startup check passed (%s)", settings.safe_database_target)
+    else:
+        logger.warning(
+            "Database startup check reported %s (issue=%s) for %s. "
+            "Requests requiring persistence will fail until fixed.",
+            db_status,
+            db_issue,
+            settings.safe_database_target,
+        )
     yield
     logger.info("Shutting down %s", settings.APP_NAME)
 

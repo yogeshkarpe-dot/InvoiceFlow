@@ -4,7 +4,11 @@ from typing import Any
 from fastapi import FastAPI, Request, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from sqlalchemy.exc import OperationalError
 from starlette.exceptions import HTTPException as StarletteHTTPException
+
+from app.core.config import get_settings
+from app.db.session import classify_db_error, format_safe_db_target
 
 logger = logging.getLogger("invoiceflow.errors")
 
@@ -98,6 +102,31 @@ def register_error_handlers(app: FastAPI) -> None:
             code="VALIDATION_ERROR",
             message="Request validation failed.",
             details=sanitized_errors,
+        )
+
+    @app.exception_handler(OperationalError)
+    async def handle_db_operational_error(request: Request, exc: OperationalError) -> JSONResponse:
+        issue_code, hint = classify_db_error(exc)
+        safe_target = format_safe_db_target(get_settings().DATABASE_URL)
+        logger.error(
+            "Database operational error on %s %s (%s) target=%s: %s",
+            request.method,
+            request.url.path,
+            issue_code,
+            safe_target,
+            hint,
+        )
+        return error_response(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            code="DATABASE_UNAVAILABLE",
+            message=(
+                "Database service is unavailable. Verify database credentials and "
+                "PostgreSQL connectivity."
+            ),
+            details={
+                "reason": issue_code,
+                "hint": hint,
+            },
         )
 
     @app.exception_handler(Exception)

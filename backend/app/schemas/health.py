@@ -9,6 +9,7 @@ class HealthResponse(BaseModel):
 
     status: Literal["ok"]
     database: Literal["ok", "unavailable"]
+    database_issue: str | None = None
     demo_seeded: bool
     gemini_configured: bool
     timestamp: datetime

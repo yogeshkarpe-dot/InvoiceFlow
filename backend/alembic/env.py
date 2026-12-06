@@ -1,6 +1,6 @@
 from logging.config import fileConfig
 
-from sqlalchemy import engine_from_config, pool
+from sqlalchemy import create_engine, pool
 
 import app.models  # noqa: F401
 from alembic import context
@@ -12,11 +12,29 @@ config = context.config
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
-if not (config.get_main_option("sqlalchemy.url") or "").strip():
-    settings = get_settings()
-    config.set_main_option("sqlalchemy.url", settings.alembic_database_url)
-
 target_metadata = Base.metadata
+
+
+def _resolve_database_url() -> str:
+    """Resolve Alembic URL cleanly without ConfigParser '%' interpolation failures."""
+    attr_url = config.attributes.get("sqlalchemy_url")
+    if isinstance(attr_url, str) and attr_url.strip():
+        return attr_url.strip()
+
+    raw_configured = ""
+    try:
+        raw_configured = (
+            config.file_config.get(
+                config.config_ini_section, "sqlalchemy.url", raw=True, fallback=""
+            )
+            or ""
+        ).strip()
+    except Exception:
+        raw_configured = (config.get_main_option("sqlalchemy.url") or "").strip()
+
+    if raw_configured:
+        return raw_configured
+    return get_settings().alembic_database_url
 
 
 def _connect_args(url: str) -> dict[str, object]:
@@ -26,7 +44,7 @@ def _connect_args(url: str) -> dict[str, object]:
 
 
 def run_migrations_offline() -> None:
-    url = config.get_main_option("sqlalchemy.url")
+    url = _resolve_database_url()
     context.configure(
         url=url,
         target_metadata=target_metadata,
@@ -39,10 +57,9 @@ def run_migrations_offline() -> None:
 
 
 def run_migrations_online() -> None:
-    url = config.get_main_option("sqlalchemy.url") or get_settings().alembic_database_url
-    connectable = engine_from_config(
-        config.get_section(config.config_ini_section, {}),
-        prefix="sqlalchemy.",
+    url = _resolve_database_url()
+    connectable = create_engine(
+        url,
         poolclass=pool.NullPool,
         connect_args=_connect_args(url),
     )

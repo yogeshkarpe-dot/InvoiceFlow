@@ -35,7 +35,7 @@ All `4xx` / `5xx` JSON errors follow one consistent envelope:
 }
 ```
 
-Standard error codes: `AUTH_REQUIRED`, `AUTH_TOKEN_INVALID`, `AUTH_REFRESH_REUSE_DETECTED`, `INVALID_CREDENTIALS`, `EMAIL_ALREADY_REGISTERED`, `INVALID_OR_EXPIRED_RESET_TOKEN`, `PASSWORD_SAME_AS_CURRENT`, `FORBIDDEN`, `NOT_FOUND`, `CONFLICT`, `PAYLOAD_TOO_LARGE`, `UNSUPPORTED_MEDIA_TYPE`, `RATE_LIMITED`, `EXTRACTION_FAILED`, `VALIDATION_ERROR`, `VALIDATION_GATE_FAILED`, `DUPLICATE_OVERRIDE_REQUIRED`, `STORAGE_QUOTA_REACHED`, `DOCUMENT_PERSISTENCE_DISABLED`, `INTERNAL_ERROR`.
+Standard error codes: `AUTH_REQUIRED`, `AUTH_TOKEN_INVALID`, `AUTH_REFRESH_REUSE_DETECTED`, `INVALID_CREDENTIALS`, `EMAIL_ALREADY_REGISTERED`, `INVALID_OR_EXPIRED_RESET_TOKEN`, `PASSWORD_SAME_AS_CURRENT`, `FORBIDDEN`, `NOT_FOUND`, `CONFLICT`, `PAYLOAD_TOO_LARGE`, `UNSUPPORTED_MEDIA_TYPE`, `RATE_LIMITED`, `EXTRACTION_FAILED`, `VALIDATION_ERROR`, `VALIDATION_GATE_FAILED`, `DUPLICATE_OVERRIDE_REQUIRED`, `STORAGE_QUOTA_REACHED`, `DOCUMENT_PERSISTENCE_DISABLED`, `DATABASE_UNAVAILABLE`, `INTERNAL_ERROR`.
 
 ---
 
@@ -45,12 +45,13 @@ Standard error codes: `AUTH_REQUIRED`, `AUTH_TOKEN_INVALID`, `AUTH_REFRESH_REUSE
 
 #### `GET /api/v1/health`
 - **Auth:** Public
-- **Purpose:** Render wake-up ping & DB status check.
+- **Purpose:** Render wake-up ping & DB status check. When `database` is `"unavailable"`, returns a sanitized `database_issue` classification (e.g. `"authentication_failed"`, `"connection_refused"`, `"database_not_found"`, `"connection_timeout"`, `"ssl_error"`, `"unavailable"`) with zero secret exposure.
 - **200 Response:**
 ```json
 {
   "status": "ok",
   "database": "ok",
+  "database_issue": null,
   "demo_seeded": true,
   "gemini_configured": true,
   "timestamp": "2026-12-05T12:00:00Z"

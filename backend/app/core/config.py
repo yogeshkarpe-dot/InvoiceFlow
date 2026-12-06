@@ -1,14 +1,19 @@
 from functools import lru_cache
+from pathlib import Path
 from typing import Literal
 
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from sqlalchemy.engine import make_url
+
+BACKEND_DIR = Path(__file__).resolve().parents[2]
 
 
 class Settings(BaseSettings):
-    """Application settings loaded from environment variables or local .env file."""
+    """Application settings loaded from environment variables or backend/.env."""
 
     model_config = SettingsConfigDict(
-        env_file=".env",
+        env_file=(str(BACKEND_DIR / ".env"), ".env"),
         env_file_encoding="utf-8",
         extra="ignore",
     )
@@ -43,6 +48,13 @@ class Settings(BaseSettings):
     COOKIE_SAMESITE: Literal["lax", "strict", "none"] = "lax"
     COOKIE_SECURE: bool | None = None
 
+    @field_validator("COOKIE_SECURE", mode="before")
+    @classmethod
+    def _empty_cookie_secure_to_none(cls, value: object) -> object:
+        if isinstance(value, str) and value.strip() == "":
+            return None
+        return value
+
     SMTP_HOST: str = ""
     SMTP_PORT: int = 587
     SMTP_USER: str = ""
@@ -56,6 +68,40 @@ class Settings(BaseSettings):
     MAX_PDF_PAGES: int = 5
     MAX_LIVE_STORAGE_BYTES: int = 524_288_000
     AUTO_SEED_DEMO_ON_STARTUP: bool = True
+
+    @field_validator("DATABASE_URL", "DIRECT_DATABASE_URL")
+    @classmethod
+    def _validate_database_url_syntax(cls, value: str, info) -> str:
+        stripped = value.strip()
+        if not stripped:
+            if info.field_name == "DIRECT_DATABASE_URL":
+                return ""
+            raise ValueError("DATABASE_URL must not be empty.")
+        if stripped.startswith("postgres://"):
+            stripped = "postgresql+psycopg://" + stripped[len("postgres://") :]
+        elif stripped.startswith("postgresql://"):
+            stripped = "postgresql+psycopg://" + stripped[len("postgresql://") :]
+        try:
+            parsed = make_url(stripped)
+        except Exception as exc:
+            raise ValueError(
+                f"{info.field_name} is malformed. Check scheme, host, port, "
+                "and percent-encode special characters in password."
+            ) from exc
+        if parsed.drivername.startswith("postgresql") and not parsed.host:
+            raise ValueError(
+                f"{info.field_name} must include a valid PostgreSQL host "
+                "(check for unescaped '@' in password)."
+            )
+        return stripped
+
+    @property
+    def safe_database_target(self) -> str:
+        """Render target DB URL with password masked for safe diagnostics."""
+        try:
+            return make_url(self.DATABASE_URL).render_as_string(hide_password=True)
+        except Exception:
+            return "<invalid_database_url>"
 
     @property
     def cors_origins_list(self) -> list[str]:

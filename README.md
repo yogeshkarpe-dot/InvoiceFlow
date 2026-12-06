@@ -85,12 +85,36 @@ The application is engineered as a **zero-cost ($0), deployable modular monolith
 - **Node.js 22+** & `npm`
 - **PostgreSQL 16+** (local instance or free Neon serverless database; backend `/api/v1/health` still starts cleanly and reports `database: "unavailable"` if PostgreSQL is not yet configured)
 
-### 1. Environment Files
-Copy the sanitized templates without committing `.env` files:
-- `backend/.env.example` → `backend/.env`
-- `frontend/.env.example` → `frontend/.env`
+### 1. Environment & PostgreSQL Database Setup
 
-### 2. Backend Setup & Run (`backend/`)
+InvoiceFlow AI connects to PostgreSQL using `DATABASE_URL` loaded from **`backend/.env`** (or process environment variables; it never reads `backend/.env.example`). **FastAPI starts cleanly even if PostgreSQL is unreachable**, reporting `"database": "unavailable"` plus a sanitized `"database_issue"` code on `GET /api/v1/health` (and HTTP `503 DATABASE_UNAVAILABLE` on DB routes)—so verify `/api/v1/health` returns `"database": "ok"` before testing registration or uploads.
+
+1. **Create your untracked environment files (`never commit .env` and never put credentials in `.env.example`):**
+   ```powershell
+   Copy-Item backend\.env.example backend\.env
+   Copy-Item frontend\.env.example frontend\.env
+   ```
+
+2. **Choose Local PostgreSQL or Neon Serverless PostgreSQL:**
+   - **Option A — Local PostgreSQL 16+ / 18:**
+     Verify PostgreSQL is accepting connections on `127.0.0.1:5432`, create the `invoiceflow` database if missing, and set `DATABASE_URL` in `backend/.env`:
+     ```powershell
+     pg_isready -h 127.0.0.1 -p 5432
+     psql -h 127.0.0.1 -p 5432 -U postgres -c "CREATE DATABASE invoiceflow;"
+     ```
+     ```env
+     DATABASE_URL=postgresql+psycopg://postgres:YOUR_URL_ENCODED_PASSWORD@localhost:5432/invoiceflow
+     ```
+   - **Option B — Neon Serverless PostgreSQL:**
+     Paste your Neon connection string into `backend/.env` (`DATABASE_URL=postgresql://...` or `postgresql+psycopg://...` — `Settings` automatically normalizes `postgres://` and `postgresql://` to `postgresql+psycopg://`).
+
+3. **Configure secrets & special-character encoding in `backend/.env`:**
+   - Replace `AUTH_SECRET` with a random 64-character hex string (for example: `python -c "import secrets; print(secrets.token_hex(32))"`).
+   - **Important — Percent-encode special characters in database passwords:** If your PostgreSQL password contains URL-reserved characters, encode them before pasting into `DATABASE_URL`:
+     `@` → `%40`, `:` → `%3A`, `/` → `%2F`, `?` → `%3F`, `#` → `%23`, `%` → `%25`, `+` → `%2B`, `&` → `%26`.
+   - Leave `DIRECT_DATABASE_URL` empty locally unless using separate Neon pooled (`DATABASE_URL`) and direct (`DIRECT_DATABASE_URL`) URLs for migrations.
+
+### 2. Backend Setup, Migration & Run (`backend/`)
 ```powershell
 cd backend
 py -V:Astral/CPython3.12.13 -m venv .venv   # On macOS/Linux: python3.12 -m venv .venv
@@ -101,8 +125,8 @@ py -V:Astral/CPython3.12.13 -m venv .venv   # On macOS/Linux: python3.12 -m venv
 .\.venv\Scripts\pytest.exe
 .\.venv\Scripts\uvicorn.exe app.main:app --reload --port 8000
 ```
-API docs & health endpoint:
-- Health check: `http://localhost:8000/api/v1/health`
+API docs & health diagnostics:
+- Health check: `http://localhost:8000/api/v1/health` (verify `"database": "ok"` and `"demo_seeded": true`; any `"database_issue"` such as `"authentication_failed"` or `"database_not_found"` indicates a local PostgreSQL setup mismatch without leaking credentials)
 - Swagger UI: `http://localhost:8000/docs`
 
 ### 3. Frontend Setup & Run (`frontend/`)
