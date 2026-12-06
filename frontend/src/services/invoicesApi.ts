@@ -7,6 +7,7 @@ import {
   apiUpload,
   buildQueryString,
   type RequestOptions,
+  type UploadRequestOptions,
 } from "@/lib/api";
 import type {
   AuditEventListResponse,
@@ -51,11 +52,14 @@ export function getInvoiceDetail(
 
 export function uploadInvoice(
   file: File,
-  options?: Omit<RequestOptions, "method" | "body">,
+  options?: UploadRequestOptions,
 ): Promise<ExtractionResponse> {
   const formData = new FormData();
   formData.append("file", file);
-  return apiUpload<ExtractionResponse>("/invoices/upload", formData, options);
+  return apiUpload<ExtractionResponse>("/invoices/upload", formData, {
+    timeoutMs: 65_000,
+    ...options,
+  });
 }
 
 export function updateInvoice(

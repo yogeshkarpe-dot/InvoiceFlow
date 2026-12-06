@@ -158,7 +158,9 @@ def list_invoices(
     date_to: date | None = None,
     min_amount: Decimal | None = None,
     max_amount: Decimal | None = None,
-    sort_by: Literal["created_at", "invoice_date", "total_amount", "vendor_name"] = "created_at",
+    sort_by: Literal[
+        "created_at", "invoice_date", "total_amount", "vendor_name", "invoice_number"
+    ] = "created_at",
     sort_dir: Literal["desc", "asc"] = "desc",
     page: Annotated[int, Query(ge=1)] = 1,
     page_size: Annotated[int, Query(ge=1, le=100)] = 20,
@@ -215,7 +217,9 @@ def export_invoices_csv(
     date_to: date | None = None,
     min_amount: Decimal | None = None,
     max_amount: Decimal | None = None,
-    sort_by: Literal["created_at", "invoice_date", "total_amount", "vendor_name"] = "created_at",
+    sort_by: Literal[
+        "created_at", "invoice_date", "total_amount", "vendor_name", "invoice_number"
+    ] = "created_at",
     sort_dir: Literal["desc", "asc"] = "desc",
 ) -> Response:
     """Export CWE-1236 safe CSV scoped strictly to the authenticated user's workspace."""

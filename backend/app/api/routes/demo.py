@@ -215,7 +215,9 @@ def list_demo_invoices(
     date_to: date | None = None,
     min_amount: Decimal | None = None,
     max_amount: Decimal | None = None,
-    sort_by: Literal["created_at", "invoice_date", "total_amount", "vendor_name"] = "created_at",
+    sort_by: Literal[
+        "created_at", "invoice_date", "total_amount", "vendor_name", "invoice_number"
+    ] = "created_at",
     sort_dir: Literal["desc", "asc"] = "desc",
     page: Annotated[int, Query(ge=1)] = 1,
     page_size: Annotated[int, Query(ge=1, le=100)] = 20,

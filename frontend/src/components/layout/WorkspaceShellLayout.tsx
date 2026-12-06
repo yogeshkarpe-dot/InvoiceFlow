@@ -1,6 +1,5 @@
 import * as React from "react";
-import { Link, Outlet, useLocation } from "react-router-dom";
-import { UploadCloud } from "lucide-react";
+import { Outlet, useLocation } from "react-router-dom";
 
 import { MobileBottomNav } from "@/components/layout/MobileBottomNav";
 import { MobileNavDrawer } from "@/components/layout/MobileNavDrawer";
@@ -11,17 +10,7 @@ import {
   type ShellHeaderMetadata,
 } from "@/components/layout/shell-context";
 import { TopContextBar } from "@/components/layout/TopContextBar";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { UploadSampleModal } from "@/components/upload/UploadSampleModal";
 import { useAuth } from "@/contexts/auth-context";
 
 interface PathScopedOverride {
@@ -133,51 +122,8 @@ export function WorkspaceShellLayout() {
         {/* Mobile Bottom Tab Bar (< 768px, Figma R-04) */}
         <MobileBottomNav onOpenUploadPlaceholder={() => setUploadDialogOpen(true)} />
 
-        {/* Honest Step 7.2 Placeholder Dialog for Invoice Upload / Try Sample Overlay (S-03) */}
-        <Dialog open={uploadDialogOpen} onOpenChange={setUploadDialogOpen}>
-          <DialogContent className="max-w-[500px]">
-            <DialogHeader>
-              <div className="mb-1 flex items-center gap-2">
-                <Badge variant="outline" shape="square" className="font-mono-tabular">
-                  S-03
-                </Badge>
-                <Badge variant="secondary">Planned Module</Badge>
-              </div>
-              <DialogTitle className="flex items-center gap-2">
-                <UploadCloud className="size-5 text-brand-primary" aria-hidden="true" />
-                <span>Invoice Upload &amp; Sample Intake</span>
-              </DialogTitle>
-              <DialogDescription>
-                Interactive document upload and sample extraction will be built in an upcoming
-                feature step. No extraction is triggered from this shell placeholder.
-              </DialogDescription>
-            </DialogHeader>
-
-            <Alert variant={mode === "user" ? "info" : "advisory"}>
-              <AlertTitle>
-                {mode === "user"
-                  ? "Authenticated Workspace Scope Active"
-                  : "Public Demo Mode Scope Active"}
-              </AlertTitle>
-              <AlertDescription>
-                {mode === "user"
-                  ? "Signed-in workspaces upload PDF/PNG/JPEG invoices (<= 5 MB, <= 5 pages) strictly within user_id isolation."
-                  : "Unauthenticated visitors preview synthetic demo samples via zero-cost fixture replay without calling Gemini API."}
-              </AlertDescription>
-            </Alert>
-
-            <DialogFooter>
-              {mode === "demo" && (
-                <Button asChild variant="outline" onClick={() => setUploadDialogOpen(false)}>
-                  <Link to="/login">Sign In to Workspace</Link>
-                </Button>
-              )}
-              <Button type="button" variant="default" onClick={() => setUploadDialogOpen(false)}>
-                Close
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
+        {/* Step 7.6 Invoice Upload & Synthetic Sample Modal (S-03 / S-03b) */}
+        <UploadSampleModal open={uploadDialogOpen} onOpenChange={setUploadDialogOpen} />
       </div>
     </ShellContext.Provider>
   );

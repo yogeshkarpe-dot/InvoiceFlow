@@ -12,7 +12,12 @@ export type ValidationStatus = "pending" | "passed" | "warning" | "failed";
 
 export type DuplicateStatus = "none" | "potential_duplicate";
 
-export type InvoiceSortBy = "created_at" | "invoice_date" | "total_amount" | "vendor_name";
+export type InvoiceSortBy =
+  | "created_at"
+  | "invoice_date"
+  | "total_amount"
+  | "vendor_name"
+  | "invoice_number";
 export type SortDirection = "asc" | "desc";
 export type CsvExportMode = "summary" | "line_items";
 

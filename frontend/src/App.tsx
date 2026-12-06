@@ -16,6 +16,7 @@ import { LoginPage } from "@/pages/auth/LoginPage";
 import { RegisterPage } from "@/pages/auth/RegisterPage";
 import { ResetPasswordPage } from "@/pages/auth/ResetPasswordPage";
 import { DashboardPage } from "@/pages/DashboardPage";
+import { InvoicesPage } from "@/pages/InvoicesPage";
 import { NotFoundPage } from "@/pages/NotFoundPage";
 import { RoutePlaceholderPage } from "@/pages/RoutePlaceholderPage";
 
@@ -37,18 +38,7 @@ export function AppRoutes() {
       {/* Shared Application Shell (Adaptive Public Demo & Private Authenticated Workspaces) */}
       <Route element={<WorkspaceShellLayout />}>
         <Route path="/" element={<DashboardPage />} />
-        <Route
-          path="/invoices"
-          element={
-            <RoutePlaceholderPage
-              screenId="S-02"
-              title="Invoice History & Management"
-              description="Searchable, filterable invoice ledger queue, CWE-1236 safe CSV export, and document upload entry."
-              plannedStep="Step 7.4+"
-              accessScope="Public / Demo + Authenticated"
-            />
-          }
-        />
+        <Route path="/invoices" element={<InvoicesPage />} />
         <Route
           path="/invoices/:id"
           element={

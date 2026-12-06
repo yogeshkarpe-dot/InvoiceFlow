@@ -385,7 +385,9 @@ describe("Step 7.4 — Executive Dashboard (KPIs, Recharts, Date Filters, Worksp
     ).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: /Upload Invoice/i }));
-    expect(await screen.findByText("Invoice Upload & Sample Intake")).toBeInTheDocument();
+    expect(
+      await screen.findByText("Process Invoice — AI Structured Extraction"),
+    ).toBeInTheDocument();
   });
 
   it("6. displays dashboard skeletons while loading and cold-start wake notice on slow responses", async () => {

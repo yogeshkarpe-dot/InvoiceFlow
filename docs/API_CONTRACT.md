@@ -287,10 +287,11 @@ Standard error codes: `AUTH_REQUIRED`, `AUTH_TOKEN_INVALID`, `AUTH_REFRESH_REUSE
   - `currency` (optional 3-letter ISO)
   - `date_from`, `date_to` (`YYYY-MM-DD` against `invoice_date`)
   - `min_amount`, `max_amount` (decimal filter against `total_amount`)
-  - `sort_by`: `created_at` (default) | `invoice_date` | `total_amount` | `vendor_name`
+  - `sort_by`: `created_at` (default) | `invoice_date` | `total_amount` | `vendor_name` | `invoice_number`
   - `sort_dir`: `desc` (default) | `asc`
   - `page`: `>= 1` (default `1`)
   - `page_size`: `1..100` (default `20`)
+  - Range validation: rejects invalid `date_from > date_to` or `min_amount > max_amount` with `422 VALIDATION_ERROR`.
 - **200 Response:**
 ```json
 {

@@ -6,6 +6,7 @@ import {
   getCsrfTokenFromCookie,
   registerApiAuthBridge,
 } from "@/lib/api";
+import { sessionFileCache } from "@/lib/sessionFileCache";
 import { workspaceCache } from "@/lib/workspaceCache";
 import { logoutSession, refreshSession } from "@/services/authApi";
 import type {
@@ -48,12 +49,14 @@ export function AuthProvider({ children, skipInitialRefresh = false }: AuthProvi
     setUser(null);
     setExpiresAt(null);
     setStatus(nextStatus);
+    sessionFileCache.clear();
     workspaceCache.clearUserCaches();
   }, []);
 
   const applyAuthBundle = React.useCallback((bundle: AuthTokenResponse) => {
     const previousUserId = credentialsRef.current?.userId ?? null;
     if (previousUserId !== bundle.user.id) {
+      sessionFileCache.clear();
       workspaceCache.clearUserCaches();
     }
 

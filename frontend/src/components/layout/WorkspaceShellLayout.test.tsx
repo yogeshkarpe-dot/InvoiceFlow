@@ -15,6 +15,7 @@ import { DEMO_SANDBOX_STORAGE_KEY } from "@/contexts/demo-sandbox-context";
 import * as api from "@/lib/api";
 import { workspaceCache } from "@/lib/workspaceCache";
 import * as authApi from "@/services/authApi";
+import * as demoApi from "@/services/demoApi";
 import type { AuthTokenResponse } from "@/types/api";
 
 function makeAuthBundle(): AuthTokenResponse {
@@ -85,7 +86,7 @@ describe("WorkspaceShellLayout, navigation, AccountUserMenu, and mobile drawer",
     document.cookie = "invoiceflow_csrf_token=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/";
   });
 
-  it("renders Demo navigation, active link state, collapsible sidebar, Reset Demo, and Upload placeholder", () => {
+  it("renders Demo navigation, active link state, collapsible sidebar, Reset Demo, and Upload modal", async () => {
     sessionStorage.setItem(DEMO_SANDBOX_STORAGE_KEY, JSON.stringify({ edited: true }));
     workspaceCache.set("demo:summary", { total: 8 });
     workspaceCache.set("user:other:invoices", ["isolated"]);
@@ -124,9 +125,15 @@ describe("WorkspaceShellLayout, navigation, AccountUserMenu, and mobile drawer",
     expect(workspaceCache.has("user:other:invoices")).toBe(true);
     expect(screen.getByText("Demo sandbox reset")).toBeInTheDocument();
 
-    // Open Upload placeholder dialog honestly
+    // Open S-03 Upload & Sample Modal cleanly
+    vi.spyOn(demoApi, "listDemoSamples").mockResolvedValueOnce({ items: [] });
     fireEvent.click(screen.getByRole("button", { name: "+ Upload / Try Sample" }));
-    expect(screen.getByRole("dialog")).toHaveTextContent("Invoice Upload & Sample Intake");
+    expect(screen.getByRole("dialog")).toHaveTextContent(
+      "Process Invoice — AI Structured Extraction",
+    );
+    await waitFor(() => {
+      expect(demoApi.listDemoSamples).toHaveBeenCalledTimes(1);
+    });
     fireEvent.click(screen.getByRole("button", { name: "Close" }));
   });
 

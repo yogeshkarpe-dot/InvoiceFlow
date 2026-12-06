@@ -245,6 +245,21 @@ def list_invoices_for_workspace(
 ) -> tuple[list[Invoice], int]:
     """Query filterable/searchable workspace invoices with strict ownership isolation."""
     f = filters or InvoiceListFilters()
+    if f.date_from is not None and f.date_to is not None and f.date_from > f.date_to:
+        raise AppError(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            code="VALIDATION_ERROR",
+            message="date_from must be on or before date_to.",
+            details={"date_from": f.date_from.isoformat(), "date_to": f.date_to.isoformat()},
+        )
+    if f.min_amount is not None and f.max_amount is not None and f.min_amount > f.max_amount:
+        raise AppError(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            code="VALIDATION_ERROR",
+            message="min_amount must be less than or equal to max_amount.",
+            details={"min_amount": str(f.min_amount), "max_amount": str(f.max_amount)},
+        )
+
     conditions = list(workspace_conditions(Invoice, is_demo=is_demo, user_id=user_id))
 
     if f.status_filter:
@@ -288,9 +303,10 @@ def list_invoices_for_workspace(
         "invoice_date": Invoice.invoice_date,
         "total_amount": Invoice.total_amount,
         "vendor_name": Invoice.vendor_name_extracted,
+        "invoice_number": Invoice.invoice_number,
     }
     sort_col = sort_col_map.get(f.sort_by, Invoice.created_at)
-    order_expr = sort_col.asc() if f.sort_dir == "asc" else sort_col.desc()
+    order_expr = sort_col.asc().nullslast() if f.sort_dir == "asc" else sort_col.desc().nullslast()
 
     options = [selectinload(Invoice.vendor)]
     if include_line_items:
@@ -300,7 +316,7 @@ def list_invoices_for_workspace(
         select(Invoice)
         .options(*options)
         .where(*conditions)
-        .order_by(order_expr, Invoice.created_at.desc())
+        .order_by(order_expr, Invoice.created_at.desc(), Invoice.id.desc())
     )
     if paginate:
         stmt = stmt.offset((page - 1) * page_size).limit(page_size)

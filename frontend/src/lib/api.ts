@@ -118,6 +118,13 @@ export interface RequestOptions extends Omit<RequestInit, "signal"> {
   skipAuth?: boolean;
 }
 
+export interface UploadRequestOptions extends Omit<RequestOptions, "method" | "body"> {
+  /** Real byte-transfer progress (`0..100`) when lengthComputable, or `null` for indeterminate. */
+  onUploadProgress?: (percent: number | null) => void;
+  /** Fires immediately once all multipart request bytes finish transferring to the backend. */
+  onUploadComplete?: () => void;
+}
+
 export function buildQueryString(
   params?: Record<string, string | number | boolean | null | undefined>,
 ): string {
@@ -395,13 +402,184 @@ export function apiDelete(
   ) as Promise<void>;
 }
 
+function parseXhrErrorResponse(xhr: XMLHttpRequest): ApiClientError {
+  if (xhr.responseText) {
+    try {
+      const parsed = JSON.parse(xhr.responseText) as ApiErrorEnvelope;
+      if (parsed?.error?.code && parsed?.error?.message) {
+        return new ApiClientError(
+          xhr.status,
+          parsed.error.code,
+          parsed.error.message,
+          parsed.error.details ?? null,
+        );
+      }
+    } catch {
+      // Ignore non-JSON error payload and fall back to status text.
+    }
+  }
+  return new ApiClientError(
+    xhr.status,
+    "HTTP_ERROR",
+    `Request failed with status ${xhr.status || "unknown"}`,
+  );
+}
+
+async function executeXhrUpload<T>(
+  path: string,
+  formData: FormData,
+  options: UploadRequestOptions,
+): Promise<T> {
+  const {
+    token,
+    timeoutMs = DEFAULT_TIMEOUT_MS,
+    signal: externalSignal,
+    onSlowRequest,
+    includeCsrf = false,
+    skipAuth = false,
+    headers: customHeaders,
+    credentials,
+    onUploadProgress,
+    onUploadComplete,
+  } = options;
+
+  const baseUrl = getApiBaseUrl();
+  const normalizedPath = path.startsWith("/") ? path : `/${path}`;
+  const url = `${baseUrl}${normalizedPath}`;
+
+  let resolvedToken = token ?? null;
+  if (!resolvedToken && !skipAuth && activeAuthBridge) {
+    resolvedToken = await activeAuthBridge.ensureFreshAccessToken();
+  }
+
+  return new Promise<T>((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", url, true);
+    xhr.timeout = timeoutMs;
+    xhr.withCredentials = credentials === "include" || normalizedPath.startsWith("/auth");
+
+    const headers = new Headers(customHeaders);
+    headers.delete("Content-Type"); // Never manually set multipart boundary.
+    if (!headers.has("Accept")) {
+      headers.set("Accept", "application/json");
+    }
+    if (resolvedToken) {
+      headers.set("Authorization", `Bearer ${resolvedToken}`);
+    }
+    if (includeCsrf && !headers.has("X-CSRF-Token")) {
+      const csrfToken = getCsrfTokenFromCookie();
+      if (csrfToken) {
+        headers.set("X-CSRF-Token", csrfToken);
+      }
+    }
+    headers.forEach((value, key) => {
+      xhr.setRequestHeader(key, value);
+    });
+
+    const slowTimerId = window.setTimeout(
+      () => notifySlowRequest(onSlowRequest),
+      COLD_START_THRESHOLD_MS,
+    );
+
+    const cleanup = () => {
+      window.clearTimeout(slowTimerId);
+      if (externalSignal) {
+        externalSignal.removeEventListener("abort", handleAbort);
+      }
+    };
+
+    const handleAbort = () => {
+      xhr.abort();
+    };
+
+    if (externalSignal) {
+      if (externalSignal.aborted) {
+        cleanup();
+        reject(new ApiClientError(499, "REQUEST_ABORTED", "Request was cancelled."));
+        return;
+      }
+      externalSignal.addEventListener("abort", handleAbort, { once: true });
+    }
+
+    if (xhr.upload) {
+      xhr.upload.onprogress = (evt) => {
+        if (!onUploadProgress) return;
+        if (evt.lengthComputable && evt.total > 0) {
+          onUploadProgress(Math.min(100, Math.round((evt.loaded / evt.total) * 100)));
+        } else {
+          onUploadProgress(null);
+        }
+      };
+      xhr.upload.onload = () => {
+        onUploadComplete?.();
+      };
+    }
+
+    xhr.onload = () => {
+      cleanup();
+      if (xhr.status >= 200 && xhr.status < 300) {
+        try {
+          const parsed = xhr.responseText ? (JSON.parse(xhr.responseText) as T) : (undefined as T);
+          resolve(parsed);
+        } catch {
+          reject(
+            new ApiClientError(
+              xhr.status || 500,
+              "INVALID_JSON",
+              "Server returned an invalid JSON response.",
+            ),
+          );
+        }
+        return;
+      }
+      reject(parseXhrErrorResponse(xhr));
+    };
+
+    xhr.onerror = () => {
+      cleanup();
+      reject(
+        new ApiClientError(
+          0,
+          "NETWORK_ERROR",
+          "Network connection interrupted while communicating with the backend API.",
+        ),
+      );
+    };
+
+    xhr.ontimeout = () => {
+      cleanup();
+      reject(
+        new ApiClientError(
+          408,
+          "REQUEST_TIMEOUT",
+          "Backend request timed out while waiting for AI extraction.",
+        ),
+      );
+    };
+
+    xhr.onabort = () => {
+      cleanup();
+      reject(new ApiClientError(499, "REQUEST_ABORTED", "Request was cancelled."));
+    };
+
+    xhr.send(formData);
+  });
+}
+
 export function apiUpload<T>(
   path: string,
   formData: FormData,
-  options: Omit<RequestOptions, "method" | "body"> = {},
+  options: UploadRequestOptions = {},
 ): Promise<T> {
+  const { onUploadProgress, onUploadComplete, ...fetchOptions } = options;
+  if (
+    (onUploadProgress || onUploadComplete) &&
+    typeof XMLHttpRequest !== "undefined"
+  ) {
+    return executeXhrUpload<T>(path, formData, options);
+  }
   return apiRequest<T>(path, {
-    ...options,
+    ...fetchOptions,
     method: "POST",
     allowAuthRetry: false,
     body: formData,
