@@ -71,12 +71,17 @@ export function WorkspaceShellLayout() {
     [],
   );
 
+  const openUploadDialog = React.useCallback(() => {
+    setUploadDialogOpen(true);
+  }, []);
+
   const shellContextValue = React.useMemo(
     () => ({
       headerMeta: effectiveMeta,
       setHeaderMeta,
+      openUploadDialog,
     }),
-    [effectiveMeta, setHeaderMeta],
+    [effectiveMeta, setHeaderMeta, openUploadDialog],
   );
 
   return (

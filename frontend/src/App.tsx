@@ -15,6 +15,7 @@ import { ForgotPasswordPage } from "@/pages/auth/ForgotPasswordPage";
 import { LoginPage } from "@/pages/auth/LoginPage";
 import { RegisterPage } from "@/pages/auth/RegisterPage";
 import { ResetPasswordPage } from "@/pages/auth/ResetPasswordPage";
+import { DashboardPage } from "@/pages/DashboardPage";
 import { NotFoundPage } from "@/pages/NotFoundPage";
 import { RoutePlaceholderPage } from "@/pages/RoutePlaceholderPage";
 
@@ -35,18 +36,7 @@ export function AppRoutes() {
     <Routes>
       {/* Shared Application Shell (Adaptive Public Demo & Private Authenticated Workspaces) */}
       <Route element={<WorkspaceShellLayout />}>
-        <Route
-          path="/"
-          element={
-            <RoutePlaceholderPage
-              screenId="S-01"
-              title="Executive Dashboard"
-              description="Single-currency financial KPI summary, spend analytics, and priority review queue (scoped to Public Demo or Authenticated Workspace)."
-              plannedStep="Step 7.4+"
-              accessScope="Public / Demo + Authenticated"
-            />
-          }
-        />
+        <Route path="/" element={<DashboardPage />} />
         <Route
           path="/invoices"
           element={

@@ -344,10 +344,18 @@ export interface AttentionInvoiceItem {
   invoice_date: string | null;
 }
 
+export interface DashboardSummaryQuery {
+  currency?: string;
+  date_from?: string;
+  date_to?: string;
+}
+
 export interface DashboardSummaryResponse {
   mode: WorkspaceMode;
   active_currency: string;
   available_currencies: string[];
+  date_from?: string | null;
+  date_to?: string | null;
   kpis: DashboardKpisResponse;
   monthly_spend: MonthlySpendItem[];
   status_breakdown: StatusBreakdownItem[];

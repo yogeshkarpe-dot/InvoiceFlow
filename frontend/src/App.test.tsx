@@ -9,6 +9,8 @@ import { TooltipProvider } from "./components/ui/tooltip";
 import { AuthProvider } from "./contexts/AuthContext";
 import { DemoSandboxProvider } from "./contexts/DemoSandboxContext";
 import * as api from "./lib/api";
+import * as dashboardApi from "./services/dashboardApi";
+import * as invoicesApi from "./services/invoicesApi";
 
 function CrashChild(): never {
   throw new Error("Simulated component crash");
@@ -35,7 +37,40 @@ describe("App router foundation, AuthLayout, WorkspaceShellLayout, and ErrorBoun
     vi.restoreAllMocks();
   });
 
-  it("renders WorkspaceShellLayout with S-01 Executive Dashboard placeholder in Public Demo Mode", async () => {
+  it("renders WorkspaceShellLayout with DashboardPage in Public Demo Mode and API health on placeholder routes", async () => {
+    vi.spyOn(dashboardApi, "getDashboardSummary").mockResolvedValueOnce({
+      mode: "demo",
+      active_currency: "USD",
+      available_currencies: ["USD", "EUR"],
+      kpis: {
+        total_invoices: 8,
+        needs_review_count: 3,
+        needs_review_amount: "3290.00",
+        approved_count: 4,
+        approved_spend_amount: "14690.00",
+        rejected_count: 1,
+        failed_count: 0,
+        flagged_issues_count: 2,
+        avg_ai_confidence: "0.942",
+      },
+      monthly_spend: [],
+      status_breakdown: [],
+      top_vendors: [],
+      attention_invoices: [],
+    });
+    vi.spyOn(invoicesApi, "listInvoices").mockResolvedValueOnce({
+      items: [],
+      pagination: { page: 1, page_size: 5, total_items: 0, total_pages: 1 },
+    });
+
+    render(<App skipInitialAuthRefresh />);
+
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Accounts Payable Overview" }),
+    ).toBeInTheDocument();
+    expect(within(screen.getByRole("banner")).getByText("Public Demo Sandbox")).toBeInTheDocument();
+    await screen.findByText("$14,690.00");
+
     vi.spyOn(api, "checkHealth").mockResolvedValueOnce({
       status: "ok",
       database: "ok",
@@ -43,14 +78,7 @@ describe("App router foundation, AuthLayout, WorkspaceShellLayout, and ErrorBoun
       gemini_configured: true,
       timestamp: "2026-12-06T10:00:00Z",
     });
-
-    render(<App skipInitialAuthRefresh />);
-
-    expect(
-      screen.getByRole("heading", { level: 1, name: "Executive Dashboard" }),
-    ).toBeInTheDocument();
-    expect(within(screen.getByRole("banner")).getByText("Public Demo Sandbox")).toBeInTheDocument();
-
+    renderRoutesAt(["/audit"]);
     await waitFor(() => {
       expect(screen.getByText(/API ok · DB ok/i)).toBeInTheDocument();
     });

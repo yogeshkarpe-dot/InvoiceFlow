@@ -14,6 +14,8 @@ import * as api from "@/lib/api";
 import { ApiClientError, apiGet } from "@/lib/api";
 import { workspaceCache } from "@/lib/workspaceCache";
 import * as authApi from "@/services/authApi";
+import * as dashboardApi from "@/services/dashboardApi";
+import * as invoicesApi from "@/services/invoicesApi";
 import type { AuthTokenResponse } from "@/types/api";
 
 function makeAuthBundle(overrides: Partial<AuthTokenResponse> = {}): AuthTokenResponse {
@@ -117,6 +119,30 @@ describe("Step 7.3 — Authentication Pages, Validation, Security & Session Flow
       gemini_configured: true,
       timestamp: "2026-12-06T10:00:00Z",
     });
+    vi.spyOn(dashboardApi, "getDashboardSummary").mockImplementation(async (mode) => ({
+      mode,
+      active_currency: "USD",
+      available_currencies: ["USD"],
+      kpis: {
+        total_invoices: 0,
+        needs_review_count: 0,
+        needs_review_amount: "0.00",
+        approved_count: 0,
+        approved_spend_amount: "0.00",
+        rejected_count: 0,
+        failed_count: 0,
+        flagged_issues_count: 0,
+        avg_ai_confidence: null,
+      },
+      monthly_spend: [],
+      status_breakdown: [],
+      top_vendors: [],
+      attention_invoices: [],
+    }));
+    vi.spyOn(invoicesApi, "listInvoices").mockResolvedValue({
+      items: [],
+      pagination: { page: 1, page_size: 5, total_items: 0, total_pages: 1 },
+    });
   });
 
   afterEach(() => {
@@ -148,7 +174,7 @@ describe("Step 7.3 — Authentication Pages, Validation, Security & Session Flow
     await waitFor(() => {
       expect(screen.getByTestId("probe-status")).toHaveTextContent("authenticated");
     });
-    await screen.findByText(/API ok · DB ok/i);
+    await screen.findByText("Total Invoices");
 
     expect(loginSpy).toHaveBeenCalledWith({
       email: "analyst@company.com",
@@ -227,7 +253,7 @@ describe("Step 7.3 — Authentication Pages, Validation, Security & Session Flow
     await waitFor(() => {
       expect(screen.getByTestId("probe-status")).toHaveTextContent("authenticated");
     });
-    await screen.findByText(/API ok · DB ok/i);
+    await screen.findByText("Total Invoices");
 
     expect(registerSpy).toHaveBeenCalledWith({
       full_name: "Maya Patel",
@@ -479,9 +505,9 @@ describe("Step 7.3 — Authentication Pages, Validation, Security & Session Flow
       });
       expect(screen.getByTestId("probe-path")).toHaveTextContent("/");
       expect(
-        screen.getByRole("heading", { level: 1, name: "Executive Dashboard" }),
+        screen.getByRole("heading", { level: 1, name: "Accounts Payable Overview" }),
       ).toBeInTheDocument();
-      await screen.findByText(/API ok · DB ok/i);
+      await screen.findByText("Total Invoices");
       unmount();
     }
   });
@@ -496,9 +522,9 @@ describe("Step 7.3 — Authentication Pages, Validation, Security & Session Flow
     expect(screen.getByTestId("probe-path")).toHaveTextContent("/");
     expect(screen.getByTestId("probe-mode")).toHaveTextContent("demo");
     expect(
-      screen.getByRole("heading", { level: 1, name: "Executive Dashboard" }),
+      screen.getByRole("heading", { level: 1, name: "Accounts Payable Overview" }),
     ).toBeInTheDocument();
-    await screen.findByText(/API ok · DB ok/i);
+    await screen.findByText("Total Invoices");
   });
 
   it("14. prevents duplicate form submissions while an authentication request is pending", async () => {
@@ -530,6 +556,7 @@ describe("Step 7.3 — Authentication Pages, Validation, Security & Session Flow
     await waitFor(() => {
       expect(screen.getByTestId("probe-status")).toHaveTextContent("authenticated");
     });
+    await screen.findByText("Total Invoices");
   });
 
   it("15. handles network failures, server timeouts, and 429 rate-limit responses gracefully", async () => {
@@ -585,7 +612,7 @@ describe("Step 7.3 — Authentication Pages, Validation, Security & Session Flow
       await waitFor(() => {
         expect(screen.getByTestId("probe-status")).toHaveTextContent("authenticated");
       });
-      await screen.findByText(/API ok · DB ok/i);
+      await screen.findByText("Total Invoices");
       expect(screen.getByTestId("probe-path")).toHaveTextContent("/");
       unmount();
     }

@@ -167,13 +167,17 @@ Standard error codes: `AUTH_REQUIRED`, `AUTH_TOKEN_INVALID`, `AUTH_REFRESH_REUSE
 
 #### `GET /api/v1/dashboard/summary`
 - **Auth:** Authenticated User Required (`401 AUTH_REQUIRED`; strictly scoped to `is_demo = false AND user_id = current_user.id`. Unauthenticated Public Demo traffic calls `GET /api/v1/demo/dashboard/summary`).
-- **Query Params:** `currency` (optional 3-letter ISO code; defaults to `"USD"` or top currency present if `"USD"` has 0 invoices)
+- **Query Params:**
+  - `currency` (optional 3-letter ISO code; defaults to `"USD"` or top currency present if `"USD"` has 0 invoices)
+  - `date_from`, `date_to` (optional `YYYY-MM-DD` bounds applied to `invoice_date`; returns `422 VALIDATION_ERROR` when `date_from > date_to`)
 - **200 Response:**
 ```json
 {
   "mode": "user",
   "active_currency": "USD",
   "available_currencies": ["USD", "EUR"],
+  "date_from": null,
+  "date_to": null,
   "kpis": {
     "total_invoices": 7,
     "needs_review_count": 3,

@@ -186,9 +186,18 @@ def validate_demo_sandbox(
 def get_demo_dashboard_summary(
     db: Annotated[Session, Depends(get_db)],
     currency: Annotated[str | None, Query(min_length=3, max_length=3)] = None,
+    date_from: date | None = None,
+    date_to: date | None = None,
 ) -> DashboardSummaryResponse:
     """Return read-only synthetic dashboard metrics strictly scoped to is_demo=true rows."""
-    return get_dashboard_summary(db, is_demo=True, user_id=None, currency=currency)
+    return get_dashboard_summary(
+        db,
+        is_demo=True,
+        user_id=None,
+        currency=currency,
+        date_from=date_from,
+        date_to=date_to,
+    )
 
 
 @router.get("/invoices", response_model=InvoiceListResponse)

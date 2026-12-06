@@ -14,6 +14,7 @@ export interface ShellHeaderMetadata {
 export interface ShellContextValue {
   headerMeta: ShellHeaderMetadata;
   setHeaderMeta: React.Dispatch<React.SetStateAction<ShellHeaderMetadata>>;
+  openUploadDialog?: () => void;
 }
 
 export const ShellContext = React.createContext<ShellContextValue | null>(null);

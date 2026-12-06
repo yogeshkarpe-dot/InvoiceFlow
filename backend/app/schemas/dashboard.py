@@ -52,6 +52,8 @@ class DashboardSummaryResponse(BaseModel):
     mode: Literal["demo", "user"]
     active_currency: str
     available_currencies: list[str]
+    date_from: date | None = None
+    date_to: date | None = None
     kpis: DashboardKpisResponse
     monthly_spend: list[MonthlySpendItem]
     status_breakdown: list[StatusBreakdownItem]

@@ -1,3 +1,4 @@
+from datetime import date
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query
@@ -16,6 +17,8 @@ def get_workspace_dashboard_summary(
     auth: Annotated[AuthContext, Depends(require_authenticated_user)],
     db: Annotated[Session, Depends(get_db)],
     currency: Annotated[str | None, Query(min_length=3, max_length=3)] = None,
+    date_from: date | None = None,
+    date_to: date | None = None,
 ) -> DashboardSummaryResponse:
     """Return KPIs and spend trends strictly scoped to the authenticated user's workspace."""
     user_id = auth.require_user_id()
@@ -24,4 +27,6 @@ def get_workspace_dashboard_summary(
         is_demo=False,
         user_id=user_id,
         currency=currency,
+        date_from=date_from,
+        date_to=date_to,
     )
