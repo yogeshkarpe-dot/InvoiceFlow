@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -7,18 +7,35 @@ import { ErrorBoundary } from "./components/feedback/ErrorBoundary";
 import { ToastProvider } from "./components/ui/toast";
 import { TooltipProvider } from "./components/ui/tooltip";
 import { AuthProvider } from "./contexts/AuthContext";
+import { DemoSandboxProvider } from "./contexts/DemoSandboxContext";
 import * as api from "./lib/api";
 
 function CrashChild(): never {
   throw new Error("Simulated component crash");
 }
 
-describe("App router foundation and ErrorBoundary", () => {
+function renderRoutesAt(initialEntries: string[]) {
+  return render(
+    <TooltipProvider>
+      <ToastProvider>
+        <AuthProvider skipInitialRefresh>
+          <DemoSandboxProvider>
+            <MemoryRouter initialEntries={initialEntries}>
+              <AppRoutes />
+            </MemoryRouter>
+          </DemoSandboxProvider>
+        </AuthProvider>
+      </ToastProvider>
+    </TooltipProvider>,
+  );
+}
+
+describe("App router foundation, AuthLayout, WorkspaceShellLayout, and ErrorBoundary", () => {
   afterEach(() => {
     vi.restoreAllMocks();
   });
 
-  it("renders temporary S-01 Executive Dashboard placeholder in Public Demo Mode with health status", async () => {
+  it("renders WorkspaceShellLayout with S-01 Executive Dashboard placeholder in Public Demo Mode", async () => {
     vi.spyOn(api, "checkHealth").mockResolvedValueOnce({
       status: "ok",
       database: "ok",
@@ -30,13 +47,30 @@ describe("App router foundation and ErrorBoundary", () => {
     render(<App skipInitialAuthRefresh />);
 
     expect(
-      screen.getByRole("heading", { name: "Executive Dashboard" }),
+      screen.getByRole("heading", { level: 1, name: "Executive Dashboard" }),
     ).toBeInTheDocument();
-    expect(screen.getByText("Public Demo Mode · Synthetic")).toBeInTheDocument();
+    expect(within(screen.getByRole("banner")).getByText("Public Demo Sandbox")).toBeInTheDocument();
 
     await waitFor(() => {
       expect(screen.getByText(/API ok · DB ok/i)).toBeInTheDocument();
     });
+  });
+
+  it("renders AuthLayout cleanly for guest auth routes and preserves Demo exit link", () => {
+    renderRoutesAt(["/login"]);
+
+    expect(
+      screen.getByText("Private AI invoice triage & deterministic verification."),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/OWASP Argon2id password hashing/i)).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Sign In" })).toBeInTheDocument();
+    expect(screen.getAllByRole("link", { name: /Continue in Public Demo/i }).length).toBeGreaterThan(0);
+  });
+
+  it("redirects unauthenticated visits on /settings/profile cleanly to /login inside AuthLayout", () => {
+    renderRoutesAt(["/settings/profile"]);
+
+    expect(screen.getByRole("heading", { name: "Sign In" })).toBeInTheDocument();
   });
 
   it("renders 404 recovery view for unknown paths", () => {
@@ -48,17 +82,7 @@ describe("App router foundation and ErrorBoundary", () => {
       timestamp: "2026-12-06T10:00:00Z",
     });
 
-    render(
-      <TooltipProvider>
-        <ToastProvider>
-          <AuthProvider skipInitialRefresh>
-            <MemoryRouter initialEntries={["/unknown-route"]}>
-              <AppRoutes />
-            </MemoryRouter>
-          </AuthProvider>
-        </ToastProvider>
-      </TooltipProvider>,
-    );
+    renderRoutesAt(["/unknown-route"]);
 
     expect(screen.getByText("Page not found (404)")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Back to Home/i })).toBeInTheDocument();

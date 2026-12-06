@@ -1,0 +1,93 @@
+import { Link, Outlet } from "react-router-dom";
+import { ArrowRight, Check } from "lucide-react";
+
+import { BrandLogo } from "@/components/brand/BrandLogo";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+
+/**
+ * Shared public & authentication layout matching Figma A-01..A-04 (1440px) and R-05 (390px).
+ * Displays isolated workspace architecture guarantees alongside the centered auth card outlet.
+ */
+export function AuthLayout() {
+  return (
+    <div className="flex min-h-screen flex-col justify-center bg-bg-canvas px-5 py-8 text-text-primary sm:px-6 lg:px-8">
+      <div className="mx-auto flex w-full max-w-[980px] flex-col items-center gap-8 lg:flex-row lg:items-center lg:justify-between lg:gap-12">
+        {/* Mobile header lockup */}
+        <div className="flex flex-col items-center gap-2 lg:hidden">
+          <Link
+            to="/"
+            aria-label="Return to Public Demo"
+            className="rounded-[var(--radius-sm)] focus-visible:outline-none focus-visible:shadow-[var(--shadow-focus-cobalt)]"
+          >
+            <BrandLogo variant="auth" theme="light" />
+          </Link>
+        </div>
+
+        {/* Desktop architectural overview column */}
+        <div className="hidden max-w-[390px] flex-col items-start gap-5 lg:flex">
+          <Link
+            to="/"
+            aria-label="Return to Public Demo"
+            className="rounded-[var(--radius-sm)] focus-visible:outline-none focus-visible:shadow-[var(--shadow-focus-cobalt)]"
+          >
+            <BrandLogo variant="auth" theme="light" />
+          </Link>
+
+          <div className="space-y-2">
+            <h1 className="text-[24px] leading-[32px] font-semibold tracking-[-0.02em] text-text-primary">
+              Private AI invoice triage &amp; deterministic verification.
+            </h1>
+            <p className="text-[14px] leading-[20px] text-text-secondary">
+              Sign in to access your isolated workspace, live Gemini PDF/image extraction, and
+              persistent PostgreSQL ledger.
+            </p>
+          </div>
+
+          <Card variant="advisory" className="w-full p-4">
+            <ul className="space-y-2.5 text-[13px] leading-[18px] text-text-primary">
+              <li className="flex items-start gap-2">
+                <Check className="mt-0.5 size-4 shrink-0 text-status-success-fg" aria-hidden="true" />
+                <span>OWASP Argon2id password hashing (zero plaintext credentials)</span>
+              </li>
+              <li className="flex items-start gap-2">
+                <Check className="mt-0.5 size-4 shrink-0 text-status-success-fg" aria-hidden="true" />
+                <span>15m in-memory PyJWT + rotating HttpOnly refresh cookies</span>
+              </li>
+              <li className="flex items-start gap-2">
+                <Check className="mt-0.5 size-4 shrink-0 text-status-success-fg" aria-hidden="true" />
+                <span>Strict user_id isolation across invoices, vendors &amp; audit logs</span>
+              </li>
+            </ul>
+          </Card>
+
+          <Button asChild variant="outline">
+            <Link to="/">
+              <span>Continue in Public Demo</span>
+              <ArrowRight className="size-4" aria-hidden="true" />
+            </Link>
+          </Button>
+        </div>
+
+        {/* Route Outlet Container (Auth Card Slot for Step 7.3) */}
+        <main className="w-full max-w-[440px]">
+          <Outlet />
+
+          <div className="mt-4 lg:hidden">
+            <Card variant="advisory" className="p-3.5 text-center">
+              <p className="text-[12px] leading-[17px] text-text-secondary">
+                Public Demo &amp; registered user workspaces stay strictly isolated across invoices,
+                vendors, and audit logs.
+              </p>
+              <div className="mt-3">
+                <Button asChild size="sm" variant="outline" className="w-full">
+                  <Link to="/">Continue in Public Demo</Link>
+                </Button>
+              </div>
+            </Card>
+          </div>
+        </main>
+      </div>
+    </div>
+  );
+}
