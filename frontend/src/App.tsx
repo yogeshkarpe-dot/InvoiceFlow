@@ -16,6 +16,7 @@ import { LoginPage } from "@/pages/auth/LoginPage";
 import { RegisterPage } from "@/pages/auth/RegisterPage";
 import { ResetPasswordPage } from "@/pages/auth/ResetPasswordPage";
 import { DashboardPage } from "@/pages/DashboardPage";
+import { InvoiceReviewPage } from "@/pages/InvoiceReviewPage";
 import { InvoicesPage } from "@/pages/InvoicesPage";
 import { NotFoundPage } from "@/pages/NotFoundPage";
 import { RoutePlaceholderPage } from "@/pages/RoutePlaceholderPage";
@@ -39,18 +40,7 @@ export function AppRoutes() {
       <Route element={<WorkspaceShellLayout />}>
         <Route path="/" element={<DashboardPage />} />
         <Route path="/invoices" element={<InvoicesPage />} />
-        <Route
-          path="/invoices/:id"
-          element={
-            <RoutePlaceholderPage
-              screenId="S-04"
-              title="Split-Screen Invoice Review Workbench"
-              description="Side-by-side document preview, Decimal line-item editor, deterministic validation verification, and duplicate/approval workflow."
-              plannedStep="Step 7.5+"
-              accessScope="Public / Demo + Authenticated"
-            />
-          }
-        />
+        <Route path="/invoices/:id" element={<InvoiceReviewPage />} />
         <Route
           path="/audit"
           element={

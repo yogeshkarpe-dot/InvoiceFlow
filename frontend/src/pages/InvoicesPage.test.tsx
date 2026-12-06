@@ -220,11 +220,14 @@ describe("Step 7.5 — Invoice History & Management (S-02 / R-03)", () => {
     expect(screen.getAllByText("Not detected").length).toBeGreaterThan(0);
     expect(screen.queryByText("$0.00")).not.toBeInTheDocument();
 
-    // Row navigation -> /invoices/:id
+    // Row navigation -> /invoices/:id mounts real Step 7.7 InvoiceReviewPage
+    vi.spyOn(invoicesApi, "getInvoiceDetail").mockImplementationOnce(
+      () => new Promise(() => {}),
+    );
     const reviewLinks = screen.getAllByRole("link", { name: /^Review$/i });
     fireEvent.click(reviewLinks[0]);
     expect(screen.getByTestId("inv-path")).toHaveTextContent("/invoices/inv-apex-884");
-    expect(screen.getByText(/Split-Screen Invoice Review Workbench/i)).toBeInTheDocument();
+    expect(screen.getByLabelText("Loading invoice workbench")).toBeInTheDocument();
   });
 
   it("2 & 3. debounces search input, avoids one request per keystroke, resets page, and clears search", async () => {

@@ -139,6 +139,7 @@ class InvoiceUpdateRequest(BaseModel):
     total_amount: Decimal | None = None
     review_notes: str | None = None
     line_items: list[InvoiceLineItemInput] | None = None
+    expected_updated_at: datetime | None = None
 
     @field_validator("vendor_name", "vendor_email", mode="before")
     @classmethod

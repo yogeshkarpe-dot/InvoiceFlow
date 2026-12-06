@@ -423,7 +423,7 @@ Standard error codes: `AUTH_REQUIRED`, `AUTH_TOKEN_INVALID`, `AUTH_REFRESH_REUSE
 #### `PATCH /api/v1/invoices/{invoice_id}`
 - **Auth:** Authenticated User Required (`401 AUTH_REQUIRED`; workspace-scoped `user_id`)
 - **Precondition:** `status` MUST NOT be `approved` or `rejected` (`409 CONFLICT` otherwise).
-- **Request:** Editable invoice fields + full ordered replacement array `line_items` (optional; if omitted, existing line items are preserved).
+- **Request:** Editable invoice fields + full ordered replacement array `line_items` (optional; if omitted, existing line items are preserved) + optional `expected_updated_at` ISO timestamp for optimistic concurrency control (`409 STALE_UPDATE` if superseded by a newer save).
 ```json
 {
   "vendor_name": "Northstar Cloud Hosting",

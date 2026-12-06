@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from datetime import date, datetime
+from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 from typing import Any
 from uuid import UUID
@@ -464,6 +464,31 @@ def update_invoice_transaction(
                 details={"current_status": invoice.status},
             )
 
+        if payload.expected_updated_at is not None and invoice.updated_at is not None:
+            expected_utc = (
+                payload.expected_updated_at.replace(tzinfo=UTC)
+                if payload.expected_updated_at.tzinfo is None
+                else payload.expected_updated_at.astimezone(UTC)
+            )
+            current_utc = (
+                invoice.updated_at.replace(tzinfo=UTC)
+                if invoice.updated_at.tzinfo is None
+                else invoice.updated_at.astimezone(UTC)
+            )
+            if expected_utc != current_utc:
+                raise AppError(
+                    status_code=status.HTTP_409_CONFLICT,
+                    code="STALE_UPDATE",
+                    message=(
+                        "This invoice was modified after you opened it. "
+                        "Reload the latest server record before saving changes."
+                    ),
+                    details={
+                        "expected_updated_at": expected_utc.isoformat(),
+                        "current_updated_at": current_utc.isoformat(),
+                    },
+                )
+
         changed_fields: dict[str, dict[str, Any]] = {}
         field_mapping = {
             "vendor_name": "vendor_name_extracted",
@@ -544,7 +569,16 @@ def update_invoice_transaction(
             }
             invoice.status = InvoiceStatus.NEEDS_REVIEW.value
 
-        invoice.updated_at = utc_now()
+        next_updated_at = utc_now()
+        if invoice.updated_at is not None:
+            current_utc = (
+                invoice.updated_at.replace(tzinfo=UTC)
+                if invoice.updated_at.tzinfo is None
+                else invoice.updated_at.astimezone(UTC)
+            )
+            if next_updated_at <= current_utc:
+                next_updated_at = current_utc + timedelta(microseconds=1)
+        invoice.updated_at = next_updated_at
         val_outcome, dup_details = apply_validation_and_duplicate_checks(db, invoice)
 
         try:
@@ -634,7 +668,16 @@ def revalidate_invoice_transaction(
                 details={"current_status": invoice.status},
             )
         val_outcome, dup_details = apply_validation_and_duplicate_checks(db, invoice)
-        invoice.updated_at = utc_now()
+        next_updated_at = utc_now()
+        if invoice.updated_at is not None:
+            current_utc = (
+                invoice.updated_at.replace(tzinfo=UTC)
+                if invoice.updated_at.tzinfo is None
+                else invoice.updated_at.astimezone(UTC)
+            )
+            if next_updated_at <= current_utc:
+                next_updated_at = current_utc + timedelta(microseconds=1)
+        invoice.updated_at = next_updated_at
         db.flush()
 
         record_audit_event(

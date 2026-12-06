@@ -192,6 +192,7 @@ export interface InvoiceUpdateRequest {
   total_amount?: string | null;
   review_notes?: string | null;
   line_items?: InvoiceLineItemInput[] | null;
+  expected_updated_at?: string | null;
 }
 
 export interface InvoiceApproveRequest {

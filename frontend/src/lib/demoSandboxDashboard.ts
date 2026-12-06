@@ -9,6 +9,7 @@ import type {
   AttentionInvoiceItem,
   DashboardSummaryResponse,
   DuplicateStatus,
+  InvoiceDetailResponse,
   InvoiceStatus,
   InvoiceSummaryItem,
   MonthlySpendItem,
@@ -37,6 +38,8 @@ export interface DemoSandboxInvoiceMutation {
 
 export interface DemoSandboxState {
   overridesById?: Record<string, DemoSandboxInvoiceMutation>;
+  detailOverridesById?: Record<string, InvoiceDetailResponse>;
+  extractedDetailsById?: Record<string, InvoiceDetailResponse>;
   addedInvoices?: InvoiceSummaryItem[];
   deletedIds?: string[];
 }
@@ -147,6 +150,18 @@ export function readDemoSandboxState(): DemoSandboxState | null {
       obj.overridesById && typeof obj.overridesById === "object" && !Array.isArray(obj.overridesById)
         ? (obj.overridesById as Record<string, DemoSandboxInvoiceMutation>)
         : undefined;
+    const detailOverridesById =
+      obj.detailOverridesById &&
+      typeof obj.detailOverridesById === "object" &&
+      !Array.isArray(obj.detailOverridesById)
+        ? (obj.detailOverridesById as Record<string, InvoiceDetailResponse>)
+        : undefined;
+    const extractedDetailsById =
+      obj.extractedDetailsById &&
+      typeof obj.extractedDetailsById === "object" &&
+      !Array.isArray(obj.extractedDetailsById)
+        ? (obj.extractedDetailsById as Record<string, InvoiceDetailResponse>)
+        : undefined;
     const addedInvoices = Array.isArray(obj.addedInvoices)
       ? (obj.addedInvoices as InvoiceSummaryItem[])
       : undefined;
@@ -154,10 +169,22 @@ export function readDemoSandboxState(): DemoSandboxState | null {
       ? obj.deletedIds.filter((id): id is string => typeof id === "string")
       : undefined;
 
-    if (!overridesById && !addedInvoices?.length && !deletedIds?.length) {
+    if (
+      !overridesById &&
+      !detailOverridesById &&
+      !extractedDetailsById &&
+      !addedInvoices?.length &&
+      !deletedIds?.length
+    ) {
       return null;
     }
-    return { overridesById, addedInvoices, deletedIds };
+    return {
+      overridesById,
+      detailOverridesById,
+      extractedDetailsById,
+      addedInvoices,
+      deletedIds,
+    };
   } catch {
     return null;
   }

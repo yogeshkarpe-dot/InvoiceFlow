@@ -3,13 +3,18 @@ import { tryParseScaledDecimal } from "@/lib/decimal";
 import { readDemoSandboxState, type DemoSandboxState } from "@/lib/demoSandboxDashboard";
 import { workspaceCache } from "@/lib/workspaceCache";
 import type {
+  AuditEventResponse,
   DuplicateStatus,
   ExtractionResponse,
+  InvoiceDetailResponse,
+  InvoiceLineItemResponse,
   InvoiceListQuery,
   InvoiceListResponse,
   InvoiceSortBy,
   InvoiceStatus,
   InvoiceSummaryItem,
+  InvoiceUpdateRequest,
+  SandboxValidateResponse,
   SortDirection,
 } from "@/types/api";
 
@@ -47,14 +52,28 @@ export function recordDemoSandboxDeletion(invoiceId: string): void {
 
   const nextOverrides = { ...(current.overridesById ?? {}) };
   delete nextOverrides[invoiceId];
+  const nextDetailOverrides = { ...(current.detailOverridesById ?? {}) };
+  delete nextDetailOverrides[invoiceId];
+  const nextExtractedDetails = { ...(current.extractedDetailsById ?? {}) };
+  delete nextExtractedDetails[invoiceId];
 
   const nextState: DemoSandboxState = {
     overridesById: Object.keys(nextOverrides).length > 0 ? nextOverrides : undefined,
+    detailOverridesById:
+      Object.keys(nextDetailOverrides).length > 0 ? nextDetailOverrides : undefined,
+    extractedDetailsById:
+      Object.keys(nextExtractedDetails).length > 0 ? nextExtractedDetails : undefined,
     addedInvoices: added.length > 0 ? added : undefined,
     deletedIds: deletedSet.size > 0 ? Array.from(deletedSet) : undefined,
   };
 
-  if (!nextState.overridesById && !nextState.addedInvoices && !nextState.deletedIds) {
+  if (
+    !nextState.overridesById &&
+    !nextState.detailOverridesById &&
+    !nextState.extractedDetailsById &&
+    !nextState.addedInvoices &&
+    !nextState.deletedIds
+  ) {
     window.sessionStorage.removeItem(DEMO_SANDBOX_STORAGE_KEY);
   } else {
     window.sessionStorage.setItem(DEMO_SANDBOX_STORAGE_KEY, JSON.stringify(nextState));
@@ -262,9 +281,96 @@ export function recordDemoSandboxExtraction(
     created_at: new Date().toISOString(),
   };
 
+  const nowIso = new Date().toISOString();
+  const detailLineItems: InvoiceLineItemResponse[] = extraction.extracted_data.line_items.map(
+    (li, idx) => ({
+      id: `${extraction.invoice_id}-line-${idx + 1}`,
+      line_order: li.line_order,
+      description: li.description ?? `Line item ${li.line_order}`,
+      quantity: li.quantity,
+      unit_price: li.unit_price,
+      tax_amount: li.tax_amount,
+      line_total: li.line_total,
+    }),
+  );
+
+  const syntheticDetail: InvoiceDetailResponse = {
+    id: extraction.invoice_id,
+    is_demo: true,
+    status: extraction.status,
+    status_label: STATUS_LABELS[extraction.status] ?? "Pending Review",
+    source_type: extraction.source_type,
+    original_filename: extraction.metadata.original_filename,
+    mime_type: extraction.metadata.mime_type,
+    file_size_bytes: extraction.metadata.file_size_bytes,
+    file_sha256: extraction.metadata.file_sha256,
+    demo_asset_key: extraction.demo_asset_key,
+    vendor: extraction.extracted_data.vendor_name
+      ? {
+          id: `${extraction.invoice_id}-vendor`,
+          name: extraction.extracted_data.vendor_name,
+          tax_id: extraction.extracted_data.vendor_tax_id,
+          email: extraction.extracted_data.vendor_email,
+          address: extraction.extracted_data.vendor_address,
+        }
+      : null,
+    vendor_name_extracted: extraction.extracted_data.vendor_name,
+    vendor_tax_id_extracted: extraction.extracted_data.vendor_tax_id,
+    vendor_email_extracted: extraction.extracted_data.vendor_email,
+    vendor_address_extracted: extraction.extracted_data.vendor_address,
+    invoice_number: extraction.extracted_data.invoice_number,
+    invoice_date: extraction.extracted_data.invoice_date,
+    due_date: extraction.extracted_data.due_date,
+    currency: extraction.extracted_data.currency,
+    po_number: extraction.extracted_data.po_number,
+    payment_terms: extraction.extracted_data.payment_terms,
+    subtotal_amount: extraction.extracted_data.subtotal_amount,
+    tax_amount: extraction.extracted_data.tax_amount,
+    discount_amount: extraction.extracted_data.discount_amount,
+    total_amount: extraction.extracted_data.total_amount,
+    ai_confidence: extraction.extracted_data.ai_confidence,
+    ai_model: extraction.metadata.model,
+    ai_prompt_version: extraction.metadata.prompt_version,
+    raw_extraction_json: extraction.extracted_data as unknown as Record<string, unknown>,
+    extraction_error: null,
+    validation_status: extraction.validation_status,
+    validation_issues: extraction.validation_issues,
+    duplicate_status: duplicateStatus,
+    duplicate_of_invoice_id: null,
+    duplicate_details: extraction.duplicate_details,
+    review_notes: null,
+    rejection_reason: null,
+    reviewed_by: null,
+    reviewed_at: null,
+    line_items: detailLineItems,
+    audit_events: [
+      {
+        id: `${extraction.invoice_id}-ev-extracted`,
+        invoice_id: extraction.invoice_id,
+        event_type: "invoice.extracted",
+        actor_type: "system",
+        actor_label: extraction.metadata.model,
+        summary: `Replayed synthetic fixture (${extraction.metadata.original_filename}) into Demo Sandbox.`,
+        metadata_json: {
+          demo_asset_key: extraction.demo_asset_key,
+          validation_status: extraction.validation_status,
+        },
+        created_at: nowIso,
+      },
+    ],
+    created_at: nowIso,
+    updated_at: nowIso,
+  };
+
   if (typeof window !== "undefined" && window.sessionStorage) {
+    const nextExtracted = {
+      ...(current.extractedDetailsById ?? {}),
+      [extraction.invoice_id]: syntheticDetail,
+    };
     const nextState: DemoSandboxState = {
       overridesById: current.overridesById,
+      detailOverridesById: current.detailOverridesById,
+      extractedDetailsById: nextExtracted,
       addedInvoices: [summaryItem, ...existingAdded],
       deletedIds: deletedSet.size > 0 ? Array.from(deletedSet) : undefined,
     };
@@ -273,4 +379,260 @@ export function recordDemoSandboxExtraction(
 
   workspaceCache.invalidatePrefix("demo:");
   return summaryItem;
+}
+
+export function getDemoSandboxExtractedDetail(
+  invoiceId: string,
+): InvoiceDetailResponse | null {
+  const sandbox = readDemoSandboxState();
+  if (!sandbox) return null;
+  if ((sandbox.deletedIds ?? []).includes(invoiceId)) return null;
+  return (
+    sandbox.detailOverridesById?.[invoiceId] ??
+    sandbox.extractedDetailsById?.[invoiceId] ??
+    null
+  );
+}
+
+export function applyDemoSandboxToInvoiceDetail(
+  invoiceId: string,
+  baseDetail: InvoiceDetailResponse | null,
+): InvoiceDetailResponse | null {
+  const sandbox = readDemoSandboxState();
+  if (!sandbox) return baseDetail;
+  if ((sandbox.deletedIds ?? []).includes(invoiceId)) {
+    return null;
+  }
+  const overridden = sandbox.detailOverridesById?.[invoiceId];
+  if (overridden) {
+    return overridden;
+  }
+  const extracted = sandbox.extractedDetailsById?.[invoiceId];
+  if (extracted) {
+    return extracted;
+  }
+  return baseDetail;
+}
+
+function buildSimulatedUpdatedDetail(
+  baseDetail: InvoiceDetailResponse,
+  payload: InvoiceUpdateRequest,
+  validateResp: SandboxValidateResponse,
+): { updated: InvoiceDetailResponse; changedCount: number } {
+  const changedFields: Record<string, Record<string, unknown>> = {};
+  const comparePairs: Array<
+    [keyof InvoiceUpdateRequest, unknown, unknown]
+  > = [
+    ["vendor_name", baseDetail.vendor_name_extracted, payload.vendor_name],
+    ["vendor_tax_id", baseDetail.vendor_tax_id_extracted, payload.vendor_tax_id],
+    ["vendor_email", baseDetail.vendor_email_extracted, payload.vendor_email],
+    ["vendor_address", baseDetail.vendor_address_extracted, payload.vendor_address],
+    ["invoice_number", baseDetail.invoice_number, payload.invoice_number],
+    ["invoice_date", baseDetail.invoice_date, payload.invoice_date],
+    ["due_date", baseDetail.due_date, payload.due_date],
+    ["currency", baseDetail.currency, payload.currency],
+    ["po_number", baseDetail.po_number, payload.po_number],
+    ["payment_terms", baseDetail.payment_terms, payload.payment_terms],
+    ["subtotal_amount", baseDetail.subtotal_amount, payload.subtotal_amount],
+    ["tax_amount", baseDetail.tax_amount, payload.tax_amount],
+    ["discount_amount", baseDetail.discount_amount, payload.discount_amount],
+    ["total_amount", baseDetail.total_amount, payload.total_amount],
+    ["review_notes", baseDetail.review_notes, payload.review_notes],
+  ];
+
+  for (const [key, before, after] of comparePairs) {
+    if (key in payload && before !== after) {
+      changedFields[key] = { before: before ?? null, after: after ?? null };
+    }
+  }
+
+  const nextLineItems: InvoiceLineItemResponse[] = payload.line_items
+    ? payload.line_items.map((item, idx) => ({
+        id:
+          baseDetail.line_items[idx]?.id ??
+          `${baseDetail.id}-line-${Date.now()}-${idx + 1}`,
+        line_order: item.line_order,
+        description: item.description,
+        quantity: item.quantity ?? null,
+        unit_price: item.unit_price ?? null,
+        tax_amount: item.tax_amount ?? null,
+        line_total: item.line_total ?? null,
+      }))
+    : baseDetail.line_items;
+
+  if (payload.line_items) {
+    changedFields.line_items = {
+      before_count: baseDetail.line_items.length,
+      after_count: nextLineItems.length,
+    };
+  }
+
+  const nextStatus: InvoiceStatus =
+    baseDetail.status === "failed" ? "needs_review" : baseDetail.status;
+  const nowIso = new Date().toISOString();
+
+  const newEvents: AuditEventResponse[] = [];
+  newEvents.push({
+    id: `${baseDetail.id}-ev-val-${Date.now()}`,
+    invoice_id: baseDetail.id,
+    event_type: "invoice.validated",
+    actor_type: "system",
+    actor_label: "Deterministic Validator (Sandbox)",
+    summary: `Re-validated invoice after edit (${validateResp.validation_status}).`,
+    metadata_json: {
+      validation_status: validateResp.validation_status,
+      issue_count: validateResp.validation_issues.length,
+    },
+    created_at: nowIso,
+  });
+  if (Object.keys(changedFields).length > 0) {
+    newEvents.push({
+      id: `${baseDetail.id}-ev-upd-${Date.now()}`,
+      invoice_id: baseDetail.id,
+      event_type: "invoice.updated",
+      actor_type: "demo_visitor",
+      actor_label: "Public Demo Visitor",
+      summary: `Simulated update of ${Object.keys(changedFields).length} field(s) in session sandbox.`,
+      metadata_json: { changed_fields: changedFields },
+      created_at: nowIso,
+    });
+  }
+
+  const nextVendorName =
+    "vendor_name" in payload ? (payload.vendor_name ?? null) : baseDetail.vendor_name_extracted;
+
+  const updated: InvoiceDetailResponse = {
+    ...baseDetail,
+    status: nextStatus,
+    status_label: STATUS_LABELS[nextStatus] ?? baseDetail.status_label,
+    vendor_name_extracted: nextVendorName,
+    vendor_tax_id_extracted:
+      "vendor_tax_id" in payload ? (payload.vendor_tax_id ?? null) : baseDetail.vendor_tax_id_extracted,
+    vendor_email_extracted:
+      "vendor_email" in payload ? (payload.vendor_email ?? null) : baseDetail.vendor_email_extracted,
+    vendor_address_extracted:
+      "vendor_address" in payload ? (payload.vendor_address ?? null) : baseDetail.vendor_address_extracted,
+    vendor: nextVendorName
+      ? {
+          id: baseDetail.vendor?.id ?? `${baseDetail.id}-vendor`,
+          name: nextVendorName,
+          tax_id:
+            "vendor_tax_id" in payload
+              ? (payload.vendor_tax_id ?? null)
+              : baseDetail.vendor_tax_id_extracted,
+          email:
+            "vendor_email" in payload
+              ? (payload.vendor_email ?? null)
+              : baseDetail.vendor_email_extracted,
+          address:
+            "vendor_address" in payload
+              ? (payload.vendor_address ?? null)
+              : baseDetail.vendor_address_extracted,
+        }
+      : null,
+    invoice_number:
+      "invoice_number" in payload ? (payload.invoice_number ?? null) : baseDetail.invoice_number,
+    invoice_date:
+      "invoice_date" in payload ? (payload.invoice_date ?? null) : baseDetail.invoice_date,
+    due_date: "due_date" in payload ? (payload.due_date ?? null) : baseDetail.due_date,
+    currency: "currency" in payload ? (payload.currency ?? null) : baseDetail.currency,
+    po_number: "po_number" in payload ? (payload.po_number ?? null) : baseDetail.po_number,
+    payment_terms:
+      "payment_terms" in payload ? (payload.payment_terms ?? null) : baseDetail.payment_terms,
+    subtotal_amount:
+      "subtotal_amount" in payload ? (payload.subtotal_amount ?? null) : baseDetail.subtotal_amount,
+    tax_amount: "tax_amount" in payload ? (payload.tax_amount ?? null) : baseDetail.tax_amount,
+    discount_amount:
+      "discount_amount" in payload ? (payload.discount_amount ?? null) : baseDetail.discount_amount,
+    total_amount:
+      "total_amount" in payload ? (payload.total_amount ?? null) : baseDetail.total_amount,
+    review_notes:
+      "review_notes" in payload ? (payload.review_notes ?? null) : baseDetail.review_notes,
+    validation_status: validateResp.validation_status,
+    validation_issues: validateResp.validation_issues,
+    line_items: nextLineItems,
+    audit_events: [...newEvents, ...baseDetail.audit_events],
+    updated_at: nowIso,
+  };
+
+  return { updated, changedCount: Object.keys(changedFields).length };
+}
+
+/**
+ * Records a simulated correction in Public Demo visitor sessionStorage, syncing detail, list,
+ * and dashboard views cleanly without mutating backend PostgreSQL rows.
+ */
+export function recordDemoSandboxCorrection(
+  baseDetail: InvoiceDetailResponse,
+  payload: InvoiceUpdateRequest,
+  validateResp: SandboxValidateResponse,
+): InvoiceDetailResponse {
+  const { updated } = buildSimulatedUpdatedDetail(baseDetail, payload, validateResp);
+  const current: DemoSandboxState = readDemoSandboxState() ?? {};
+
+  const isVisitorAdded = Boolean(current.extractedDetailsById?.[baseDetail.id]);
+  const nextExtracted = { ...(current.extractedDetailsById ?? {}) };
+  const nextDetailOverrides = { ...(current.detailOverridesById ?? {}) };
+  const nextOverrides = { ...(current.overridesById ?? {}) };
+  let nextAdded = [...(current.addedInvoices ?? [])];
+
+  const updatedSummaryFields = {
+    status: updated.status,
+    vendor_name: updated.vendor_name_extracted,
+    invoice_number: updated.invoice_number,
+    invoice_date: updated.invoice_date,
+    due_date: updated.due_date,
+    currency: updated.currency,
+    total_amount: updated.total_amount,
+    validation_status: updated.validation_status,
+    duplicate_status: updated.duplicate_status,
+  };
+
+  if (isVisitorAdded) {
+    nextExtracted[baseDetail.id] = updated;
+    nextAdded = nextAdded.map((item) =>
+      item.id === baseDetail.id
+        ? {
+            ...item,
+            ...updatedSummaryFields,
+            status_label: updated.status_label,
+          }
+        : item,
+    );
+  } else {
+    nextDetailOverrides[baseDetail.id] = updated;
+    const prevMutation = nextOverrides[baseDetail.id];
+    const previousSnap = prevMutation?.previous ?? {
+      id: baseDetail.id,
+      status: baseDetail.status,
+      vendor_name: baseDetail.vendor_name_extracted ?? baseDetail.vendor?.name ?? null,
+      invoice_number: baseDetail.invoice_number,
+      invoice_date: baseDetail.invoice_date,
+      currency: baseDetail.currency,
+      total_amount: baseDetail.total_amount,
+      validation_status: baseDetail.validation_status,
+      duplicate_status: baseDetail.duplicate_status,
+      created_at: baseDetail.created_at,
+    };
+    nextOverrides[baseDetail.id] = {
+      previous: previousSnap,
+      next: updatedSummaryFields,
+    };
+  }
+
+  if (typeof window !== "undefined" && window.sessionStorage) {
+    const nextState: DemoSandboxState = {
+      overridesById: Object.keys(nextOverrides).length > 0 ? nextOverrides : undefined,
+      detailOverridesById:
+        Object.keys(nextDetailOverrides).length > 0 ? nextDetailOverrides : undefined,
+      extractedDetailsById:
+        Object.keys(nextExtracted).length > 0 ? nextExtracted : undefined,
+      addedInvoices: nextAdded.length > 0 ? nextAdded : undefined,
+      deletedIds: current.deletedIds,
+    };
+    window.sessionStorage.setItem(DEMO_SANDBOX_STORAGE_KEY, JSON.stringify(nextState));
+  }
+
+  workspaceCache.invalidatePrefix("demo:");
+  return updated;
 }
