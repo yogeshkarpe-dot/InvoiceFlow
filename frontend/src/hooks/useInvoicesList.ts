@@ -97,6 +97,7 @@ export function invalidateWorkspaceInvoiceCaches(
   if (mode === "user" && userId) {
     workspaceCache.invalidatePrefix(`user:${userId}:invoices:`);
     workspaceCache.invalidatePrefix(`user:${userId}:dashboard:`);
+    workspaceCache.invalidatePrefix(`user:${userId}:audit:`);
     return;
   }
   workspaceCache.invalidatePrefix("demo:");
@@ -284,7 +285,7 @@ export function useInvoicesList(filters: InvoiceFilterState): UseInvoicesListRes
   const deleteInvoiceItem = React.useCallback(
     async (invoice: InvoiceSummaryItem) => {
       if (mode === "demo") {
-        recordDemoSandboxDeletion(invoice.id);
+        recordDemoSandboxDeletion(invoice.id, invoice);
         setLastValidPayload(null);
         invalidateWorkspaceInvoiceCaches("demo", null);
         return;

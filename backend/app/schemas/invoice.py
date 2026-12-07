@@ -110,6 +110,8 @@ class InvoiceLineItemResponse(BaseModel):
 class AuditEventResponse(BaseModel):
     id: UUID
     invoice_id: UUID | None = None
+    invoice_number: str | None = None
+    vendor_name: str | None = None
     event_type: str
     actor_type: str
     actor_label: str

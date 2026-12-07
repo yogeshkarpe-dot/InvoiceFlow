@@ -1,7 +1,7 @@
 import * as React from "react";
 import { Check, Clock, Code2, Copy, FileEdit } from "lucide-react";
 
-import { Badge } from "@/components/ui/badge";
+import { AuditEventCard } from "@/components/audit/AuditEventCard";
 import { Button } from "@/components/ui/button";
 import { ExtractedInfoForm } from "@/components/review/ExtractedInfoForm";
 import { LineItemsEditor } from "@/components/review/LineItemsEditor";
@@ -37,12 +37,6 @@ export interface InvoiceAuditAndJsonTabsProps {
     value: string,
   ) => void;
   onApplyLineSumToSubtotal: (lineSum: string) => void;
-}
-
-function formatAuditTimestamp(iso: string): string {
-  const parsed = new Date(iso);
-  if (Number.isNaN(parsed.getTime())) return iso;
-  return parsed.toISOString().replace("T", " ").slice(0, 19) + " UTC";
 }
 
 export function InvoiceAuditAndJsonTabs({
@@ -179,45 +173,9 @@ export function InvoiceAuditAndJsonTabs({
               No audit events recorded for this invoice yet.
             </div>
           ) : (
-            invoice.audit_events.map((ev) => {
-              const changedFields =
-                ev.metadata_json &&
-                typeof ev.metadata_json === "object" &&
-                "changed_fields" in ev.metadata_json &&
-                ev.metadata_json.changed_fields &&
-                typeof ev.metadata_json.changed_fields === "object"
-                  ? (ev.metadata_json.changed_fields as Record<string, unknown>)
-                  : null;
-
-              return (
-                <div
-                  key={ev.id}
-                  className="rounded-[var(--radius-sm)] border border-border-default bg-bg-subtle/60 p-3 space-y-1.5"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <Badge variant="outline" shape="square" className="font-mono-tabular text-[11px]">
-                        {ev.event_type}
-                      </Badge>
-                      <span className="text-[12px] font-medium text-text-primary">
-                        {ev.actor_label}
-                      </span>
-                    </div>
-                    <span className="font-mono-tabular text-[11px] text-text-secondary">
-                      {formatAuditTimestamp(ev.created_at)}
-                    </span>
-                  </div>
-
-                  <p className="text-[13px] text-text-primary">{ev.summary}</p>
-
-                  {changedFields && Object.keys(changedFields).length > 0 && (
-                    <pre className="font-mono-tabular overflow-x-auto rounded-[var(--radius-xs)] border border-border-default bg-bg-surface p-2 text-[11px] text-brand-primary">
-                      {JSON.stringify(changedFields, null, 2)}
-                    </pre>
-                  )}
-                </div>
-              );
-            })
+            invoice.audit_events.map((ev) => (
+              <AuditEventCard key={ev.id} event={ev} showInvoiceLink={false} />
+            ))
           )}
         </div>
       )}

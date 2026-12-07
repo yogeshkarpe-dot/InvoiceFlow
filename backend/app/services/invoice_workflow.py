@@ -20,7 +20,7 @@ from app.models.enums import (
 from app.models.invoice import Invoice, InvoiceDocument, InvoiceLineItem
 from app.models.vendor import Vendor
 from app.schemas.invoice import (
-    AuditEventResponse,
+    AuditEventListResponse,
     DuplicateMatchResponse,
     InvoiceDetailResponse,
     InvoiceLineItemResponse,
@@ -29,7 +29,7 @@ from app.schemas.invoice import (
     ValidationIssueResponse,
     VendorSummaryResponse,
 )
-from app.services.audit_service import record_audit_event
+from app.services.audit_service import audit_event_to_response, record_audit_event
 from app.services.duplicate import detect_duplicates
 from app.services.validation import (
     ValidationInvoiceInput,
@@ -242,6 +242,7 @@ def list_invoices_for_workspace(
     page_size: int = 20,
     include_line_items: bool = False,
     paginate: bool = True,
+    max_rows: int | None = None,
 ) -> tuple[list[Invoice], int]:
     """Query filterable/searchable workspace invoices with strict ownership isolation."""
     f = filters or InvoiceListFilters()
@@ -297,6 +298,16 @@ def list_invoices_for_workspace(
         )
 
     total_items = int(db.scalar(select(func.count(Invoice.id)).where(*conditions)) or 0)
+    if not paginate and max_rows is not None and total_items > max_rows:
+        raise AppError(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            code="EXPORT_LIMIT_EXCEEDED",
+            message=(
+                f"Export is limited to {max_rows} matching invoices per download. "
+                "Narrow your filters and try again."
+            ),
+            details={"total_items": total_items, "max_rows": max_rows},
+        )
 
     sort_col_map = {
         "created_at": Invoice.created_at,
@@ -359,7 +370,14 @@ def to_invoice_detail_response(invoice: Invoice) -> InvoiceDetailResponse:
         else None
     )
     sorted_items = sorted(invoice.line_items, key=lambda li: li.line_order)
-    sorted_events = sorted(invoice.audit_events, key=lambda ev: ev.created_at, reverse=True)
+    sorted_events = sorted(
+        invoice.audit_events,
+        key=lambda ev: (ev.created_at, ev.id),
+        reverse=True,
+    )
+    resolved_vendor_name = invoice.vendor_name_extracted or (
+        invoice.vendor.name if invoice.vendor is not None else None
+    )
 
     return InvoiceDetailResponse(
         id=invoice.id,
@@ -419,15 +437,10 @@ def to_invoice_detail_response(invoice: Invoice) -> InvoiceDetailResponse:
             for item in sorted_items
         ],
         audit_events=[
-            AuditEventResponse(
-                id=ev.id,
-                invoice_id=ev.invoice_id,
-                event_type=ev.event_type,
-                actor_type=ev.actor_type,
-                actor_label=ev.actor_label,
-                summary=ev.summary,
-                metadata_json=ev.metadata_json,
-                created_at=ev.created_at,
+            audit_event_to_response(
+                ev,
+                invoice_number=invoice.invoice_number,
+                vendor_name=resolved_vendor_name,
             )
             for ev in sorted_events
         ],
@@ -865,6 +878,41 @@ def list_invoice_audit_events(
             AuditEvent.invoice_id == invoice_id,
             *workspace_conditions(AuditEvent, is_demo=is_demo, user_id=user_id),
         )
-        .order_by(AuditEvent.created_at.desc())
+        .order_by(AuditEvent.created_at.desc(), AuditEvent.id.desc())
     )
     return list(db.scalars(stmt).all())
+
+
+def list_invoice_audit_response(
+    db: Session,
+    *,
+    invoice_id: UUID,
+    is_demo: bool,
+    user_id: UUID | None = None,
+) -> AuditEventListResponse:
+    """Return serialized audit timeline for one authorized workspace invoice."""
+    invoice = load_invoice_for_workspace(
+        db,
+        invoice_id=invoice_id,
+        is_demo=is_demo,
+        user_id=user_id,
+    )
+    events = list_invoice_audit_events(
+        db,
+        invoice_id=invoice_id,
+        is_demo=is_demo,
+        user_id=user_id,
+    )
+    vendor_name = invoice.vendor_name_extracted or (
+        invoice.vendor.name if invoice.vendor is not None else None
+    )
+    return AuditEventListResponse(
+        items=[
+            audit_event_to_response(
+                ev,
+                invoice_number=invoice.invoice_number,
+                vendor_name=vendor_name,
+            )
+            for ev in events
+        ]
+    )

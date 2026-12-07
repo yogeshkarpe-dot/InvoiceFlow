@@ -15,6 +15,7 @@ import { ForgotPasswordPage } from "@/pages/auth/ForgotPasswordPage";
 import { LoginPage } from "@/pages/auth/LoginPage";
 import { RegisterPage } from "@/pages/auth/RegisterPage";
 import { ResetPasswordPage } from "@/pages/auth/ResetPasswordPage";
+import { AuditLogPage } from "@/pages/AuditLogPage";
 import { DashboardPage } from "@/pages/DashboardPage";
 import { InvoiceReviewPage } from "@/pages/InvoiceReviewPage";
 import { InvoicesPage } from "@/pages/InvoicesPage";
@@ -41,18 +42,7 @@ export function AppRoutes() {
         <Route path="/" element={<DashboardPage />} />
         <Route path="/invoices" element={<InvoicesPage />} />
         <Route path="/invoices/:id" element={<InvoiceReviewPage />} />
-        <Route
-          path="/audit"
-          element={
-            <RoutePlaceholderPage
-              screenId="S-05"
-              title="Global Audit Log"
-              description="Chronological append-only workspace audit trail covering extraction, field edits, validations, approvals, rejections, and deletions."
-              plannedStep="Step 7.4+"
-              accessScope="Public / Demo + Authenticated"
-            />
-          }
-        />
+        <Route path="/audit" element={<AuditLogPage />} />
 
         {/* Protected Workspace Account Route inside AppShell */}
         <Route element={<RequireAuth />}>

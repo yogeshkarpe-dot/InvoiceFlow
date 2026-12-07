@@ -19,7 +19,6 @@ from app.db.session import get_db
 from app.schemas.extraction import ExtractionMetadataResponse, ExtractionResponse
 from app.schemas.invoice import (
     AuditEventListResponse,
-    AuditEventResponse,
     InvoiceApproveRequest,
     InvoiceDetailResponse,
     InvoiceListResponse,
@@ -35,7 +34,7 @@ from app.services.invoice_approval import approve_invoice_transaction
 from app.services.invoice_workflow import (
     InvoiceListFilters,
     delete_invoice_transaction,
-    list_invoice_audit_events,
+    list_invoice_audit_response,
     list_invoices_for_workspace,
     load_invoice_document_for_workspace,
     load_invoice_for_workspace,
@@ -244,6 +243,7 @@ def export_invoices_csv(
         filters=filters,
         include_line_items=(export_mode == "line_items"),
         paginate=False,
+        max_rows=5000,
     )
     csv_body = render_invoices_csv(items, export_mode=export_mode)
     date_stamp = datetime.now(UTC).strftime("%Y%m%d")
@@ -405,24 +405,9 @@ def get_invoice_audit_events(
     db: Annotated[Session, Depends(get_db)],
 ) -> AuditEventListResponse:
     """Return append-only audit trail for an invoice owned by the authenticated user."""
-    events = list_invoice_audit_events(
+    return list_invoice_audit_response(
         db,
         invoice_id=invoice_id,
         is_demo=False,
         user_id=auth.require_user_id(),
-    )
-    return AuditEventListResponse(
-        items=[
-            AuditEventResponse(
-                id=ev.id,
-                invoice_id=ev.invoice_id,
-                event_type=ev.event_type,
-                actor_type=ev.actor_type,
-                actor_label=ev.actor_label,
-                summary=ev.summary,
-                metadata_json=ev.metadata_json,
-                created_at=ev.created_at,
-            )
-            for ev in events
-        ]
     )

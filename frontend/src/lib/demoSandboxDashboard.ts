@@ -7,6 +7,7 @@ import {
 } from "@/lib/decimal";
 import type {
   AttentionInvoiceItem,
+  AuditEventResponse,
   DashboardSummaryResponse,
   DuplicateStatus,
   InvoiceDetailResponse,
@@ -42,6 +43,7 @@ export interface DemoSandboxState {
   extractedDetailsById?: Record<string, InvoiceDetailResponse>;
   addedInvoices?: InvoiceSummaryItem[];
   deletedIds?: string[];
+  sandboxAuditEvents?: AuditEventResponse[];
 }
 
 export interface DateRangeFilter {
@@ -168,13 +170,17 @@ export function readDemoSandboxState(): DemoSandboxState | null {
     const deletedIds = Array.isArray(obj.deletedIds)
       ? obj.deletedIds.filter((id): id is string => typeof id === "string")
       : undefined;
+    const sandboxAuditEvents = Array.isArray(obj.sandboxAuditEvents)
+      ? (obj.sandboxAuditEvents as AuditEventResponse[])
+      : undefined;
 
     if (
       !overridesById &&
       !detailOverridesById &&
       !extractedDetailsById &&
       !addedInvoices?.length &&
-      !deletedIds?.length
+      !deletedIds?.length &&
+      !sandboxAuditEvents?.length
     ) {
       return null;
     }
@@ -184,6 +190,7 @@ export function readDemoSandboxState(): DemoSandboxState | null {
       extractedDetailsById,
       addedInvoices,
       deletedIds,
+      sandboxAuditEvents,
     };
   } catch {
     return null;

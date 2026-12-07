@@ -21,7 +21,6 @@ from app.schemas.extraction import (
 )
 from app.schemas.invoice import (
     AuditEventListResponse,
-    AuditEventResponse,
     GlobalAuditEventListResponse,
     InvoiceDetailResponse,
     InvoiceListResponse,
@@ -31,12 +30,12 @@ from app.schemas.invoice import (
     SandboxValidateResponse,
     ValidationIssueResponse,
 )
-from app.services.audit_service import list_workspace_audit_events
+from app.services.audit_service import list_workspace_audit_response
 from app.services.dashboard_service import get_dashboard_summary
 from app.services.demo_extractor import DemoExtractionProvider
 from app.services.invoice_workflow import (
     InvoiceListFilters,
-    list_invoice_audit_events,
+    list_invoice_audit_response,
     list_invoices_for_workspace,
     load_invoice_for_workspace,
     to_invoice_detail_response,
@@ -271,21 +270,11 @@ def get_demo_invoice_audit_events(
     db: Annotated[Session, Depends(get_db)],
 ) -> AuditEventListResponse:
     """Return read-only audit timeline for a synthetic demo invoice."""
-    events = list_invoice_audit_events(db, invoice_id=invoice_id, is_demo=True, user_id=None)
-    return AuditEventListResponse(
-        items=[
-            AuditEventResponse(
-                id=ev.id,
-                invoice_id=ev.invoice_id,
-                event_type=ev.event_type,
-                actor_type=ev.actor_type,
-                actor_label=ev.actor_label,
-                summary=ev.summary,
-                metadata_json=ev.metadata_json,
-                created_at=ev.created_at,
-            )
-            for ev in events
-        ]
+    return list_invoice_audit_response(
+        db,
+        invoice_id=invoice_id,
+        is_demo=True,
+        user_id=None,
     )
 
 
@@ -293,41 +282,27 @@ def get_demo_invoice_audit_events(
 def list_demo_audit_events(
     db: Annotated[Session, Depends(get_db)],
     event_type: str | None = None,
+    actor_type: Literal["user", "operator", "system", "demo_seed"] | None = None,
     invoice_id: uuid.UUID | None = None,
+    q: str | None = None,
+    date_from: date | None = None,
+    date_to: date | None = None,
     page: Annotated[int, Query(ge=1)] = 1,
     page_size: Annotated[int, Query(ge=1, le=100)] = 30,
 ) -> GlobalAuditEventListResponse:
     """Return paginated chronological audit events strictly for Public Demo synthetic rows."""
-    items, total_items = list_workspace_audit_events(
+    return list_workspace_audit_response(
         db,
         is_demo=True,
         user_id=None,
         event_type=event_type,
+        actor_type=actor_type,
         invoice_id=invoice_id,
+        q=q,
+        date_from=date_from,
+        date_to=date_to,
         page=page,
         page_size=page_size,
-    )
-    total_pages = max(1, (total_items + page_size - 1) // page_size) if total_items else 1
-    return GlobalAuditEventListResponse(
-        items=[
-            AuditEventResponse(
-                id=ev.id,
-                invoice_id=ev.invoice_id,
-                event_type=ev.event_type,
-                actor_type=ev.actor_type,
-                actor_label=ev.actor_label,
-                summary=ev.summary,
-                metadata_json=ev.metadata_json,
-                created_at=ev.created_at,
-            )
-            for ev in items
-        ],
-        pagination=PaginationMeta(
-            page=page,
-            page_size=page_size,
-            total_items=total_items,
-            total_pages=total_pages,
-        ),
     )
 
 

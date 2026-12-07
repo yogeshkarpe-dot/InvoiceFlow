@@ -4,9 +4,11 @@ import { readDemoSandboxState, type DemoSandboxState } from "@/lib/demoSandboxDa
 import { workspaceCache } from "@/lib/workspaceCache";
 import type {
   AuditEventResponse,
+  AuditListQuery,
   DuplicateMatchResponse,
   DuplicateStatus,
   ExtractionResponse,
+  GlobalAuditEventListResponse,
   InvoiceApproveRequest,
   InvoiceDetailResponse,
   InvoiceLineItemResponse,
@@ -40,11 +42,30 @@ export function hasActiveDemoSandboxMutations(): boolean {
   return readDemoSandboxState() !== null;
 }
 
-export function recordDemoSandboxDeletion(invoiceId: string): void {
+export function recordDemoSandboxDeletion(
+  invoiceId: string,
+  deletedInvoice?: Pick<InvoiceSummaryItem, "invoice_number" | "vendor_name"> | null,
+): void {
   if (typeof window === "undefined" || !window.sessionStorage) {
     return;
   }
   const current: DemoSandboxState = readDemoSandboxState() ?? {};
+  const existingOverrideDetail =
+    current.detailOverridesById?.[invoiceId] ?? current.extractedDetailsById?.[invoiceId];
+  const resolvedInvoiceNumber =
+    deletedInvoice?.invoice_number ??
+    existingOverrideDetail?.invoice_number ??
+    current.overridesById?.[invoiceId]?.next?.invoice_number ??
+    current.overridesById?.[invoiceId]?.previous?.invoice_number ??
+    null;
+  const resolvedVendorName =
+    deletedInvoice?.vendor_name ??
+    existingOverrideDetail?.vendor_name_extracted ??
+    existingOverrideDetail?.vendor?.name ??
+    current.overridesById?.[invoiceId]?.next?.vendor_name ??
+    current.overridesById?.[invoiceId]?.previous?.vendor_name ??
+    null;
+
   const added = (current.addedInvoices ?? []).filter((item) => item.id !== invoiceId);
   const isVisitorAddedOnly = added.length !== (current.addedInvoices ?? []).length;
 
@@ -60,6 +81,27 @@ export function recordDemoSandboxDeletion(invoiceId: string): void {
   const nextExtractedDetails = { ...(current.extractedDetailsById ?? {}) };
   delete nextExtractedDetails[invoiceId];
 
+  const remainingSandboxEvents = (current.sandboxAuditEvents ?? []).filter(
+    (ev) => ev.invoice_id !== invoiceId,
+  );
+  const deletionEvent: AuditEventResponse = {
+    id: `${invoiceId}-ev-del-${Date.now()}`,
+    invoice_id: null,
+    invoice_number: resolvedInvoiceNumber,
+    vendor_name: resolvedVendorName,
+    event_type: "invoice.deleted",
+    actor_type: "demo_visitor",
+    actor_label: "Public Demo Visitor (Sandbox)",
+    summary: `Simulated deletion of draft invoice ${resolvedInvoiceNumber ?? invoiceId}.`,
+    metadata_json: {
+      deleted_invoice_id: invoiceId,
+      invoice_number: resolvedInvoiceNumber,
+      simulated_sandbox: true,
+    },
+    created_at: new Date().toISOString(),
+  };
+  const nextSandboxEvents = [deletionEvent, ...remainingSandboxEvents];
+
   const nextState: DemoSandboxState = {
     overridesById: Object.keys(nextOverrides).length > 0 ? nextOverrides : undefined,
     detailOverridesById:
@@ -68,19 +110,10 @@ export function recordDemoSandboxDeletion(invoiceId: string): void {
       Object.keys(nextExtractedDetails).length > 0 ? nextExtractedDetails : undefined,
     addedInvoices: added.length > 0 ? added : undefined,
     deletedIds: deletedSet.size > 0 ? Array.from(deletedSet) : undefined,
+    sandboxAuditEvents: nextSandboxEvents.length > 0 ? nextSandboxEvents : undefined,
   };
 
-  if (
-    !nextState.overridesById &&
-    !nextState.detailOverridesById &&
-    !nextState.extractedDetailsById &&
-    !nextState.addedInvoices &&
-    !nextState.deletedIds
-  ) {
-    window.sessionStorage.removeItem(DEMO_SANDBOX_STORAGE_KEY);
-  } else {
-    window.sessionStorage.setItem(DEMO_SANDBOX_STORAGE_KEY, JSON.stringify(nextState));
-  }
+  window.sessionStorage.setItem(DEMO_SANDBOX_STORAGE_KEY, JSON.stringify(nextState));
   workspaceCache.invalidatePrefix("demo:");
 }
 
@@ -444,6 +477,8 @@ export function recordDemoSandboxExtraction(
       {
         id: `${extraction.invoice_id}-ev-extracted`,
         invoice_id: extraction.invoice_id,
+        invoice_number: extraction.extracted_data.invoice_number,
+        vendor_name: extraction.extracted_data.vendor_name,
         event_type: "invoice.extracted",
         actor_type: "system",
         actor_label: extraction.metadata.model,
@@ -470,6 +505,7 @@ export function recordDemoSandboxExtraction(
       extractedDetailsById: nextExtracted,
       addedInvoices: [summaryItem, ...existingAdded],
       deletedIds: deletedSet.size > 0 ? Array.from(deletedSet) : undefined,
+      sandboxAuditEvents: current.sandboxAuditEvents,
     };
     window.sessionStorage.setItem(DEMO_SANDBOX_STORAGE_KEY, JSON.stringify(nextState));
   }
@@ -568,10 +604,19 @@ function buildSimulatedUpdatedDetail(
     baseDetail.status === "failed" ? "needs_review" : baseDetail.status;
   const nowIso = new Date().toISOString();
 
+  const targetInvNumber =
+    "invoice_number" in payload ? (payload.invoice_number ?? null) : baseDetail.invoice_number;
+  const targetVendorName =
+    "vendor_name" in payload
+      ? (payload.vendor_name ?? null)
+      : (baseDetail.vendor_name_extracted ?? baseDetail.vendor?.name ?? null);
+
   const newEvents: AuditEventResponse[] = [];
   newEvents.push({
     id: `${baseDetail.id}-ev-val-${Date.now()}`,
     invoice_id: baseDetail.id,
+    invoice_number: targetInvNumber,
+    vendor_name: targetVendorName,
     event_type: "invoice.validated",
     actor_type: "system",
     actor_label: "Deterministic Validator (Sandbox)",
@@ -586,6 +631,8 @@ function buildSimulatedUpdatedDetail(
     newEvents.push({
       id: `${baseDetail.id}-ev-upd-${Date.now()}`,
       invoice_id: baseDetail.id,
+      invoice_number: targetInvNumber,
+      vendor_name: targetVendorName,
       event_type: "invoice.updated",
       actor_type: "demo_visitor",
       actor_label: "Public Demo Visitor",
@@ -720,6 +767,7 @@ function persistUpdatedDemoDetail(
         Object.keys(nextExtracted).length > 0 ? nextExtracted : undefined,
       addedInvoices: nextAdded.length > 0 ? nextAdded : undefined,
       deletedIds: current.deletedIds,
+      sandboxAuditEvents: current.sandboxAuditEvents,
     };
     window.sessionStorage.setItem(DEMO_SANDBOX_STORAGE_KEY, JSON.stringify(nextState));
   }
@@ -798,6 +846,8 @@ export function recordDemoSandboxDecision(
     const approvedEvent: AuditEventResponse = {
       id: `${baseDetail.id}-ev-app-${Date.now()}`,
       invoice_id: baseDetail.id,
+      invoice_number: baseDetail.invoice_number,
+      vendor_name: baseDetail.vendor_name_extracted ?? baseDetail.vendor?.name ?? null,
       event_type: "invoice.approved",
       actor_type: "demo_visitor",
       actor_label: "Public Demo Visitor (Sandbox)",
@@ -833,6 +883,8 @@ export function recordDemoSandboxDecision(
   const rejectedEvent: AuditEventResponse = {
     id: `${baseDetail.id}-ev-rej-${Date.now()}`,
     invoice_id: baseDetail.id,
+    invoice_number: baseDetail.invoice_number,
+    vendor_name: baseDetail.vendor_name_extracted ?? baseDetail.vendor?.name ?? null,
     event_type: "invoice.rejected",
     actor_type: "demo_visitor",
     actor_label: "Public Demo Visitor (Sandbox)",
@@ -857,4 +909,99 @@ export function recordDemoSandboxDecision(
     audit_events: [rejectedEvent, ...baseDetail.audit_events],
   };
   return persistUpdatedDemoDetail(baseDetail, updated);
+}
+
+/**
+ * Merges visitor sessionStorage DemoSandbox audit activity cleanly onto base synthetic demo events,
+ * applying deterministic filtering, chronological tie-breaking (created_at DESC, id DESC), and pagination.
+ */
+export function applyDemoSandboxToAuditEvents(
+  baseResponse: GlobalAuditEventListResponse,
+  query: AuditListQuery,
+): GlobalAuditEventListResponse {
+  const sandbox = readDemoSandboxState();
+  const deletedSet = new Set(sandbox?.deletedIds ?? []);
+
+  const eventsById = new Map<string, AuditEventResponse>();
+  for (const ev of baseResponse.items) {
+    if (ev.invoice_id && deletedSet.has(ev.invoice_id)) continue;
+    eventsById.set(ev.id, ev);
+  }
+
+  const collectDetailEvents = (detailMap?: Record<string, InvoiceDetailResponse>) => {
+    if (!detailMap) return;
+    for (const detail of Object.values(detailMap)) {
+      if (deletedSet.has(detail.id)) continue;
+      const fallbackVendor = detail.vendor_name_extracted ?? detail.vendor?.name ?? null;
+      for (const ev of detail.audit_events) {
+        eventsById.set(ev.id, {
+          ...ev,
+          invoice_number: ev.invoice_number ?? detail.invoice_number,
+          vendor_name: ev.vendor_name ?? fallbackVendor,
+        });
+      }
+    }
+  };
+
+  collectDetailEvents(sandbox?.detailOverridesById);
+  collectDetailEvents(sandbox?.extractedDetailsById);
+
+  for (const standalone of sandbox?.sandboxAuditEvents ?? []) {
+    eventsById.set(standalone.id, standalone);
+  }
+
+  const needle = query.q?.trim().toLowerCase() ?? "";
+  const filtered = Array.from(eventsById.values()).filter((ev) => {
+    if (query.event_type && ev.event_type !== query.event_type) return false;
+    if (query.actor_type) {
+      if (query.actor_type === "user") {
+        if (ev.actor_type !== "user" && ev.actor_type !== "demo_visitor") return false;
+      } else if (ev.actor_type !== query.actor_type) {
+        return false;
+      }
+    }
+    if (query.invoice_id && ev.invoice_id !== query.invoice_id) return false;
+    if (query.date_from && ev.created_at.slice(0, 10) < query.date_from) return false;
+    if (query.date_to && ev.created_at.slice(0, 10) > query.date_to) return false;
+    if (needle) {
+      const meta = ev.metadata_json ?? {};
+      const haystack = [
+        ev.summary,
+        ev.actor_label,
+        ev.event_type,
+        ev.invoice_id,
+        ev.invoice_number,
+        ev.vendor_name,
+        typeof meta.invoice_number === "string" ? meta.invoice_number : null,
+        typeof meta.deleted_invoice_id === "string" ? meta.deleted_invoice_id : null,
+      ]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase();
+      if (!haystack.includes(needle)) return false;
+    }
+    return true;
+  });
+
+  filtered.sort((a, b) => {
+    const timeCmp = b.created_at.localeCompare(a.created_at);
+    if (timeCmp !== 0) return timeCmp;
+    return b.id.localeCompare(a.id);
+  });
+
+  const pageSize = Math.max(1, Math.min(100, query.page_size ?? 30));
+  const totalItems = filtered.length;
+  const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
+  const safePage = Math.max(1, Math.min(query.page ?? 1, totalPages));
+  const start = (safePage - 1) * pageSize;
+
+  return {
+    items: filtered.slice(start, start + pageSize),
+    pagination: {
+      page: safePage,
+      page_size: pageSize,
+      total_items: totalItems,
+      total_pages: totalPages,
+    },
+  };
 }

@@ -9,6 +9,8 @@ import { TooltipProvider } from "./components/ui/tooltip";
 import { AuthProvider } from "./contexts/AuthContext";
 import { DemoSandboxProvider } from "./contexts/DemoSandboxContext";
 import * as api from "./lib/api";
+import * as auditApi from "./services/auditApi";
+import * as authApi from "./services/authApi";
 import * as dashboardApi from "./services/dashboardApi";
 import * as invoicesApi from "./services/invoicesApi";
 
@@ -35,9 +37,11 @@ function renderRoutesAt(initialEntries: string[]) {
 describe("App router foundation, AuthLayout, WorkspaceShellLayout, and ErrorBoundary", () => {
   afterEach(() => {
     vi.restoreAllMocks();
+    document.cookie =
+      "invoiceflow_csrf_token=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/";
   });
 
-  it("renders WorkspaceShellLayout with DashboardPage in Public Demo Mode and API health on placeholder routes", async () => {
+  it("renders WorkspaceShellLayout with DashboardPage in Public Demo Mode and AuditLogPage + placeholder health", async () => {
     vi.spyOn(dashboardApi, "getDashboardSummary").mockResolvedValueOnce({
       mode: "demo",
       active_currency: "USD",
@@ -71,6 +75,34 @@ describe("App router foundation, AuthLayout, WorkspaceShellLayout, and ErrorBoun
     expect(within(screen.getByRole("banner")).getByText("Public Demo Sandbox")).toBeInTheDocument();
     await screen.findByText("$14,690.00");
 
+    vi.spyOn(auditApi, "listAuditEvents").mockResolvedValueOnce({
+      items: [],
+      pagination: { page: 1, page_size: 30, total_items: 0, total_pages: 1 },
+    });
+    renderRoutesAt(["/audit"]);
+    await waitFor(() => {
+      expect(
+        screen.getByText(/Append-Only Immutable Compliance & State Transition Log/i),
+      ).toBeInTheDocument();
+    });
+
+    // Placeholder /settings/profile renders API health cleanly when authenticated
+    document.cookie = "invoiceflow_csrf_token=app-test-csrf; path=/";
+    vi.spyOn(authApi, "refreshSession").mockResolvedValueOnce({
+      access_token: "app-jwt",
+      token_type: "bearer",
+      mode: "user",
+      expires_at: new Date(Date.now() + 15 * 60 * 1000).toISOString(),
+      user: {
+        id: "user-app-1",
+        email: "app@example.com",
+        full_name: "App Tester",
+        is_active: true,
+        created_at: "2026-12-01T00:00:00Z",
+        password_updated_at: "2026-12-01T00:00:00Z",
+        last_login_at: "2026-12-06T00:00:00Z",
+      },
+    });
     vi.spyOn(api, "checkHealth").mockResolvedValueOnce({
       status: "ok",
       database: "ok",
@@ -78,7 +110,19 @@ describe("App router foundation, AuthLayout, WorkspaceShellLayout, and ErrorBoun
       gemini_configured: true,
       timestamp: "2026-12-06T10:00:00Z",
     });
-    renderRoutesAt(["/audit"]);
+    render(
+      <TooltipProvider>
+        <ToastProvider>
+          <AuthProvider>
+            <DemoSandboxProvider>
+              <MemoryRouter initialEntries={["/settings/profile"]}>
+                <AppRoutes />
+              </MemoryRouter>
+            </DemoSandboxProvider>
+          </AuthProvider>
+        </ToastProvider>
+      </TooltipProvider>,
+    );
     await waitFor(() => {
       expect(screen.getByText(/API ok · DB ok/i)).toBeInTheDocument();
     });

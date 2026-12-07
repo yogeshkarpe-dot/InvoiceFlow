@@ -1,9 +1,10 @@
 import * as React from "react";
-import { FileSpreadsheet, RefreshCw, UploadCloud } from "lucide-react";
+import { Download, FileSpreadsheet, RefreshCw, UploadCloud } from "lucide-react";
 import { useSearchParams } from "react-router-dom";
 
 import { ColdStartWakeNotice } from "@/components/dashboard/DashboardStates";
 import { DeleteInvoiceDialog } from "@/components/invoices/DeleteInvoiceDialog";
+import { ExportCsvDialog } from "@/components/invoices/ExportCsvDialog";
 import { InvoiceFiltersBar } from "@/components/invoices/InvoiceFiltersBar";
 import {
   InvoiceEmptyResults,
@@ -66,25 +67,37 @@ export function InvoicesPage() {
 
   const updateFilters = React.useCallback(
     (patch: Partial<InvoiceFilterState>, options?: { resetPage?: boolean }) => {
-      const next: InvoiceFilterState = {
-        ...filters,
-        ...patch,
-        page: options?.resetPage ? 1 : (patch.page ?? filters.page),
-      };
-      setSearchParams(serializeInvoiceListParams(next), { replace: true });
+      setSearchParams(
+        (prev) => {
+          const current = parseInvoiceListParams(prev);
+          const next: InvoiceFilterState = {
+            ...current,
+            ...patch,
+            page: options?.resetPage ? 1 : (patch.page ?? current.page),
+          };
+          return serializeInvoiceListParams(next);
+        },
+        { replace: true },
+      );
     },
-    [filters, setSearchParams],
+    [setSearchParams],
   );
 
   const clearFilters = React.useCallback(() => {
-    const reset: InvoiceFilterState = {
-      ...DEFAULT_INVOICE_FILTER_STATE,
-      sort_by: filters.sort_by,
-      sort_dir: filters.sort_dir,
-      page_size: filters.page_size,
-    };
-    setSearchParams(serializeInvoiceListParams(reset), { replace: true });
-  }, [filters.page_size, filters.sort_by, filters.sort_dir, setSearchParams]);
+    setSearchParams(
+      (prev) => {
+        const current = parseInvoiceListParams(prev);
+        const reset: InvoiceFilterState = {
+          ...DEFAULT_INVOICE_FILTER_STATE,
+          sort_by: current.sort_by,
+          sort_dir: current.sort_dir,
+          page_size: current.page_size,
+        };
+        return serializeInvoiceListParams(reset);
+      },
+      { replace: true },
+    );
+  }, [setSearchParams]);
 
   const handleSortChange = React.useCallback(
     (column: InvoiceSortBy) => {
@@ -119,6 +132,7 @@ export function InvoicesPage() {
   const [deleteTarget, setDeleteTarget] = React.useState<InvoiceSummaryItem | null>(null);
   const [isDeleting, setIsDeleting] = React.useState(false);
   const [deleteError, setDeleteError] = React.useState<string | null>(null);
+  const [exportOpen, setExportOpen] = React.useState(false);
 
   const handleRequestDelete = React.useCallback((invoice: InvoiceSummaryItem) => {
     setDeleteError(null);
@@ -194,6 +208,17 @@ export function InvoicesPage() {
             <RefreshCw className={`size-3.5 ${isRefreshing ? "animate-spin" : ""}`} aria-hidden="true" />
             <span>Refresh</span>
           </Button>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={() => setExportOpen(true)}
+            disabled={isLoading || Boolean(error) || filterValidationError !== null}
+            aria-label="Export filtered invoices to CSV"
+          >
+            <Download className="size-3.5" aria-hidden="true" />
+            <span>Export CSV</span>
+          </Button>
           {openUploadDialog && (
             <Button type="button" size="sm" variant="default" onClick={openUploadDialog}>
               <UploadCloud className="size-3.5" aria-hidden="true" />
@@ -266,6 +291,23 @@ export function InvoicesPage() {
           }
         }}
         onConfirm={handleConfirmDelete}
+      />
+
+      {/* M-04: CSV Export Options Dialog */}
+      <ExportCsvDialog
+        open={exportOpen}
+        onOpenChange={setExportOpen}
+        mode={mode}
+        filters={filters}
+        matchingCount={pagination.total_items}
+        isCountLoading={isLoading}
+        onExportSuccess={({ filename, exportMode, invoiceCount }) => {
+          toast({
+            tone: mode === "demo" ? "info" : "success",
+            title: "CSV export ready",
+            description: `Downloaded ${filename} (${invoiceCount} invoice${invoiceCount === 1 ? "" : "s"}, ${exportMode === "line_items" ? "line items" : "summary"} mode).`,
+          });
+        }}
       />
     </div>
   );

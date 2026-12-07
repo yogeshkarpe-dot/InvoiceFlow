@@ -117,11 +117,21 @@ export function InvoiceFiltersBar({
 
   // Keep latest update callback ref updated outside render so debounce timer stays stable.
   const updateRef = React.useRef(onUpdateFilters);
+  const skipNextDebounceRef = React.useRef(false);
+  const searchTimerRef = React.useRef<number | null>(null);
+  const rangeTimerRef = React.useRef<number | null>(null);
+
   React.useEffect(() => {
     updateRef.current = onUpdateFilters;
   }, [onUpdateFilters]);
 
   React.useEffect(() => {
+    if (skipNextDebounceRef.current) {
+      if (!hasActiveInvoiceFilters(filters)) {
+        skipNextDebounceRef.current = false;
+      }
+      return;
+    }
     const trimmedDraft = searchDraft.trim();
     const trimmedCommitted = filters.q.trim();
     if (trimmedDraft === trimmedCommitted) {
@@ -130,10 +140,12 @@ export function InvoiceFiltersBar({
     const timer = window.setTimeout(() => {
       updateRef.current({ q: trimmedDraft }, { resetPage: true });
     }, SEARCH_DEBOUNCE_MS);
+    searchTimerRef.current = timer;
     return () => {
       window.clearTimeout(timer);
+      if (searchTimerRef.current === timer) searchTimerRef.current = null;
     };
-  }, [searchDraft, filters.q]);
+  }, [searchDraft, filters]);
 
   const draftRangeError =
     validateDateRange(draftDateFrom, draftDateTo) ??
@@ -141,6 +153,9 @@ export function InvoiceFiltersBar({
   const displayedValidationError = draftRangeError ?? validationError;
 
   React.useEffect(() => {
+    if (skipNextDebounceRef.current) {
+      return;
+    }
     if (draftRangeError !== null) {
       return;
     }
@@ -168,8 +183,10 @@ export function InvoiceFiltersBar({
         { resetPage: true },
       );
     }, RANGE_DEBOUNCE_MS);
+    rangeTimerRef.current = timer;
     return () => {
       window.clearTimeout(timer);
+      if (rangeTimerRef.current === timer) rangeTimerRef.current = null;
     };
   }, [
     draftDateFrom,
@@ -177,10 +194,7 @@ export function InvoiceFiltersBar({
     draftMaxAmount,
     draftMinAmount,
     draftRangeError,
-    filters.date_from,
-    filters.date_to,
-    filters.max_amount,
-    filters.min_amount,
+    filters,
   ]);
 
   const activeChips = React.useMemo(() => getActiveFilterChips(filters), [filters]);
@@ -230,6 +244,17 @@ export function InvoiceFiltersBar({
   }
 
   function handleClearAll() {
+    if (hasActiveInvoiceFilters(filters)) {
+      skipNextDebounceRef.current = true;
+    }
+    if (searchTimerRef.current !== null) {
+      window.clearTimeout(searchTimerRef.current);
+      searchTimerRef.current = null;
+    }
+    if (rangeTimerRef.current !== null) {
+      window.clearTimeout(rangeTimerRef.current);
+      rangeTimerRef.current = null;
+    }
     setSearchDraft("");
     setDraftDateFrom("");
     setDraftDateTo("");

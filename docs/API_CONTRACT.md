@@ -323,7 +323,7 @@ Standard error codes: `AUTH_REQUIRED`, `AUTH_TOKEN_INVALID`, `AUTH_REFRESH_REUSE
 
 #### `GET /api/v1/invoices/export.csv`
 - **Auth:** Authenticated User Required (`401 AUTH_REQUIRED`; strictly scoped to `is_demo = false AND user_id = current_user.id`)
-- **Query Params:** All filter params from `GET /api/v1/invoices` + `export_mode=summary|line_items` (default `summary`).
+- **Query Params:** All filter params from `GET /api/v1/invoices` + `export_mode=summary|line_items` (default `summary`). Bounded to `<= 5,000` matching invoices per export (`422 EXPORT_LIMIT_EXCEEDED` if exceeded).
 - **200 Response:** `text/csv; charset=utf-8` with `Content-Disposition: attachment; filename="invoiceflow-export-YYYYMMDD.csv"`, streamed with CWE-1236 formula neutralization.
 - **Summary Columns:** `invoice_id,status,vendor_name,vendor_tax_id,invoice_number,invoice_date,due_date,currency,po_number,subtotal_amount,tax_amount,discount_amount,total_amount,validation_status,duplicate_status,ai_confidence,reviewed_by,reviewed_at,rejection_reason`
 - **Line Items Columns:** All summary key columns (`invoice_id,status,vendor_name,invoice_number,invoice_date,currency,invoice_total`) + `line_order,description,quantity,unit_price,line_tax_amount,line_total`.
@@ -519,9 +519,9 @@ Standard error codes: `AUTH_REQUIRED`, `AUTH_TOKEN_INVALID`, `AUTH_REFRESH_REUSE
 
 #### `GET /api/v1/invoices/{invoice_id}/audit-events`
 - **Auth:** Authenticated User Required (`401 AUTH_REQUIRED`; strictly scoped to `user_id`; public demo calls `GET /api/v1/demo/invoices/{invoice_id}/audit-events`)
-- **200 Response:** `{ "items": [ AuditEvent ] }` ordered `created_at DESC`.
+- **200 Response:** `{ "items": [ AuditEvent ] }` ordered `created_at DESC, id DESC`, each carrying optional `invoice_number` and `vendor_name`.
 
 #### `GET /api/v1/audit-events`
 - **Auth:** Authenticated User Required (`401 AUTH_REQUIRED`; strictly scoped to `user_id`; public demo calls `GET /api/v1/demo/audit-events`)
-- **Query Params:** `event_type`, `invoice_id`, `page` (default `1`), `page_size` (default `30`, max `100`).
-- **200 Response:** Paginated `{ "items": [ AuditEvent ], "pagination": { ... } }`.
+- **Query Params:** `event_type`, `actor_type` (`user` | `operator` | `system` | `demo_seed`), `invoice_id` (UUID), `q` (search summary, actor label, event type, invoice UUID, invoice number, or vendor name), `date_from` (`YYYY-MM-DD`), `date_to` (`YYYY-MM-DD`), `page` (default `1`), `page_size` (default `30`, max `100`). Invalid `date_from > date_to` returns `422 VALIDATION_ERROR`.
+- **200 Response:** Paginated `{ "items": [ AuditEvent ], "pagination": { ... } }` ordered `created_at DESC, id DESC`.

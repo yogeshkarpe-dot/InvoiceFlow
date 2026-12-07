@@ -148,9 +148,13 @@ export interface InvoiceLineItemResponse {
   line_total: string | null;
 }
 
+export type AuditActorType = "user" | "operator" | "system" | "demo_seed" | "demo_visitor";
+
 export interface AuditEventResponse {
   id: string;
   invoice_id: string | null;
+  invoice_number?: string | null;
+  vendor_name?: string | null;
   event_type: string;
   actor_type: string;
   actor_label: string;
@@ -293,7 +297,11 @@ export interface InvoiceListQuery {
 
 export interface AuditListQuery {
   event_type?: string;
+  actor_type?: "user" | "operator" | "system" | "demo_seed" | string;
   invoice_id?: string;
+  q?: string;
+  date_from?: string;
+  date_to?: string;
   page?: number;
   page_size?: number;
 }
