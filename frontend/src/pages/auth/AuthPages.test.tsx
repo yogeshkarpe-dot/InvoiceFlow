@@ -471,7 +471,9 @@ describe("Step 7.3 — Authentication Pages, Validation, Security & Session Flow
   });
 
   it("11. redirects unauthenticated protected route visits to /login?next=... and returns after sign-in", async () => {
-    vi.spyOn(authApi, "loginAccount").mockResolvedValueOnce(makeAuthBundle());
+    const bundle = makeAuthBundle();
+    vi.spyOn(authApi, "loginAccount").mockResolvedValueOnce(bundle);
+    vi.spyOn(authApi, "getProfile").mockResolvedValueOnce(bundle.user);
 
     renderAuthApp({ initialEntries: ["/settings/profile"] });
 
@@ -490,9 +492,9 @@ describe("Step 7.3 — Authentication Pages, Validation, Security & Session Flow
       expect(screen.getByTestId("probe-path")).toHaveTextContent("/settings/profile");
     });
     expect(
-      screen.getByRole("heading", { level: 2, name: "Profile & Security Settings" }),
+      screen.getByRole("heading", { level: 2, name: "Account Profile & Security" }),
     ).toBeInTheDocument();
-    await screen.findByText(/API ok · DB ok/i);
+    expect(await screen.findByDisplayValue("analyst@company.com")).toBeInTheDocument();
   });
 
   it("12. redirects already authenticated users away from guest-only auth routes", async () => {

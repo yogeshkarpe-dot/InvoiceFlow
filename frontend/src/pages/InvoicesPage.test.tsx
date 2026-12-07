@@ -515,8 +515,9 @@ describe("Step 7.5 — Invoice History & Management (S-02 / R-03)", () => {
     expect(deleteSpy).not.toHaveBeenCalled();
     expect(sessionStorage.getItem(DEMO_SANDBOX_STORAGE_KEY)).toContain("inv-apex-884");
 
-    // Reset Demo restores deleted synthetic item
+    // Reset Demo prompts confirmation when visitor edits exist, then restores deleted synthetic item
     fireEvent.click(screen.getByRole("button", { name: /Reset Demo/i }));
+    fireEvent.click(await screen.findByRole("button", { name: /Confirm Reset Demo/i }));
     await screen.findAllByText("INV-2026-884");
     expect(sessionStorage.getItem(DEMO_SANDBOX_STORAGE_KEY)).toBeNull();
   });

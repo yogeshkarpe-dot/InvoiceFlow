@@ -124,6 +124,7 @@ export function RegisterPage() {
         </h1>
         <CardDescription>
           Provision your isolated private workspace with Gemini extraction and persistent audit logs.
+          New accounts start empty — synthetic Public Demo invoices stay in the demo sandbox.
         </CardDescription>
       </CardHeader>
 

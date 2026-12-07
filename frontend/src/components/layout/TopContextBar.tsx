@@ -156,6 +156,14 @@ export function TopContextBar({
               <RotateCcw className="size-3.5" aria-hidden="true" />
               <span>Reset Demo</span>
             </Button>
+            <Button
+              asChild
+              size="sm"
+              variant="ghost"
+              className="hidden xl:inline-flex text-brand-primary hover:text-brand-hover"
+            >
+              <Link to="/register">Create Account</Link>
+            </Button>
             <Button asChild size="sm" variant="outline">
               <Link to="/login">
                 <LogIn className="size-3.5" aria-hidden="true" />

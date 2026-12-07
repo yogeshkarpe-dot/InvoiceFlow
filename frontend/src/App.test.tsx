@@ -67,49 +67,46 @@ describe("App router foundation, AuthLayout, WorkspaceShellLayout, and ErrorBoun
       pagination: { page: 1, page_size: 5, total_items: 0, total_pages: 1 },
     });
 
-    render(<App skipInitialAuthRefresh />);
+    const firstRender = render(<App skipInitialAuthRefresh />);
 
     expect(
       screen.getByRole("heading", { level: 1, name: "Accounts Payable Overview" }),
     ).toBeInTheDocument();
     expect(within(screen.getByRole("banner")).getByText("Public Demo Sandbox")).toBeInTheDocument();
     await screen.findByText("$14,690.00");
+    firstRender.unmount();
 
     vi.spyOn(auditApi, "listAuditEvents").mockResolvedValueOnce({
       items: [],
       pagination: { page: 1, page_size: 30, total_items: 0, total_pages: 1 },
     });
-    renderRoutesAt(["/audit"]);
+    const auditRender = renderRoutesAt(["/audit"]);
     await waitFor(() => {
       expect(
         screen.getByText(/Append-Only Immutable Compliance & State Transition Log/i),
       ).toBeInTheDocument();
     });
+    auditRender.unmount();
 
-    // Placeholder /settings/profile renders API health cleanly when authenticated
+    // Authenticated /settings/profile renders real ProfileSettingsPage (A-05)
     document.cookie = "invoiceflow_csrf_token=app-test-csrf; path=/";
+    const profilePayload = {
+      id: "user-app-1",
+      email: "app@example.com",
+      full_name: "App Tester",
+      is_active: true,
+      created_at: "2026-12-01T00:00:00Z",
+      password_updated_at: "2026-12-01T00:00:00Z",
+      last_login_at: "2026-12-06T00:00:00Z",
+    };
     vi.spyOn(authApi, "refreshSession").mockResolvedValueOnce({
       access_token: "app-jwt",
       token_type: "bearer",
       mode: "user",
       expires_at: new Date(Date.now() + 15 * 60 * 1000).toISOString(),
-      user: {
-        id: "user-app-1",
-        email: "app@example.com",
-        full_name: "App Tester",
-        is_active: true,
-        created_at: "2026-12-01T00:00:00Z",
-        password_updated_at: "2026-12-01T00:00:00Z",
-        last_login_at: "2026-12-06T00:00:00Z",
-      },
+      user: profilePayload,
     });
-    vi.spyOn(api, "checkHealth").mockResolvedValueOnce({
-      status: "ok",
-      database: "ok",
-      demo_seeded: true,
-      gemini_configured: true,
-      timestamp: "2026-12-06T10:00:00Z",
-    });
+    vi.spyOn(authApi, "getProfile").mockResolvedValueOnce(profilePayload);
     render(
       <TooltipProvider>
         <ToastProvider>
@@ -124,8 +121,11 @@ describe("App router foundation, AuthLayout, WorkspaceShellLayout, and ErrorBoun
       </TooltipProvider>,
     );
     await waitFor(() => {
-      expect(screen.getByText(/API ok · DB ok/i)).toBeInTheDocument();
+      expect(
+        screen.getByRole("heading", { level: 2, name: "Account Profile & Security" }),
+      ).toBeInTheDocument();
     });
+    expect(await screen.findByDisplayValue("app@example.com")).toBeInTheDocument();
   });
 
   it("renders AuthLayout cleanly for guest auth routes and preserves Demo exit link", () => {

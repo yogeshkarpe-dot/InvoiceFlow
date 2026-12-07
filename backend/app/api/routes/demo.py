@@ -10,6 +10,7 @@ from app.api.deps import get_demo_provider
 from app.core.errors import AppError
 from app.core.rate_limit import get_client_ip, rate_limiter
 from app.db.session import get_db
+from app.demo.assets import render_seeded_demo_asset
 from app.demo.fixtures import DEMO_FIXTURES, load_fixture_bytes
 from app.schemas.dashboard import DashboardSummaryResponse
 from app.schemas.extraction import (
@@ -308,17 +309,23 @@ def list_demo_audit_events(
 
 @router.get("/assets/{asset_key}")
 def get_demo_asset(asset_key: str) -> Response:
-    """Serve allowlisted synthetic PDF demo assets with strict safe headers."""
-    if asset_key not in DEMO_FIXTURES:
-        raise AppError(
-            status_code=status.HTTP_404_NOT_FOUND,
-            code="NOT_FOUND",
-            message=f"Demo asset '{asset_key}' was not found.",
-        )
-    fixture, content = load_fixture_bytes(asset_key)
+    """Serve allowlisted synthetic PDF/PNG demo assets with strict safe headers."""
+    if asset_key in DEMO_FIXTURES:
+        fixture, content = load_fixture_bytes(asset_key)
+        media_type = fixture.mime_type
+    else:
+        rendered = render_seeded_demo_asset(asset_key)
+        if rendered is None:
+            raise AppError(
+                status_code=status.HTTP_404_NOT_FOUND,
+                code="NOT_FOUND",
+                message=f"Demo asset '{asset_key}' was not found.",
+            )
+        media_type, content = rendered
+
     return Response(
         content=content,
-        media_type=fixture.mime_type,
+        media_type=media_type,
         headers={
             "X-Content-Type-Options": "nosniff",
             "Content-Security-Policy": "default-src 'none'; sandbox",

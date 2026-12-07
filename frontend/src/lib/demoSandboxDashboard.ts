@@ -46,6 +46,15 @@ export interface DemoSandboxState {
   sandboxAuditEvents?: AuditEventResponse[];
 }
 
+export interface DemoSandboxChangeSummary {
+  hasChanges: boolean;
+  editedCount: number;
+  addedCount: number;
+  deletedCount: number;
+  auditEventCount: number;
+  totalActions: number;
+}
+
 export interface DateRangeFilter {
   dateFrom: string;
   dateTo: string;
@@ -134,6 +143,73 @@ export function toNumericChartValue(decimalString: string | null | undefined): n
   return Number(formatScaledDecimal(scaled, 2));
 }
 
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return Boolean(value) && typeof value === "object" && !Array.isArray(value);
+}
+
+function isSafeStorageKey(key: string): boolean {
+  return key.length > 0 && key !== "__proto__" && key !== "constructor" && key !== "prototype";
+}
+
+function isValidOverrideMutation(value: unknown): value is DemoSandboxInvoiceMutation {
+  if (!isPlainObject(value) || !isPlainObject(value.next)) {
+    return false;
+  }
+  if (value.previous !== undefined && !isPlainObject(value.previous)) {
+    return false;
+  }
+  return true;
+}
+
+function isValidInvoiceSummaryItem(value: unknown): value is InvoiceSummaryItem {
+  return (
+    isPlainObject(value) &&
+    typeof value.id === "string" &&
+    value.id.trim().length > 0 &&
+    typeof value.status === "string" &&
+    typeof value.created_at === "string"
+  );
+}
+
+function isValidInvoiceDetailRecord(value: unknown): value is InvoiceDetailResponse {
+  return (
+    isPlainObject(value) &&
+    typeof value.id === "string" &&
+    value.id.trim().length > 0 &&
+    typeof value.status === "string" &&
+    Array.isArray(value.line_items)
+  );
+}
+
+function isValidAuditEventItem(value: unknown): value is AuditEventResponse {
+  return (
+    isPlainObject(value) &&
+    typeof value.id === "string" &&
+    value.id.trim().length > 0 &&
+    typeof value.event_type === "string" &&
+    typeof value.created_at === "string"
+  );
+}
+
+function sanitizeRecordMap<T>(
+  rawMap: unknown,
+  predicate: (entry: unknown) => entry is T,
+): Record<string, T> | undefined {
+  if (!isPlainObject(rawMap)) {
+    return undefined;
+  }
+  const result: Record<string, T> = {};
+  let count = 0;
+  for (const [key, entry] of Object.entries(rawMap)) {
+    if (!isSafeStorageKey(key) || !predicate(entry)) {
+      continue;
+    }
+    result[key] = entry;
+    count += 1;
+  }
+  return count > 0 ? result : undefined;
+}
+
 export function readDemoSandboxState(): DemoSandboxState | null {
   if (typeof window === "undefined" || !window.sessionStorage) {
     return null;
@@ -144,34 +220,27 @@ export function readDemoSandboxState(): DemoSandboxState | null {
       return null;
     }
     const parsed = JSON.parse(raw) as unknown;
-    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+    if (!isPlainObject(parsed)) {
       return null;
     }
-    const obj = parsed as Record<string, unknown>;
-    const overridesById =
-      obj.overridesById && typeof obj.overridesById === "object" && !Array.isArray(obj.overridesById)
-        ? (obj.overridesById as Record<string, DemoSandboxInvoiceMutation>)
-        : undefined;
-    const detailOverridesById =
-      obj.detailOverridesById &&
-      typeof obj.detailOverridesById === "object" &&
-      !Array.isArray(obj.detailOverridesById)
-        ? (obj.detailOverridesById as Record<string, InvoiceDetailResponse>)
-        : undefined;
-    const extractedDetailsById =
-      obj.extractedDetailsById &&
-      typeof obj.extractedDetailsById === "object" &&
-      !Array.isArray(obj.extractedDetailsById)
-        ? (obj.extractedDetailsById as Record<string, InvoiceDetailResponse>)
-        : undefined;
-    const addedInvoices = Array.isArray(obj.addedInvoices)
-      ? (obj.addedInvoices as InvoiceSummaryItem[])
+
+    const overridesById = sanitizeRecordMap(parsed.overridesById, isValidOverrideMutation);
+    const detailOverridesById = sanitizeRecordMap(
+      parsed.detailOverridesById,
+      isValidInvoiceDetailRecord,
+    );
+    const extractedDetailsById = sanitizeRecordMap(
+      parsed.extractedDetailsById,
+      isValidInvoiceDetailRecord,
+    );
+    const addedInvoices = Array.isArray(parsed.addedInvoices)
+      ? parsed.addedInvoices.filter(isValidInvoiceSummaryItem)
       : undefined;
-    const deletedIds = Array.isArray(obj.deletedIds)
-      ? obj.deletedIds.filter((id): id is string => typeof id === "string")
+    const deletedIds = Array.isArray(parsed.deletedIds)
+      ? parsed.deletedIds.filter((id): id is string => typeof id === "string" && id.trim().length > 0)
       : undefined;
-    const sandboxAuditEvents = Array.isArray(obj.sandboxAuditEvents)
-      ? (obj.sandboxAuditEvents as AuditEventResponse[])
+    const sandboxAuditEvents = Array.isArray(parsed.sandboxAuditEvents)
+      ? parsed.sandboxAuditEvents.filter(isValidAuditEventItem)
       : undefined;
 
     if (
@@ -188,13 +257,55 @@ export function readDemoSandboxState(): DemoSandboxState | null {
       overridesById,
       detailOverridesById,
       extractedDetailsById,
-      addedInvoices,
-      deletedIds,
-      sandboxAuditEvents,
+      addedInvoices: addedInvoices?.length ? addedInvoices : undefined,
+      deletedIds: deletedIds?.length ? deletedIds : undefined,
+      sandboxAuditEvents: sandboxAuditEvents?.length ? sandboxAuditEvents : undefined,
     };
   } catch {
     return null;
   }
+}
+
+/**
+ * Computes a live count of valid visitor sandbox mutations in sessionStorage so
+ * destructive resets can prompt confirmation only when visitor edits exist.
+ */
+export function getDemoSandboxChangeSummary(): DemoSandboxChangeSummary {
+  const state = readDemoSandboxState();
+  if (!state) {
+    return {
+      hasChanges: false,
+      editedCount: 0,
+      addedCount: 0,
+      deletedCount: 0,
+      auditEventCount: 0,
+      totalActions: 0,
+    };
+  }
+
+  const addedIds = new Set<string>([
+    ...(state.addedInvoices ?? []).map((item) => item.id),
+    ...Object.keys(state.extractedDetailsById ?? {}),
+  ]);
+  const deletedIds = new Set<string>(state.deletedIds ?? []);
+  const editedIds = new Set<string>(
+    [
+      ...Object.keys(state.overridesById ?? {}),
+      ...Object.keys(state.detailOverridesById ?? {}),
+    ].filter((id) => !addedIds.has(id)),
+  );
+  const auditEventCount = state.sandboxAuditEvents?.length ?? 0;
+  const totalActions =
+    editedIds.size + addedIds.size + deletedIds.size + (auditEventCount > 0 && editedIds.size === 0 && addedIds.size === 0 && deletedIds.size === 0 ? auditEventCount : 0);
+
+  return {
+    hasChanges: totalActions > 0,
+    editedCount: editedIds.size,
+    addedCount: addedIds.size,
+    deletedCount: deletedIds.size,
+    auditEventCount,
+    totalActions,
+  };
 }
 
 function isWithinDateRange(

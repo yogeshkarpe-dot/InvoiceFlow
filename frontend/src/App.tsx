@@ -20,7 +20,7 @@ import { DashboardPage } from "@/pages/DashboardPage";
 import { InvoiceReviewPage } from "@/pages/InvoiceReviewPage";
 import { InvoicesPage } from "@/pages/InvoicesPage";
 import { NotFoundPage } from "@/pages/NotFoundPage";
-import { RoutePlaceholderPage } from "@/pages/RoutePlaceholderPage";
+import { ProfileSettingsPage } from "@/pages/settings/ProfileSettingsPage";
 
 const DevComponentShowcasePage = import.meta.env.DEV
   ? React.lazy(() =>
@@ -46,18 +46,7 @@ export function AppRoutes() {
 
         {/* Protected Workspace Account Route inside AppShell */}
         <Route element={<RequireAuth />}>
-          <Route
-            path="/settings/profile"
-            element={
-              <RoutePlaceholderPage
-                screenId="A-05"
-                title="Profile & Security Settings"
-                description="Update profile display name, rotate password, inspect sign-in history, and sign out all devices."
-                plannedStep="Step 7.3"
-                accessScope="Authenticated Only"
-              />
-            }
-          />
+          <Route path="/settings/profile" element={<ProfileSettingsPage />} />
         </Route>
       </Route>
 

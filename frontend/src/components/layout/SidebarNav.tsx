@@ -267,7 +267,7 @@ export function SidebarNav({
                 </p>
               </div>
             ) : (
-              <div className="space-y-0.5">
+              <div className="space-y-1.5">
                 <p className="text-[10px] leading-[14px] font-medium tracking-[0.04em] text-text-secondary uppercase">
                   Workspace Isolation
                 </p>
@@ -275,8 +275,15 @@ export function SidebarNav({
                   Demo Sandbox (Synthetic)
                 </p>
                 <p className="text-[11px] leading-[14px] text-text-muted">
-                  Synthetic dataset · v1.0 MVP
+                  Browser-isolated edits · Accounts start empty
                 </p>
+                <Link
+                  to="/register"
+                  onClick={onNavigate}
+                  className="inline-flex text-[11px] leading-[15px] font-medium text-brand-primary hover:text-brand-hover hover:underline focus-visible:outline-none focus-visible:shadow-[var(--shadow-focus-cobalt)]"
+                >
+                  Create Free Account →
+                </Link>
               </div>
             )}
           </div>

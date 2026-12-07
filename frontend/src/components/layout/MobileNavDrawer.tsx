@@ -82,8 +82,8 @@ export function MobileNavDrawer({
                   size="sm"
                   variant="outline"
                   onClick={() => {
-                    resetDemoSandbox();
                     closeDrawer();
+                    resetDemoSandbox();
                   }}
                 >
                   <RotateCcw className="size-3.5" aria-hidden="true" />
