@@ -125,7 +125,7 @@ export function ProfileDetailsCard({
     <Card className="w-full">
       <CardHeader className="flex flex-col gap-2 pb-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <CardTitle className="text-[16px]">Profile Details</CardTitle>
+          <CardTitle as="h2" className="text-[16px]">Profile Details</CardTitle>
           <CardDescription>
             Canonical account metadata loaded from your authenticated workspace record.
           </CardDescription>

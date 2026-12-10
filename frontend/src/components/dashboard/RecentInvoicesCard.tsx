@@ -29,7 +29,7 @@ export function RecentInvoicesCard({ items, activeCurrency }: RecentInvoicesCard
   return (
     <Card>
       <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 pb-3">
-        <CardTitle>Recent Invoices</CardTitle>
+        <CardTitle as="h2">Recent Invoices</CardTitle>
         <Button asChild variant="ghost" size="sm" className="text-text-secondary hover:text-text-primary">
           <Link to="/invoices">
             <span>Open Invoice History</span>

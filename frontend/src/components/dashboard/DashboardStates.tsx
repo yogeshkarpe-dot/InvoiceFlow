@@ -24,6 +24,32 @@ export function ColdStartWakeNotice() {
 }
 
 /**
+ * Matching skeleton reserved specifically for lazy-loaded SpendCharts to avoid layout shifts (CLS).
+ */
+export function DashboardChartsSkeleton() {
+  return (
+    <div
+      aria-busy="true"
+      aria-label="Loading financial visualizations"
+      className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-12"
+    >
+      <Card className="p-4 xl:col-span-5">
+        <Skeleton className="mb-3 h-5 w-48" />
+        <Skeleton className="h-[205px] w-full" />
+      </Card>
+      <Card className="p-4 xl:col-span-4">
+        <Skeleton className="mb-3 h-5 w-44" />
+        <Skeleton className="h-[205px] w-full" />
+      </Card>
+      <Card className="p-4 md:col-span-2 xl:col-span-3">
+        <Skeleton className="mb-3 h-5 w-32" />
+        <Skeleton className="h-[205px] w-full" />
+      </Card>
+    </div>
+  );
+}
+
+/**
  * Dashboard skeleton matching S-01 layout (4 KPI cards, 3 chart containers, queue rows).
  */
 export function DashboardSkeleton() {
@@ -39,20 +65,7 @@ export function DashboardSkeleton() {
         ))}
       </div>
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-12">
-        <Card className="p-4 xl:col-span-5">
-          <Skeleton className="mb-3 h-5 w-48" />
-          <Skeleton className="h-[190px] w-full" />
-        </Card>
-        <Card className="p-4 xl:col-span-4">
-          <Skeleton className="mb-3 h-5 w-44" />
-          <Skeleton className="h-[190px] w-full" />
-        </Card>
-        <Card className="p-4 md:col-span-2 xl:col-span-3">
-          <Skeleton className="mb-3 h-5 w-32" />
-          <Skeleton className="h-[190px] w-full" />
-        </Card>
-      </div>
+      <DashboardChartsSkeleton />
 
       <Card>
         <CardHeader className="pb-3">

@@ -58,9 +58,14 @@ export function Alert({
   );
 }
 
-export function AlertTitle({ className, ...props }: React.HTMLAttributes<HTMLHeadingElement>) {
+export interface AlertTitleProps extends React.HTMLAttributes<HTMLElement> {
+  as?: "p" | "h2" | "h3" | "h4";
+}
+
+export function AlertTitle({ as = "p", className, ...props }: AlertTitleProps) {
+  const Tag = as;
   return (
-    <h4
+    <Tag
       className={cn("text-[14px] leading-[20px] font-semibold tracking-tight", className)}
       {...props}
     />

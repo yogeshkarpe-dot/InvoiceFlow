@@ -1,0 +1,74 @@
+{
+  "date": "2026-12-10",
+  "revision": "293afc2 + preserved working changes + Step 8",
+  "database": "dedicated PostgreSQL 18 invoiceflow_step8_e2e on loopback port 55433",
+  "backend": {
+    "tests": "110",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "1",
+    "time": "24.499"
+  },
+  "browser": {
+    "stats": {
+      "startTime": "2026-12-10T12:37:52.499Z",
+      "duration": 38992.487,
+      "expected": 6,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "cases": [
+      {
+        "title": "E2E-01 registration, PostgreSQL account, empty workspace, restoration and invalid auth",
+        "status": "expected",
+        "duration_ms": 3385
+      },
+      {
+        "title": "E2E-02/03/04/06/08/09/10 private upload, correction recovery, decisions, CSV, audit and account",
+        "status": "expected",
+        "duration_ms": 14652
+      },
+      {
+        "title": "E2E-05/07/11 duplicate override, rejection, API ownership and account-switch cache",
+        "status": "expected",
+        "duration_ms": 5555
+      },
+      {
+        "title": "E2E-12 public demo extraction, correction, approval, export, isolation and reset without DB writes",
+        "status": "expected",
+        "duration_ms": 6861
+      },
+      {
+        "title": "E2E-02 supported PNG preview and multipage PDF navigation",
+        "status": "expected",
+        "duration_ms": 4452
+      },
+      {
+        "title": "controlled provider failures, invalid document, backend interruption and expired refresh",
+        "status": "expected",
+        "duration_ms": 2722
+      }
+    ]
+  },
+  "frontend": {
+    "test_files": 20,
+    "passed": 131,
+    "failed": 0,
+    "skipped": 0,
+    "duration_seconds": 12.56,
+    "typecheck": "passed",
+    "eslint": "passed",
+    "production_build": "passed"
+  },
+  "gemini": {
+    "live_smoke_passed": 1,
+    "browser_live_passed": 1,
+    "successful_extractions": 2,
+    "generation_attempts": 4,
+    "blocker": null,
+    "evidence": "live-gemini-summary.json"
+  },
+  "ruff": "passed",
+  "step9_started": false
+}

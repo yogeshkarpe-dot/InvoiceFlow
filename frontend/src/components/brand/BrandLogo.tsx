@@ -90,7 +90,8 @@ export function BrandLogo({
 }: BrandLogoProps) {
   if (variant === "mark") {
     return (
-      <span className={cn("inline-flex items-center", className)} aria-label={label}>
+      <span className={cn("inline-flex items-center", className)}>
+        <span className="sr-only">{label}</span>
         <BrandMark theme={theme} size={32} />
       </span>
     );
@@ -116,11 +117,11 @@ export function BrandLogo({
         sizing.gapClass,
         className,
       )}
-      aria-label={label}
     >
+      <span className="sr-only">{label}</span>
       <BrandMark theme={theme} size={sizing.markSize} />
-      <span className="inline-flex items-center gap-1.5">
-        <span className={cn(sizing.wordmarkClass, wordmarkInk)}>InvoiceFlow</span>
+      <span aria-hidden="true" className="inline-flex items-center gap-1.5">
+        <span className={cn(sizing.wordmarkClass, wordmarkInk)}>InvoiceFlow </span>
         <span
           className={cn(
             "inline-flex items-center rounded-[4px] border font-medium tracking-[0.04em]",

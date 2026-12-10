@@ -1,0 +1,8 @@
+{
+  "vendor_name": "Synthetic Missing Fields",
+  "invoice_number": null,
+  "invoice_date": null,
+  "currency": null,
+  "total_amount": "100.00",
+  "line_items": []
+}

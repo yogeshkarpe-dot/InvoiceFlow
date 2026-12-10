@@ -1,3 +1,4 @@
+import * as React from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { Link } from "react-router-dom";
 import { LogIn, LogOut, RotateCcw, Upload, X } from "lucide-react";
@@ -24,6 +25,7 @@ export function MobileNavDrawer({
 }: MobileNavDrawerProps) {
   const { mode, user, logout } = useAuth();
   const { resetDemoSandbox } = useDemoSandbox();
+  const returnFocusRef = React.useRef<HTMLElement | null>(null);
 
   const closeDrawer = () => onOpenChange(false);
 
@@ -33,6 +35,17 @@ export function MobileNavDrawer({
         <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-[1px] data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 lg:hidden" />
         <DialogPrimitive.Content
           aria-describedby={undefined}
+          onOpenAutoFocus={() => {
+            returnFocusRef.current = document.activeElement instanceof HTMLElement
+              ? document.activeElement
+              : null;
+          }}
+          onCloseAutoFocus={(event) => {
+            if (returnFocusRef.current?.isConnected) {
+              event.preventDefault();
+              returnFocusRef.current.focus();
+            }
+          }}
           className="fixed inset-y-0 left-0 z-50 flex w-[272px] max-w-[85vw] flex-col bg-bg-sidebar shadow-[var(--shadow-modal)] outline-none lg:hidden"
         >
           <DialogPrimitive.Title className="sr-only">

@@ -1,0 +1,243 @@
+{
+  "date": "2026-12-07T04:07:26.407Z",
+  "flows": [
+    {
+      "name": "synthetic extraction progress, PDF worker, approval and immutable state",
+      "status": "passed"
+    },
+    {
+      "name": "duplicate acknowledgement and reason gate, override approval",
+      "status": "passed"
+    },
+    {
+      "name": "validation gate, correction, deterministic revalidation and rejection",
+      "status": "passed"
+    },
+    {
+      "name": "audit, CSV download, demo isolation and confirmed reset",
+      "status": "passed"
+    },
+    {
+      "name": "registration creates isolated empty private workspace",
+      "status": "passed"
+    },
+    {
+      "name": "profile settings, responsive forms and profile update",
+      "status": "passed"
+    },
+    {
+      "name": "logout and login restore private workspace without token storage",
+      "status": "passed"
+    },
+    {
+      "name": "live upload validation and unconfigured Gemini recovery",
+      "status": "passed"
+    },
+    {
+      "name": "session-expired recovery after induced API 401 and failed refresh",
+      "status": "passed"
+    }
+  ],
+  "settings": [
+    {
+      "width": 1920,
+      "scrollWidth": 1920,
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "scrollWidth": 1440,
+      "violations": []
+    },
+    {
+      "width": 1280,
+      "scrollWidth": 1280,
+      "violations": []
+    },
+    {
+      "width": 1024,
+      "scrollWidth": 1024,
+      "violations": []
+    },
+    {
+      "width": 768,
+      "scrollWidth": 768,
+      "violations": []
+    },
+    {
+      "width": 390,
+      "scrollWidth": 390,
+      "violations": []
+    },
+    {
+      "width": 360,
+      "scrollWidth": 360,
+      "violations": []
+    }
+  ],
+  "errors": [],
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/api/v1/demo/dashboard/summary"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/demo/invoices"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/demo/samples"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/demo/extract-sample"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/demo/assets/northstar-clean"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/demo/invoices/4fb740a0-14a9-52b2-831d-8ce7d24852fc"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/demo/assets/metro-dup-scan-2026"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/demo/invoices/29c3e06e-2934-5e1b-81b2-49986a9e6135"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/demo/assets/apex-mismatch-2026"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/demo/validate-sandbox"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/demo/audit-events"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/demo/invoices"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/demo/invoices"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/demo/invoices/a6fcd0a4-ad75-51c3-9da5-c257410c8e69"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/demo/invoices/6775637a-cb56-5626-b109-06ba6f3664fd"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/demo/invoices/06af7aa8-d155-55ff-a0c4-b547bf35bf45"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/demo/invoices/4e6b210a-bd85-5853-a929-ef0b97ebe715"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/demo/invoices/6e9443dd-aa64-56e2-bfde-572ca83fdf17"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/demo/invoices/73676c8d-a7eb-562c-9505-0b81e33ad235"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/demo/invoices"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/register"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/dashboard/summary"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/invoices"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/refresh"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/auth/profile"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/auth/profile"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/logout"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/login"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/dashboard/summary"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/invoices"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/refresh"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/dashboard/summary"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/invoices"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/invoices/upload"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/invoices/upload"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/audit-events"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/refresh"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/demo/audit-events"
+    }
+  ],
+  "workers": [
+    "/assets/pdf.worker.min-CIqJB0yW.mjs",
+    "/assets/pdf.worker.min-CIqJB0yW.mjs"
+  ],
+  "reviewResources": [
+    "/assets/pdf-B6WRkujM.js",
+    "/assets/pdf.worker.min-UqOn5EDC.js"
+  ],
+  "finalUrl": "http://localhost:4173/login?next=%2Faudit",
+  "finalBody": "InvoiceFlow AI\nInvoiceFlow\nAI\n\nPrivate AI invoice triage & deterministic verification.\n\nSign in to access your isolated workspace, live Gemini PDF/image extraction, and persistent PostgreSQL ledger.\n\nOWASP Argon2id password hashing (zero plaintext credentials)\n15m in-memory PyJWT + rotating HttpOnly refresh cookies\nStrict user_id isolation across invoices, vendors & audit logs\nContinue in Public Demo\nLoading authentication screen"
+}

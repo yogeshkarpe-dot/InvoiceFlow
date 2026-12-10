@@ -8,6 +8,8 @@
 
 ## Overview
 
+**Integration handover (2026-12-10):** Step 8 includes verified live Gemini extraction: the opt-in backend smoke and real React upload both pass with `gemini-3.5-flash-lite`, including exact synthetic fields, PostgreSQL persistence and deterministic validation. Regression: 109 backend/PostgreSQL tests, 131 frontend tests, and six grouped Chrome E2E tests. See the [integration report](docs/INTEGRATION-TEST-REPORT.md), [testing commands](docs/TESTING.md), and [project handover](docs/PROJECT-HANDOVER.md). Step 9 and deployment remain separate future work. Prior [Step 7.11 evidence](docs/STEP-7.11-COMPLETION-REPORT.md) is preserved.
+
 Small businesses and bookkeeping practices waste hours manually typing vendor invoices into spreadsheets while risking arithmetic errors and duplicate payments. **InvoiceFlow AI** automates invoice extraction with **Google Gemini structured JSON output**, then enforces strict **deterministic Python math validation** and **multi-signal duplicate detection** before a human reviewer approves or rejects the bill.
 
 The application is engineered as a **zero-cost ($0), deployable modular monolith** featuring:
@@ -19,7 +21,7 @@ The application is engineered as a **zero-cost ($0), deployable modular monolith
 ## Core Capabilities
 
 1. **Invoice Dashboard:** KPI summary cards, monthly spend trends, status breakdown, top vendors (Recharts), and flagged-invoice queue.
-2. **PDF & Image Upload:** Drag-and-drop upload (`PDF`, `PNG`, `JPEG`, `WEBP`, up to 5 MB) with magic-byte validation and SHA-256 hashing.
+2. **PDF & Image Upload:** Drag-and-drop upload (`PDF`, `PNG`, `JPEG`, up to 5 MB) with magic-byte validation and SHA-256 hashing.
 3. **AI Structured Extraction:** `google-genai` SDK extracting strict Pydantic-validated JSON directly from document bytes.
 4. **Vendor & Header Extraction:** Canonical vendor resolution plus invoice number, issue/due dates, currency, PO number, payment terms, subtotal, tax, discount, and total.
 5. **Line-Item Extraction:** Individual item descriptions, quantities, unit prices, taxes, and line totals.

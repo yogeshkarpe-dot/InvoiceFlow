@@ -265,7 +265,7 @@ describe("UploadSampleModal (S-03 & S-03b)", () => {
       triggerSlow?.();
     });
     expect(
-      screen.getByText(/Running Gemini 2\.5 Flash Pydantic JSON schema extraction/i),
+      screen.getByText(/Running Gemini Pydantic JSON schema extraction/i),
     ).toBeInTheDocument();
     expect(screen.getByText("Waking backend service...")).toBeInTheDocument();
 

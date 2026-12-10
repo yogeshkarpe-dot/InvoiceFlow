@@ -280,7 +280,7 @@ describe("Step 7.4 — Executive Dashboard (KPIs, Recharts, Date Filters, Worksp
 
     renderDashboard(["/"]);
 
-    await screen.findByText("Monthly Approved Spend (USD)");
+    await screen.findByText("Monthly Approved Spend (USD)", {}, { timeout: 5000 });
     expect(screen.getByText("Top Vendors by Volume (USD)")).toBeInTheDocument();
     expect(screen.getByText("Status Distribution")).toBeInTheDocument();
 
@@ -450,7 +450,9 @@ describe("Step 7.4 — Executive Dashboard (KPIs, Recharts, Date Filters, Worksp
 
     const reviewLinks = screen.getAllByRole("link", { name: "Review" });
     fireEvent.click(reviewLinks[0]);
-    expect(screen.getByTestId("dash-path")).toHaveTextContent("/invoices/inv-apex-1");
+    await waitFor(() => {
+      expect(screen.getByTestId("dash-path")).toHaveTextContent("/invoices/inv-apex-1");
+    });
   });
 
   it("10 & 11. isolates Demo Mode to /demo/* endpoints and reflects visitor sessionStorage modifications", async () => {

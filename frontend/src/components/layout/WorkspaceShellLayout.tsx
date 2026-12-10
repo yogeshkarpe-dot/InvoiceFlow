@@ -1,6 +1,7 @@
 import * as React from "react";
 import { Outlet, useLocation } from "react-router-dom";
 
+import { FeatureErrorBoundary } from "@/components/feedback/ErrorBoundary";
 import { MobileBottomNav } from "@/components/layout/MobileBottomNav";
 import { MobileNavDrawer } from "@/components/layout/MobileNavDrawer";
 import { resolveRouteHeaderMetadata } from "@/components/layout/navigation-config";
@@ -10,8 +11,15 @@ import {
   type ShellHeaderMetadata,
 } from "@/components/layout/shell-context";
 import { TopContextBar } from "@/components/layout/TopContextBar";
-import { UploadSampleModal } from "@/components/upload/UploadSampleModal";
+import { Spinner } from "@/components/ui/spinner";
 import { useAuth } from "@/contexts/auth-context";
+import { lazyWithRetry } from "@/lib/lazyImport";
+
+const LazyUploadSampleModal = lazyWithRetry(() =>
+  import("@/components/upload/UploadSampleModal").then((mod) => ({
+    default: mod.UploadSampleModal,
+  })),
+);
 
 interface PathScopedOverride {
   pathname: string;
@@ -28,6 +36,7 @@ export function WorkspaceShellLayout() {
   const [sidebarCollapsed, setSidebarCollapsed] = React.useState(false);
   const [mobileDrawerOpen, setMobileDrawerOpen] = React.useState(false);
   const [uploadDialogOpen, setUploadDialogOpen] = React.useState(false);
+  const [hasOpenedUpload, setHasOpenedUpload] = React.useState(false);
   const [headerOverride, setHeaderOverride] = React.useState<PathScopedOverride | null>(null);
 
   const defaultMeta = React.useMemo(
@@ -61,6 +70,7 @@ export function WorkspaceShellLayout() {
   );
 
   const openUploadDialog = React.useCallback(() => {
+    setHasOpenedUpload(true);
     setUploadDialogOpen(true);
   }, []);
 
@@ -97,7 +107,7 @@ export function WorkspaceShellLayout() {
         <MobileNavDrawer
           open={mobileDrawerOpen}
           onOpenChange={setMobileDrawerOpen}
-          onOpenUploadPlaceholder={() => setUploadDialogOpen(true)}
+          onOpenUploadPlaceholder={openUploadDialog}
         />
 
         {/* Main Viewport Column */}
@@ -105,7 +115,7 @@ export function WorkspaceShellLayout() {
           <TopContextBar
             headerMeta={effectiveMeta}
             onOpenMobileMenu={() => setMobileDrawerOpen(true)}
-            onOpenUploadPlaceholder={() => setUploadDialogOpen(true)}
+            onOpenUploadPlaceholder={openUploadDialog}
           />
 
           <main
@@ -114,16 +124,53 @@ export function WorkspaceShellLayout() {
             className="flex-1 bg-bg-canvas px-4 py-5 pb-20 outline-none sm:px-6 lg:py-6 lg:pb-8"
           >
             <div className="mx-auto w-full max-w-[1280px]">
-              <Outlet />
+              <FeatureErrorBoundary resetKey={location.pathname}>
+                <React.Suspense
+                  fallback={
+                    <div
+                      role="status"
+                      aria-live="polite"
+                      aria-label="Loading workspace page"
+                      className="flex min-h-[45vh] flex-col items-center justify-center gap-3 py-12"
+                    >
+                      <Spinner size="lg" label="Loading workspace page" />
+                      <p className="text-[13px] text-text-secondary">Loading workspace view...</p>
+                    </div>
+                  }
+                >
+                  <Outlet />
+                </React.Suspense>
+              </FeatureErrorBoundary>
             </div>
           </main>
         </div>
 
         {/* Mobile Bottom Tab Bar (< 768px, Figma R-04) */}
-        <MobileBottomNav onOpenUploadPlaceholder={() => setUploadDialogOpen(true)} />
+        <MobileBottomNav onOpenUploadPlaceholder={openUploadDialog} />
 
-        {/* Step 7.6 Invoice Upload & Synthetic Sample Modal (S-03 / S-03b) */}
-        <UploadSampleModal open={uploadDialogOpen} onOpenChange={setUploadDialogOpen} />
+        {/* Step 7.6 Lazy-loaded Invoice Upload & Synthetic Sample Modal (S-03 / S-03b) */}
+        {hasOpenedUpload && (
+          <FeatureErrorBoundary
+            title="Upload dialog unavailable"
+            message="Could not initialize the invoice upload modal. Try again cleanly."
+            errorCode="UPLOAD_MODAL_ERROR"
+            resetKey={uploadDialogOpen ? "open" : "closed"}
+          >
+            <React.Suspense fallback={
+              uploadDialogOpen ? (
+                <div role="status" className="fixed right-4 bottom-20 z-40 flex items-center gap-2 rounded-[var(--radius-sm)] border border-border-default bg-bg-surface p-3 text-sm shadow-[var(--shadow-card)]">
+                  <Spinner size="sm" label="Loading upload dialog" />
+                  Loading upload dialog...
+                </div>
+              ) : null
+            }>
+              <LazyUploadSampleModal
+                open={uploadDialogOpen}
+                onOpenChange={setUploadDialogOpen}
+              />
+            </React.Suspense>
+          </FeatureErrorBoundary>
+        )}
       </div>
     </ShellContext.Provider>
   );

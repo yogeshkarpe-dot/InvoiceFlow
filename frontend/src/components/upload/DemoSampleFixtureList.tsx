@@ -93,7 +93,7 @@ export function DemoSampleFixtureList({
               <Cpu className="mt-0.5 size-4 shrink-0 text-brand-primary" aria-hidden="true" />
               <div className="space-y-0.5">
                 <p className="text-[13px] font-semibold text-text-primary">
-                  2. Gemini 2.5 Flash Strict JSON Schema
+                  2. Gemini Strict JSON Schema
                 </p>
                 <p className="text-[12px] leading-[17px] text-text-secondary">
                   Extracts vendor details, line items, and totals directly from in-memory bytes
@@ -201,7 +201,7 @@ export function DemoSampleFixtureList({
                     {spec?.caption ?? sample.filename}
                   </p>
                 </div>
-                <span className="inline-flex shrink-0 items-center gap-1 text-[12px] font-medium text-brand-primary opacity-80 transition-opacity group-hover:opacity-100">
+                <span className="inline-flex shrink-0 items-center gap-1 text-[12px] font-medium text-brand-primary">
                   <span>Run</span>
                   <ArrowRight className="size-3.5" aria-hidden="true" />
                 </span>

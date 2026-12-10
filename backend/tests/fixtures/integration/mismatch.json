@@ -1,0 +1,16 @@
+{
+  "vendor_name": "Synthetic Integration Supplies",
+  "invoice_number": "STEP8-25000",
+  "invoice_date": "2026-11-15",
+  "due_date": "2026-12-15",
+  "currency": "INR",
+  "subtotal_amount": "25000.00",
+  "tax_amount": "4500.00",
+  "discount_amount": "0.00",
+  "total_amount": "30000.00",
+  "ai_confidence": "0.980",
+  "line_items": [
+    {"description": "Synthetic consulting", "quantity": "2.0000", "unit_price": "10000.0000", "line_total": "20000.00"},
+    {"description": "Synthetic support", "quantity": "1.0000", "unit_price": "5000.0000", "line_total": "5000.00"}
+  ]
+}

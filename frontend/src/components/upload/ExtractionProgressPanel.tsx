@@ -178,7 +178,7 @@ export function ExtractionProgressPanel({
       : stage === "extracting"
         ? isDemoSampleRun
           ? "Step 2: Replaying documented DemoExtractionProvider fixture..."
-          : "Step 2: Running Gemini 2.5 Flash Pydantic JSON schema extraction..."
+          : "Step 2: Running Gemini Pydantic JSON schema extraction..."
         : stage === "reconciling"
           ? "Step 2: Request interrupted — checking workspace ledger for newly saved invoice..."
           : stage === "succeeded" && result

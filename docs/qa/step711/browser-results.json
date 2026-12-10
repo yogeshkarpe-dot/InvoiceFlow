@@ -1,0 +1,1491 @@
+{
+  "origin": "http://localhost:4173",
+  "date": "2026-12-07T04:05:03.496Z",
+  "browser": "158.0.8127.108",
+  "matrix": [
+    {
+      "label": "login-1920x1080",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "headings": [
+        {
+          "level": "H1",
+          "text": "Sign In"
+        }
+      ],
+      "overflow": [],
+      "violations": []
+    },
+    {
+      "label": "register-1920x1080",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "headings": [
+        {
+          "level": "H1",
+          "text": "Create Account"
+        }
+      ],
+      "overflow": [],
+      "violations": []
+    },
+    {
+      "label": "dashboard-1920x1080",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "headings": [
+        {
+          "level": "H1",
+          "text": "Accounts Payable Overview"
+        },
+        {
+          "level": "H2",
+          "text": "Key Performance Metrics"
+        },
+        {
+          "level": "H2",
+          "text": "Monthly Approved Spend (USD)"
+        },
+        {
+          "level": "H2",
+          "text": "Top Vendors by Volume (USD)"
+        },
+        {
+          "level": "H2",
+          "text": "Status Distribution"
+        },
+        {
+          "level": "H2",
+          "text": "Needs Attention Queue (3 Pending Review)"
+        },
+        {
+          "level": "H2",
+          "text": "Recent Invoices"
+        }
+      ],
+      "overflow": [],
+      "violations": []
+    },
+    {
+      "label": "invoices-1920x1080",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "headings": [
+        {
+          "level": "H1",
+          "text": "Invoice History & Queue"
+        }
+      ],
+      "overflow": [],
+      "violations": []
+    },
+    {
+      "label": "audit-1920x1080",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "headings": [
+        {
+          "level": "H1",
+          "text": "Append-Only Immutable Compliance & State Transition Log"
+        }
+      ],
+      "overflow": [],
+      "violations": []
+    },
+    {
+      "label": "review-1920x1080",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "headings": [
+        {
+          "level": "H1",
+          "text": "INV-2026-884 — Apex Freight Logistics Inc."
+        },
+        {
+          "level": "H2",
+          "text": "Source Document Preview"
+        },
+        {
+          "level": "H2",
+          "text": "Validation and Extracted Fields"
+        },
+        {
+          "level": "H3",
+          "text": "Vendor & Invoice Metadata"
+        },
+        {
+          "level": "H3",
+          "text": "Financial Summary (USD)"
+        },
+        {
+          "level": "H3",
+          "text": "Extracted Line Items (2)"
+        }
+      ],
+      "overflow": [],
+      "violations": []
+    },
+    {
+      "label": "upload-1920x1080",
+      "width": 1920,
+      "scrollWidth": 1920,
+      "headings": [
+        {
+          "level": "H1",
+          "text": "Accounts Payable Overview"
+        },
+        {
+          "level": "H2",
+          "text": "Key Performance Metrics"
+        },
+        {
+          "level": "H2",
+          "text": "Monthly Approved Spend (USD)"
+        },
+        {
+          "level": "H2",
+          "text": "Top Vendors by Volume (USD)"
+        },
+        {
+          "level": "H2",
+          "text": "Status Distribution"
+        },
+        {
+          "level": "H2",
+          "text": "Needs Attention Queue (3 Pending Review)"
+        },
+        {
+          "level": "H2",
+          "text": "Recent Invoices"
+        },
+        {
+          "level": "H2",
+          "text": "Process Invoice — AI Structured Extraction"
+        },
+        {
+          "level": "H3",
+          "text": "Live AI Upload (Authenticated User Workspace)"
+        },
+        {
+          "level": "H3",
+          "text": "Or Try Public Demo Synthetic Fixtures (No Auth Needed)"
+        }
+      ],
+      "overflow": [],
+      "violations": []
+    },
+    {
+      "label": "login-1440x900",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "headings": [
+        {
+          "level": "H1",
+          "text": "Sign In"
+        }
+      ],
+      "overflow": [],
+      "violations": []
+    },
+    {
+      "label": "register-1440x900",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "headings": [
+        {
+          "level": "H1",
+          "text": "Create Account"
+        }
+      ],
+      "overflow": [],
+      "violations": []
+    },
+    {
+      "label": "dashboard-1440x900",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "headings": [
+        {
+          "level": "H1",
+          "text": "Accounts Payable Overview"
+        },
+        {
+          "level": "H2",
+          "text": "Key Performance Metrics"
+        },
+        {
+          "level": "H2",
+          "text": "Monthly Approved Spend (USD)"
+        },
+        {
+          "level": "H2",
+          "text": "Top Vendors by Volume (USD)"
+        },
+        {
+          "level": "H2",
+          "text": "Status Distribution"
+        },
+        {
+          "level": "H2",
+          "text": "Needs Attention Queue (3 Pending Review)"
+        },
+        {
+          "level": "H2",
+          "text": "Recent Invoices"
+        }
+      ],
+      "overflow": [],
+      "violations": []
+    },
+    {
+      "label": "invoices-1440x900",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "headings": [
+        {
+          "level": "H1",
+          "text": "Invoice History & Queue"
+        }
+      ],
+      "overflow": [],
+      "violations": []
+    },
+    {
+      "label": "audit-1440x900",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "headings": [
+        {
+          "level": "H1",
+          "text": "Append-Only Immutable Compliance & State Transition Log"
+        }
+      ],
+      "overflow": [],
+      "violations": []
+    },
+    {
+      "label": "review-1440x900",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "headings": [
+        {
+          "level": "H1",
+          "text": "INV-2026-884 — Apex Freight Logistics Inc."
+        },
+        {
+          "level": "H2",
+          "text": "Source Document Preview"
+        },
+        {
+          "level": "H2",
+          "text": "Validation and Extracted Fields"
+        },
+        {
+          "level": "H3",
+          "text": "Vendor & Invoice Metadata"
+        },
+        {
+          "level": "H3",
+          "text": "Financial Summary (USD)"
+        },
+        {
+          "level": "H3",
+          "text": "Extracted Line Items (2)"
+        }
+      ],
+      "overflow": [],
+      "violations": []
+    },
+    {
+      "label": "upload-1440x900",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "headings": [
+        {
+          "level": "H1",
+          "text": "Accounts Payable Overview"
+        },
+        {
+          "level": "H2",
+          "text": "Key Performance Metrics"
+        },
+        {
+          "level": "H2",
+          "text": "Monthly Approved Spend (USD)"
+        },
+        {
+          "level": "H2",
+          "text": "Top Vendors by Volume (USD)"
+        },
+        {
+          "level": "H2",
+          "text": "Status Distribution"
+        },
+        {
+          "level": "H2",
+          "text": "Needs Attention Queue (3 Pending Review)"
+        },
+        {
+          "level": "H2",
+          "text": "Recent Invoices"
+        },
+        {
+          "level": "H2",
+          "text": "Process Invoice — AI Structured Extraction"
+        },
+        {
+          "level": "H3",
+          "text": "Live AI Upload (Authenticated User Workspace)"
+        },
+        {
+          "level": "H3",
+          "text": "Or Try Public Demo Synthetic Fixtures (No Auth Needed)"
+        }
+      ],
+      "overflow": [],
+      "violations": []
+    },
+    {
+      "label": "login-1280x800",
+      "width": 1280,
+      "scrollWidth": 1280,
+      "headings": [
+        {
+          "level": "H1",
+          "text": "Sign In"
+        }
+      ],
+      "overflow": [],
+      "violations": []
+    },
+    {
+      "label": "register-1280x800",
+      "width": 1280,
+      "scrollWidth": 1280,
+      "headings": [
+        {
+          "level": "H1",
+          "text": "Create Account"
+        }
+      ],
+      "overflow": [],
+      "violations": []
+    },
+    {
+      "label": "dashboard-1280x800",
+      "width": 1280,
+      "scrollWidth": 1280,
+      "headings": [
+        {
+          "level": "H1",
+          "text": "Accounts Payable Overview"
+        },
+        {
+          "level": "H2",
+          "text": "Key Performance Metrics"
+        },
+        {
+          "level": "H2",
+          "text": "Monthly Approved Spend (USD)"
+        },
+        {
+          "level": "H2",
+          "text": "Top Vendors by Volume (USD)"
+        },
+        {
+          "level": "H2",
+          "text": "Status Distribution"
+        },
+        {
+          "level": "H2",
+          "text": "Needs Attention Queue (3 Pending Review)"
+        },
+        {
+          "level": "H2",
+          "text": "Recent Invoices"
+        }
+      ],
+      "overflow": [],
+      "violations": []
+    },
+    {
+      "label": "invoices-1280x800",
+      "width": 1280,
+      "scrollWidth": 1280,
+      "headings": [
+        {
+          "level": "H1",
+          "text": "Invoice History & Queue"
+        }
+      ],
+      "overflow": [
+        {
+          "tag": "TABLE",
+          "text": "Invoice #VendorIssue DateTotalStatusValidation & RiskActionINV-EU-2026-219Cascad"
+        },
+        {
+          "tag": "THEAD",
+          "text": "Invoice #VendorIssue DateTotalStatusValidation & RiskAction"
+        },
+        {
+          "tag": "TR",
+          "text": "Invoice #VendorIssue DateTotalStatusValidation & RiskAction"
+        },
+        {
+          "tag": "TH",
+          "text": "Action"
+        },
+        {
+          "tag": "TBODY",
+          "text": "INV-EU-2026-219Cascade Office Supply GmbHNov 29, 2026Due Dec 29, 2026€960.00EURP"
+        },
+        {
+          "tag": "TR",
+          "text": "INV-EU-2026-219Cascade Office Supply GmbHNov 29, 2026Due Dec 29, 2026€960.00EURP"
+        },
+        {
+          "tag": "TD",
+          "text": "Review"
+        },
+        {
+          "tag": "DIV",
+          "text": "Review"
+        }
+      ],
+      "violations": []
+    },
+    {
+      "label": "audit-1280x800",
+      "width": 1280,
+      "scrollWidth": 1280,
+      "headings": [
+        {
+          "level": "H1",
+          "text": "Append-Only Immutable Compliance & State Transition Log"
+        }
+      ],
+      "overflow": [],
+      "violations": []
+    },
+    {
+      "label": "review-1280x800",
+      "width": 1280,
+      "scrollWidth": 1280,
+      "headings": [
+        {
+          "level": "H1",
+          "text": "INV-2026-884 — Apex Freight Logistics Inc."
+        },
+        {
+          "level": "H2",
+          "text": "Source Document Preview"
+        },
+        {
+          "level": "H2",
+          "text": "Validation and Extracted Fields"
+        },
+        {
+          "level": "H3",
+          "text": "Vendor & Invoice Metadata"
+        },
+        {
+          "level": "H3",
+          "text": "Financial Summary (USD)"
+        },
+        {
+          "level": "H3",
+          "text": "Extracted Line Items (2)"
+        }
+      ],
+      "overflow": [],
+      "violations": []
+    },
+    {
+      "label": "upload-1280x800",
+      "width": 1280,
+      "scrollWidth": 1280,
+      "headings": [
+        {
+          "level": "H1",
+          "text": "Accounts Payable Overview"
+        },
+        {
+          "level": "H2",
+          "text": "Key Performance Metrics"
+        },
+        {
+          "level": "H2",
+          "text": "Monthly Approved Spend (USD)"
+        },
+        {
+          "level": "H2",
+          "text": "Top Vendors by Volume (USD)"
+        },
+        {
+          "level": "H2",
+          "text": "Status Distribution"
+        },
+        {
+          "level": "H2",
+          "text": "Needs Attention Queue (3 Pending Review)"
+        },
+        {
+          "level": "H2",
+          "text": "Recent Invoices"
+        },
+        {
+          "level": "H2",
+          "text": "Process Invoice — AI Structured Extraction"
+        },
+        {
+          "level": "H3",
+          "text": "Live AI Upload (Authenticated User Workspace)"
+        },
+        {
+          "level": "H3",
+          "text": "Or Try Public Demo Synthetic Fixtures (No Auth Needed)"
+        }
+      ],
+      "overflow": [],
+      "violations": []
+    },
+    {
+      "label": "login-1024x768",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "headings": [
+        {
+          "level": "H1",
+          "text": "Sign In"
+        }
+      ],
+      "overflow": [],
+      "violations": []
+    },
+    {
+      "label": "register-1024x768",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "headings": [
+        {
+          "level": "H1",
+          "text": "Create Account"
+        }
+      ],
+      "overflow": [],
+      "violations": []
+    },
+    {
+      "label": "dashboard-1024x768",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "headings": [
+        {
+          "level": "H1",
+          "text": "Accounts Payable Overview"
+        },
+        {
+          "level": "H2",
+          "text": "Key Performance Metrics"
+        },
+        {
+          "level": "H2",
+          "text": "Monthly Approved Spend (USD)"
+        },
+        {
+          "level": "H2",
+          "text": "Top Vendors by Volume (USD)"
+        },
+        {
+          "level": "H2",
+          "text": "Status Distribution"
+        },
+        {
+          "level": "H2",
+          "text": "Needs Attention Queue (3 Pending Review)"
+        },
+        {
+          "level": "H2",
+          "text": "Recent Invoices"
+        }
+      ],
+      "overflow": [
+        {
+          "tag": "TABLE",
+          "text": "Invoice #VendorInvoice DateAmountStatusReview ChecksActionINV-EU-2026-219Cascade"
+        },
+        {
+          "tag": "THEAD",
+          "text": "Invoice #VendorInvoice DateAmountStatusReview ChecksAction"
+        },
+        {
+          "tag": "TR",
+          "text": "Invoice #VendorInvoice DateAmountStatusReview ChecksAction"
+        },
+        {
+          "tag": "TH",
+          "text": "Review Checks"
+        },
+        {
+          "tag": "TH",
+          "text": "Action"
+        },
+        {
+          "tag": "TBODY",
+          "text": "INV-EU-2026-219Cascade Office Supply GmbHNov 29, 2026€960.00EURPending ReviewMat"
+        },
+        {
+          "tag": "TR",
+          "text": "INV-EU-2026-219Cascade Office Supply GmbHNov 29, 2026€960.00EURPending ReviewMat"
+        },
+        {
+          "tag": "TD",
+          "text": "Math Passed"
+        }
+      ],
+      "violations": []
+    },
+    {
+      "label": "invoices-1024x768",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "headings": [
+        {
+          "level": "H1",
+          "text": "Invoice History & Queue"
+        }
+      ],
+      "overflow": [
+        {
+          "tag": "TABLE",
+          "text": "Invoice #VendorIssue DateTotalStatusValidation & RiskActionINV-EU-2026-219Cascad"
+        },
+        {
+          "tag": "THEAD",
+          "text": "Invoice #VendorIssue DateTotalStatusValidation & RiskAction"
+        },
+        {
+          "tag": "TR",
+          "text": "Invoice #VendorIssue DateTotalStatusValidation & RiskAction"
+        },
+        {
+          "tag": "TH",
+          "text": "Validation & Risk"
+        },
+        {
+          "tag": "TH",
+          "text": "Action"
+        },
+        {
+          "tag": "TBODY",
+          "text": "INV-EU-2026-219Cascade Office Supply GmbHNov 29, 2026Due Dec 29, 2026€960.00EURP"
+        },
+        {
+          "tag": "TR",
+          "text": "INV-EU-2026-219Cascade Office Supply GmbHNov 29, 2026Due Dec 29, 2026€960.00EURP"
+        },
+        {
+          "tag": "TD",
+          "text": "Math PassedAI 96%"
+        }
+      ],
+      "violations": []
+    },
+    {
+      "label": "audit-1024x768",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "headings": [
+        {
+          "level": "H1",
+          "text": "Append-Only Immutable Compliance & State Transition Log"
+        }
+      ],
+      "overflow": [],
+      "violations": []
+    },
+    {
+      "label": "review-1024x768",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "headings": [
+        {
+          "level": "H1",
+          "text": "INV-2026-884 — Apex Freight Logistics Inc."
+        },
+        {
+          "level": "H2",
+          "text": "Source Document Preview"
+        },
+        {
+          "level": "H2",
+          "text": "Validation and Extracted Fields"
+        },
+        {
+          "level": "H3",
+          "text": "Vendor & Invoice Metadata"
+        },
+        {
+          "level": "H3",
+          "text": "Financial Summary (USD)"
+        },
+        {
+          "level": "H3",
+          "text": "Extracted Line Items (2)"
+        }
+      ],
+      "overflow": [],
+      "violations": []
+    },
+    {
+      "label": "upload-1024x768",
+      "width": 1024,
+      "scrollWidth": 1024,
+      "headings": [
+        {
+          "level": "H1",
+          "text": "Accounts Payable Overview"
+        },
+        {
+          "level": "H2",
+          "text": "Key Performance Metrics"
+        },
+        {
+          "level": "H2",
+          "text": "Monthly Approved Spend (USD)"
+        },
+        {
+          "level": "H2",
+          "text": "Top Vendors by Volume (USD)"
+        },
+        {
+          "level": "H2",
+          "text": "Status Distribution"
+        },
+        {
+          "level": "H2",
+          "text": "Needs Attention Queue (3 Pending Review)"
+        },
+        {
+          "level": "H2",
+          "text": "Recent Invoices"
+        },
+        {
+          "level": "H2",
+          "text": "Process Invoice — AI Structured Extraction"
+        },
+        {
+          "level": "H3",
+          "text": "Live AI Upload (Authenticated User Workspace)"
+        },
+        {
+          "level": "H3",
+          "text": "Or Try Public Demo Synthetic Fixtures (No Auth Needed)"
+        }
+      ],
+      "overflow": [
+        {
+          "tag": "TABLE",
+          "text": "Invoice #VendorInvoice DateAmountStatusReview ChecksActionINV-EU-2026-219Cascade"
+        },
+        {
+          "tag": "THEAD",
+          "text": "Invoice #VendorInvoice DateAmountStatusReview ChecksAction"
+        },
+        {
+          "tag": "TR",
+          "text": "Invoice #VendorInvoice DateAmountStatusReview ChecksAction"
+        },
+        {
+          "tag": "TH",
+          "text": "Review Checks"
+        },
+        {
+          "tag": "TH",
+          "text": "Action"
+        },
+        {
+          "tag": "TBODY",
+          "text": "INV-EU-2026-219Cascade Office Supply GmbHNov 29, 2026€960.00EURPending ReviewMat"
+        },
+        {
+          "tag": "TR",
+          "text": "INV-EU-2026-219Cascade Office Supply GmbHNov 29, 2026€960.00EURPending ReviewMat"
+        },
+        {
+          "tag": "TD",
+          "text": "Math Passed"
+        }
+      ],
+      "violations": []
+    },
+    {
+      "label": "login-768x1024",
+      "width": 768,
+      "scrollWidth": 768,
+      "headings": [
+        {
+          "level": "H1",
+          "text": "Sign In"
+        }
+      ],
+      "overflow": [],
+      "violations": []
+    },
+    {
+      "label": "register-768x1024",
+      "width": 768,
+      "scrollWidth": 768,
+      "headings": [
+        {
+          "level": "H1",
+          "text": "Create Account"
+        }
+      ],
+      "overflow": [],
+      "violations": []
+    },
+    {
+      "label": "dashboard-768x1024",
+      "width": 768,
+      "scrollWidth": 768,
+      "headings": [
+        {
+          "level": "H1",
+          "text": "Accounts Payable Overview"
+        },
+        {
+          "level": "H2",
+          "text": "Key Performance Metrics"
+        },
+        {
+          "level": "H2",
+          "text": "Monthly Approved Spend (USD)"
+        },
+        {
+          "level": "H2",
+          "text": "Top Vendors by Volume (USD)"
+        },
+        {
+          "level": "H2",
+          "text": "Status Distribution"
+        },
+        {
+          "level": "H2",
+          "text": "Needs Attention Queue (3 Pending Review)"
+        },
+        {
+          "level": "H2",
+          "text": "Recent Invoices"
+        }
+      ],
+      "overflow": [],
+      "violations": []
+    },
+    {
+      "label": "invoices-768x1024",
+      "width": 768,
+      "scrollWidth": 768,
+      "headings": [
+        {
+          "level": "H1",
+          "text": "Invoice History & Queue"
+        }
+      ],
+      "overflow": [],
+      "violations": []
+    },
+    {
+      "label": "audit-768x1024",
+      "width": 768,
+      "scrollWidth": 768,
+      "headings": [
+        {
+          "level": "H1",
+          "text": "Append-Only Immutable Compliance & State Transition Log"
+        }
+      ],
+      "overflow": [],
+      "violations": []
+    },
+    {
+      "label": "review-768x1024",
+      "width": 768,
+      "scrollWidth": 768,
+      "headings": [
+        {
+          "level": "H1",
+          "text": "INV-2026-884 — Apex Freight Logistics Inc."
+        },
+        {
+          "level": "H2",
+          "text": "Source Document Preview"
+        },
+        {
+          "level": "H2",
+          "text": "Validation and Extracted Fields"
+        },
+        {
+          "level": "H3",
+          "text": "Vendor & Invoice Metadata"
+        },
+        {
+          "level": "H3",
+          "text": "Financial Summary (USD)"
+        },
+        {
+          "level": "H3",
+          "text": "Extracted Line Items (2)"
+        }
+      ],
+      "overflow": [],
+      "violations": []
+    },
+    {
+      "label": "upload-768x1024",
+      "width": 768,
+      "scrollWidth": 768,
+      "headings": [
+        {
+          "level": "H1",
+          "text": "Accounts Payable Overview"
+        },
+        {
+          "level": "H2",
+          "text": "Key Performance Metrics"
+        },
+        {
+          "level": "H2",
+          "text": "Monthly Approved Spend (USD)"
+        },
+        {
+          "level": "H2",
+          "text": "Top Vendors by Volume (USD)"
+        },
+        {
+          "level": "H2",
+          "text": "Status Distribution"
+        },
+        {
+          "level": "H2",
+          "text": "Needs Attention Queue (3 Pending Review)"
+        },
+        {
+          "level": "H2",
+          "text": "Recent Invoices"
+        },
+        {
+          "level": "H2",
+          "text": "Process Invoice — AI Structured Extraction"
+        },
+        {
+          "level": "H3",
+          "text": "Live AI Upload (Authenticated User Workspace)"
+        },
+        {
+          "level": "H3",
+          "text": "Or Try Public Demo Synthetic Fixtures (No Auth Needed)"
+        }
+      ],
+      "overflow": [],
+      "violations": []
+    },
+    {
+      "label": "login-390x844",
+      "width": 390,
+      "scrollWidth": 390,
+      "headings": [
+        {
+          "level": "H1",
+          "text": "Sign In"
+        }
+      ],
+      "overflow": [],
+      "violations": []
+    },
+    {
+      "label": "register-390x844",
+      "width": 390,
+      "scrollWidth": 390,
+      "headings": [
+        {
+          "level": "H1",
+          "text": "Create Account"
+        }
+      ],
+      "overflow": [],
+      "violations": []
+    },
+    {
+      "label": "dashboard-390x844",
+      "width": 390,
+      "scrollWidth": 390,
+      "headings": [
+        {
+          "level": "H1",
+          "text": "Accounts Payable Overview"
+        },
+        {
+          "level": "H2",
+          "text": "Key Performance Metrics"
+        },
+        {
+          "level": "H2",
+          "text": "Monthly Approved Spend (USD)"
+        },
+        {
+          "level": "H2",
+          "text": "Top Vendors by Volume (USD)"
+        },
+        {
+          "level": "H2",
+          "text": "Status Distribution"
+        },
+        {
+          "level": "H2",
+          "text": "Needs Attention Queue (3 Pending Review)"
+        },
+        {
+          "level": "H2",
+          "text": "Recent Invoices"
+        }
+      ],
+      "overflow": [],
+      "violations": []
+    },
+    {
+      "label": "invoices-390x844",
+      "width": 390,
+      "scrollWidth": 390,
+      "headings": [
+        {
+          "level": "H1",
+          "text": "Invoice History & Queue"
+        }
+      ],
+      "overflow": [],
+      "violations": []
+    },
+    {
+      "label": "audit-390x844",
+      "width": 390,
+      "scrollWidth": 390,
+      "headings": [
+        {
+          "level": "H1",
+          "text": "Append-Only Immutable Compliance & State Transition Log"
+        }
+      ],
+      "overflow": [],
+      "violations": []
+    },
+    {
+      "label": "review-390x844",
+      "width": 390,
+      "scrollWidth": 390,
+      "headings": [
+        {
+          "level": "H1",
+          "text": "INV-2026-884 — Apex Freight Logistics Inc."
+        },
+        {
+          "level": "H2",
+          "text": "Source Document Preview"
+        },
+        {
+          "level": "H2",
+          "text": "Validation and Extracted Fields"
+        },
+        {
+          "level": "H3",
+          "text": "Vendor & Invoice Metadata"
+        },
+        {
+          "level": "H3",
+          "text": "Financial Summary (USD)"
+        },
+        {
+          "level": "H3",
+          "text": "Extracted Line Items (2)"
+        }
+      ],
+      "overflow": [],
+      "violations": []
+    },
+    {
+      "label": "upload-390x844",
+      "width": 390,
+      "scrollWidth": 390,
+      "headings": [
+        {
+          "level": "H1",
+          "text": "Accounts Payable Overview"
+        },
+        {
+          "level": "H2",
+          "text": "Key Performance Metrics"
+        },
+        {
+          "level": "H2",
+          "text": "Monthly Approved Spend (USD)"
+        },
+        {
+          "level": "H2",
+          "text": "Top Vendors by Volume (USD)"
+        },
+        {
+          "level": "H2",
+          "text": "Status Distribution"
+        },
+        {
+          "level": "H2",
+          "text": "Needs Attention Queue (3 Pending Review)"
+        },
+        {
+          "level": "H2",
+          "text": "Recent Invoices"
+        },
+        {
+          "level": "H2",
+          "text": "Process Invoice — AI Structured Extraction"
+        },
+        {
+          "level": "H3",
+          "text": "Live AI Upload (Authenticated User Workspace)"
+        },
+        {
+          "level": "H3",
+          "text": "Or Try Public Demo Synthetic Fixtures (No Auth Needed)"
+        }
+      ],
+      "overflow": [],
+      "violations": []
+    },
+    {
+      "label": "login-360x800",
+      "width": 360,
+      "scrollWidth": 360,
+      "headings": [
+        {
+          "level": "H1",
+          "text": "Sign In"
+        }
+      ],
+      "overflow": [],
+      "violations": []
+    },
+    {
+      "label": "register-360x800",
+      "width": 360,
+      "scrollWidth": 360,
+      "headings": [
+        {
+          "level": "H1",
+          "text": "Create Account"
+        }
+      ],
+      "overflow": [],
+      "violations": []
+    },
+    {
+      "label": "dashboard-360x800",
+      "width": 360,
+      "scrollWidth": 360,
+      "headings": [
+        {
+          "level": "H1",
+          "text": "Accounts Payable Overview"
+        },
+        {
+          "level": "H2",
+          "text": "Key Performance Metrics"
+        },
+        {
+          "level": "H2",
+          "text": "Monthly Approved Spend (USD)"
+        },
+        {
+          "level": "H2",
+          "text": "Top Vendors by Volume (USD)"
+        },
+        {
+          "level": "H2",
+          "text": "Status Distribution"
+        },
+        {
+          "level": "H2",
+          "text": "Needs Attention Queue (3 Pending Review)"
+        },
+        {
+          "level": "H2",
+          "text": "Recent Invoices"
+        }
+      ],
+      "overflow": [],
+      "violations": []
+    },
+    {
+      "label": "invoices-360x800",
+      "width": 360,
+      "scrollWidth": 360,
+      "headings": [
+        {
+          "level": "H1",
+          "text": "Invoice History & Queue"
+        }
+      ],
+      "overflow": [],
+      "violations": []
+    },
+    {
+      "label": "audit-360x800",
+      "width": 360,
+      "scrollWidth": 360,
+      "headings": [
+        {
+          "level": "H1",
+          "text": "Append-Only Immutable Compliance & State Transition Log"
+        }
+      ],
+      "overflow": [],
+      "violations": []
+    },
+    {
+      "label": "review-360x800",
+      "width": 360,
+      "scrollWidth": 360,
+      "headings": [
+        {
+          "level": "H1",
+          "text": "INV-2026-884 — Apex Freight Logistics Inc."
+        },
+        {
+          "level": "H2",
+          "text": "Source Document Preview"
+        },
+        {
+          "level": "H2",
+          "text": "Validation and Extracted Fields"
+        },
+        {
+          "level": "H3",
+          "text": "Vendor & Invoice Metadata"
+        },
+        {
+          "level": "H3",
+          "text": "Financial Summary (USD)"
+        },
+        {
+          "level": "H3",
+          "text": "Extracted Line Items (2)"
+        }
+      ],
+      "overflow": [],
+      "violations": []
+    },
+    {
+      "label": "upload-360x800",
+      "width": 360,
+      "scrollWidth": 360,
+      "headings": [
+        {
+          "level": "H1",
+          "text": "Accounts Payable Overview"
+        },
+        {
+          "level": "H2",
+          "text": "Key Performance Metrics"
+        },
+        {
+          "level": "H2",
+          "text": "Monthly Approved Spend (USD)"
+        },
+        {
+          "level": "H2",
+          "text": "Top Vendors by Volume (USD)"
+        },
+        {
+          "level": "H2",
+          "text": "Status Distribution"
+        },
+        {
+          "level": "H2",
+          "text": "Needs Attention Queue (3 Pending Review)"
+        },
+        {
+          "level": "H2",
+          "text": "Recent Invoices"
+        },
+        {
+          "level": "H2",
+          "text": "Process Invoice — AI Structured Extraction"
+        },
+        {
+          "level": "H3",
+          "text": "Live AI Upload (Authenticated User Workspace)"
+        },
+        {
+          "level": "H3",
+          "text": "Or Try Public Demo Synthetic Fixtures (No Auth Needed)"
+        }
+      ],
+      "overflow": [],
+      "violations": []
+    }
+  ],
+  "matrixDate": "2026-12-07T04:02:09.914Z",
+  "flows": [
+    {
+      "name": "keyboard skip link and visible focus",
+      "status": "passed"
+    },
+    {
+      "name": "dialog keyboard trap, Escape, and focus restoration",
+      "status": "passed"
+    },
+    {
+      "name": "tablet document access and mobile review tabs",
+      "status": "passed"
+    },
+    {
+      "name": "mobile navigation drawer keyboard dismissal",
+      "status": "passed"
+    },
+    {
+      "name": "delayed backend notice, bounded requests, and reduced motion",
+      "status": "passed"
+    },
+    {
+      "name": "lazy upload loading feedback",
+      "status": "passed"
+    },
+    {
+      "name": "failed route chunk isolates the shell and recovers on explicit reload",
+      "status": "passed"
+    }
+  ],
+  "errors": [],
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/api/v1/demo/dashboard/summary"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/demo/invoices"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/demo/samples"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/demo/invoices/29c3e06e-2934-5e1b-81b2-49986a9e6135"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/demo/assets/apex-mismatch-2026"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/demo/dashboard/summary"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/demo/invoices"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/demo/dashboard/summary"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/demo/invoices"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/demo/samples"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/demo/invoices"
+    }
+  ],
+  "demoReviewId": "29c3e06e-2934-5e1b-81b2-49986a9e6135",
+  "loginResources": [
+    {
+      "name": "/assets/index-CmDz6dTZ.js",
+      "bytes": 48407,
+      "transfer": 48707
+    },
+    {
+      "name": "/assets/rolldown-runtime-BLXQ4ufn.js",
+      "bytes": 779,
+      "transfer": 1079
+    },
+    {
+      "name": "/assets/react-vendor-Chmak6LL.js",
+      "bytes": 86033,
+      "transfer": 86333
+    },
+    {
+      "name": "/assets/button-DVReftI9.js",
+      "bytes": 2129,
+      "transfer": 2429
+    },
+    {
+      "name": "/assets/utils-C-P_nyly.js",
+      "bytes": 10892,
+      "transfer": 11192
+    },
+    {
+      "name": "/assets/dist-B6CugeaK.js",
+      "bytes": 7380,
+      "transfer": 7680
+    },
+    {
+      "name": "/assets/BrandLogo-BIXcuOfp.js",
+      "bytes": 984,
+      "transfer": 1284
+    },
+    {
+      "name": "/assets/alert-BOMl4IiX.js",
+      "bytes": 3538,
+      "transfer": 3838
+    },
+    {
+      "name": "/assets/skeleton-Ck5knYQN.js",
+      "bytes": 1410,
+      "transfer": 1710
+    },
+    {
+      "name": "/assets/LoginPage-BQugVeeb.js",
+      "bytes": 1755,
+      "transfer": 2055
+    },
+    {
+      "name": "/assets/password-input-CK26KBSe.js",
+      "bytes": 808,
+      "transfer": 1108
+    },
+    {
+      "name": "/assets/authValidation-B9VKXUYs.js",
+      "bytes": 1327,
+      "transfer": 1627
+    }
+  ],
+  "loginGzipJsBytes": 165111,
+  "dashboardResources": [
+    "/assets/index-CmDz6dTZ.js",
+    "/assets/rolldown-runtime-BLXQ4ufn.js",
+    "/assets/utils-C-P_nyly.js",
+    "/assets/react-vendor-Chmak6LL.js",
+    "/assets/button-DVReftI9.js",
+    "/assets/dist-B6CugeaK.js",
+    "/assets/BrandLogo-BIXcuOfp.js",
+    "/assets/alert-BOMl4IiX.js",
+    "/assets/skeleton-Ck5knYQN.js",
+    "/assets/SpendCharts-BGia2DNG.js"
+  ],
+  "endBody": "Skip to main content\nInvoiceFlow AI\nInvoiceFlow\nAI\n\nPUBLIC DEMO\n\nDashboard\nInvoices\nAudit Log\n\nWORKSPACE ISOLATION\n\nDemo Sandbox (Synthetic)\n\nBrowser-isolated edits · Accounts start empty\n\nCreate Free Account →\nDashboard\nInvoices\n/\n\nInvoice History & Ledger Queue\n\nPublic Demo Sandbox\nReset Demo\nCreate Account\nSign In\n+ Upload / Try Sample\nInvoice History & Queue\nSynthetic Data\n\nSearch, filter, sort, and inspect seeded synthetic invoices in an isolated demo sandbox.\n\n8 invoices\nRefresh\nExport CSV\nTry Sample\nSearch invoices by vendor, invoice number, PO number, or line item description\nFilter by lifecycle status\nStatus: All\nFilter by validation status\nValidation: Any\nFilter by duplicate status\nDuplicate: Any\nFilter by currency\nCurrency: All\nMore Filters\nINVOICE #\n\t\nVENDOR\n\t\nISSUE DATE\n\t\nTOTAL\n\tSTATUS\tVALIDATION & RISK\tACTION\nINV-EU-2026-219\t\nCascade Office Supply GmbH\n\t\nNov 29, 2026\nDue Dec 29, 2026\n\t€960.00EUR\t\nPending Review\n\t\nMath Passed\nAI 96%\n\t\nReview\n\nINV-2026-884\t\nApex Freight Logistics Inc.\n\t\nNov 28, 2026\nDue Dec 28, 2026\n\t$1,440.00USD\t\nPending Review\n\t\nMath Error\nAI 91%\n\t\nReview\n\nINV-MES-2026-41O\t\nMetro Electrical Services Co.\n\t\nNov 21, 2026\nDue Dec 20, 2026\n\t$1,850.00USD\t\nPending Review\n\t\nMath Passed\nNear Duplicate\nAI 88%\n\t\nReview\n\nINV-MES-2026-410\t\nMetro Electrical Services Co.\n\t\nNov 20, 2026\nDue Dec 20, 2026\n\t$1,850.00USD\t\nApproved\n\t\nMath Passed\nAI 95%\n\t\nInspect\n\nINV-2026-1102\t\nBeacon Legal Advisory LLP\n\t\nNov 5, 2026\nDue Dec 5, 2026\n\t$3,500.00USD\t\nApproved\n\t\nMath Passed\nAI 96%\n\t\nInspect\n\nINV-2026-771\t\nSummit Design Studio\n\t\nOct 25, 2026\nDue Nov 24, 2026\n\t$1,200.00USD\t\nRejected\n\t\nMath Passed\nAI 93%\n\t\nInspect\n\nINV-2026-1004\t\nNorthstar Cloud Hosting LLC\n\t\nOct 12, 2026\nDue Nov 11, 2026\n\t$5,240.00USD\t\nApproved\n\t\nMath Passed\nAI 97%\n\t\nInspect\n\nINV-2026-0901\t\nNorthstar Cloud Hosting LLC\n\t\nSep 14, 2026\nDue Oct 14, 2026\n\t$4,100.00USD\t\nApproved\n\t\nMath Passed\nAI 99%\n\t\nInspect\nWorkspace: Synthetic Demo\nRows:\n20\n\nShowing 1–8 of 8\n\nPrevious\n1\nNext"
+}

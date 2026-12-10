@@ -3,6 +3,8 @@
 **Total Budgeted Effort:** 3 Dedicated Development Days (~24 focused engineering hours)  
 **Guiding Principle:** Build end-to-end vertical slices early so a working, testable core exists by end of Day 2, leaving Day 3 for polish, tests, deployment, and live QA.
 
+**Step 8 update (2026-12-10):** E2E integration completed independently of deployment: deterministic regression has 109 backend/PostgreSQL passes, 131 frontend passes and six grouped Chrome tests; typecheck/lint/Ruff and production build pass. Fresh migrations, isolation, financial/duplicate review, decisions, audit/CSV, accounts, public demo, recovery and transactional races verified. The pending real Gemini verification now passes in both the backend smoke and React upload using `gemini-3.5-flash-lite`; expected fields, persistence and deterministic validation match. Secret-file placement and obsolete-model configuration were corrected without exposing credentials or enabling billing. See [report](INTEGRATION-TEST-REPORT.md) and [reproduction](TESTING.md). Step 9 final QA/security review and T-17 deployment are not started.
+
 ---
 
 ## 1. Dependency Graph (Critical Path)

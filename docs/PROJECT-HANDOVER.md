@@ -1,0 +1,91 @@
+# InvoiceFlow AI project handover
+
+Updated 2026-12-10. Step 8 is complete, including successful real Gemini backend smoke and React upload verification. See [integration results](INTEGRATION-TEST-REPORT.md), [repeatable testing commands](TESTING.md), prior [Step 7.11 verification](STEP-7.11-COMPLETION-REPORT.md), and [frontend tracker](FRONTEND-IMPLEMENTATION-PLAN.md).
+
+## Product and architecture
+
+InvoiceFlow AI processes invoices through structured extraction, deterministic financial validation, duplicate detection, human review, approval/rejection, audit history, and CSV export. Anonymous visitors use synthetic fixtures and a browser-local sandbox; registered users have private workspaces.
+
+The repository contains two deployable units: a React SPA in `frontend/` and one FastAPI modular monolith in `backend/`. PostgreSQL stores structured data. Gemini extracts fields; Python `Decimal` services decide arithmetic validity and enforce approval rules. No original invoice bytes are persisted in the MVP.
+
+Installed stack: React 19, TypeScript 5.9, Vite 8, Tailwind 4, shadcn-style Radix primitives, Lucide, Recharts, and dynamically imported PDF.js; Python 3.12, FastAPI, Pydantic 2, SQLAlchemy 2, Alembic, psycopg 3, and `google-genai`. The frontend uses custom hooks and a bounded workspace cache, **not TanStack Query**. Use the lockfiles as the dependency version authority.
+
+## Progress
+
+- Steps 1–6.8: requirements, design, backend, authentication, validation, duplicate detection, and approved brand/design handoff.
+- Steps 7.1–7.10: frontend shell, auth, dashboard, invoice list/upload/review, decisions, audit/CSV, profile/security, and isolated public demo.
+- Step 7.11: recovered route splitting, rendering/cache optimizations and UI polish; completed responsive/accessibility fixes and production-preview verification. Exact results and limitations are in the verification report.
+- Step 8: real React/FastAPI/PostgreSQL integration; deterministic regression has 109 backend passes, 131 frontend passes and six grouped Chrome passes. All three migrations initialized an empty dedicated database. Live opt-in smoke and actual React upload also passed against Gemini and PostgreSQL: 14 header fields and both full line items exactly matched `samples/northstar_clean.pdf`, with zero deterministic validation issues. Two successful generations used `gemini-3.5-flash-lite`; two earlier legacy-model attempts were rejected. See the report for request accounting and evidence.
+- Next, separately authorized milestones: Step 9 final QA/security testing; Step 10 free-tier deployment; Step 11 portfolio case study/presentation. They were not started.
+
+## Environment and startup
+
+**Step 8 environment supersedes the recovered service details below:** the old 55432/8000/4173 services were stopped on recovery. Testing created a separate loopback PostgreSQL 18 cluster at `.integration/postgres` on 55433 with `invoiceflow_step8_e2e`; test API is 8001 and production preview is 4174. Use `TEST_DATABASE_URL` and `backend/scripts/integration.py {prepare,test,serve,gemini}` as described in [TESTING.md](TESTING.md), rather than relying on `.env`. The test app is not the live-Gemini app. Run pytest and browser tests sequentially against a shared test database. No existing development/remote database or environment file was changed. Test accounts remain only in the dedicated database; generated artifacts and traces are ignored.
+
+**Live follow-up:** the fresh key was initially entered into the tracked template, not the loaded environment. It was moved into ignored/untracked `backend/.env`; the template contains only its placeholder and the verified replacement model. The old `gemini-2.5-flash` metadata advertised generation but actual requests returned `404` for this key. Default/example/local model now use `gemini-3.5-flash-lite`; historical mocked fixtures remain unchanged. The user confirmed Free Tier with billing disabled. Real HTTP testing used `scripts/integration.py serve-gemini` (explicit `RUN_LIVE_GEMINI=1`, production app, no provider override) on 8002 and an isolated preview on 4175. The live backend was stopped after verification. Ordinary `serve`/`test` actions still clear the key and never call Gemini. No existing database or deployment was changed; only the local environment configuration was deliberately corrected.
+
+Preserve existing `.env` files. `backend/.env` is read automatically, and process variables override it. It may target Neon even when local PostgreSQL is running. Choose the intended database explicitly before running integration tests. Do not copy `.env.example` over an existing configuration.
+
+Requirements: Python 3.12, Node 22+ compatible with installed Vite (verification host: Node 26.14), PostgreSQL 16+ (local verification used PostgreSQL 18), existing dependencies, a valid `DATABASE_URL`, and an `AUTH_SECRET`. Live extraction additionally requires server-side `GEMINI_API_KEY`. `DIRECT_DATABASE_URL` is optional locally. For cookie refresh, include the exact frontend origin in `TRUSTED_ORIGINS` and `CORS_ORIGINS`; production requires secure cookies and the same-origin proxy. See [security](SECURITY.md) and [deployment configuration](DEPLOYMENT.md).
+
+Two terminals from the repository root, using the existing environment:
+
+```powershell
+cd backend
+.\.venv\Scripts\uvicorn.exe app.main:app --host 127.0.0.1 --port 8000 --workers 1
+```
+
+```powershell
+cd frontend
+npm.cmd run build
+npm.cmd run preview -- --host 127.0.0.1 --port 4173 --strictPort
+```
+
+Open `http://localhost:4173`. Preview and dev both proxy `/api` to port 8000. For development use `npm.cmd run dev` (port 5173) and optionally Uvicorn `--reload`. Check `http://localhost:8000/api/v1/health`: `database=ok`, `demo_seeded=true` before testing. During takeover the existing services were reused without restarting them.
+
+For a new environment only, install dependencies with `.venv/Scripts/pip install -r requirements-dev.txt` and `npm.cmd ci`. Apply existing migrations with `.venv/Scripts/alembic upgrade head`, then seed synthetic data with `.venv/Scripts/python -m app.demo.seed`. Do not reset an existing database. Migrations `0001`–`0003` remain unchanged.
+
+## Directories and testing
+
+| Path | Purpose |
+|---|---|
+| `frontend/src/pages`, `components`, `hooks` | Routes, UI, and request/state lifecycles |
+| `frontend/src/contexts`, `lib` | Memory-only auth, demo sandbox, exact decimal helpers, workspace cache |
+| `frontend/functions/api/[[path]].ts` | Production Cloudflare Pages same-origin proxy |
+| `frontend/scripts/verify-step711*.mjs` | Scoped production-preview polish audits; existing external Playwright/axe tooling |
+| `backend/app/api`, `services`, `models`, `schemas` | Routes, domain rules, persistence, API validation |
+| `backend/alembic`, `backend/tests` | Schema history and backend/integration regressions |
+| `samples`, `backend/app/demo` | Synthetic documents and deterministic fixtures/assets |
+| `docs/qa/step711` | Screenshots and measured verification artifacts |
+
+Frontend commands, from `frontend/`:
+
+```powershell
+npm.cmd run typecheck
+npm.cmd run lint
+npm.cmd test
+npm.cmd run build
+```
+
+`npm run typecheck` checks the application project; bare `npx tsc --noEmit` targets a references-only root and is less useful. The build also checks the Vite/Node TypeScript project.
+
+Backend commands, from `backend/`, with `DATABASE_URL` pointing to the intended migrated **test** database:
+
+```powershell
+.\.venv\Scripts\ruff.exe check .
+.\.venv\Scripts\pytest.exe -q -p no:cacheprovider
+```
+
+For the browser audits, set `PLAYWRIGHT_MODULE` to an existing `@playwright/test` installation, and `AXE_CORE_PATH` to an existing `axe-core/axe.min.js`. Chrome must be installed. From `frontend/`, run `node scripts/verify-step711.mjs` and `node scripts/verify-step711-flows.mjs`. `QA_ORIGIN` defaults to `http://localhost:4173`. The flows create disposable synthetic QA accounts and use demo fixtures. The live upload check expects Gemini to be unconfigured; do not run it against a deployment with live Gemini enabled. No new npm dependencies were introduced.
+
+## Security decisions to preserve
+
+Access tokens stay in application memory. Refresh tokens use rotating HttpOnly cookies; CSRF origin and double-submit checks remain enforced. Every private query is scoped to the authenticated user. Auth changes clear private cache entries and document blobs. Protected previews use authorized fetch and Blob URLs, never query-string tokens. CSV output neutralizes formula injection. Terminal decisions are immutable and audited transactionally. Public demo edits/reset are per-visitor `sessionStorage` overlays and do not mutate seeded rows or call Gemini.
+
+## Design and limitations
+
+Approved Figma: [InvoiceFlow AI](https://www.figma.com/design/B5MJC8igZp2LsCZFlr4Lc7). Exact frames: dashboard `7:3`, invoices `7:148`, review `7:306`, audit `7:428`, sign-in `30:271`, registration `30:308`, profile `30:413`, tablet review `8:108`, mobile review `8:171`, mobile list `8:206`, dashboard `8:245`, auth `30:486`, profile `30:512`. See [handoff](FIGMA-HANDOFF.md), [tokens](DESIGN-TOKENS.md), and [brand](BRAND-GUIDELINES.md). The Stream Fold identity, fonts, and palette were retained.
+
+Step 7.11 originally had no live Gemini verification; that limitation is resolved by the Step 8 follow-up above. Live accuracy evidence covers two extractions of one synthetic PDF, not a broad benchmark. Session expiry in the browser was induced with failed API/refresh responses, rather than waiting 15 minutes. Browser checks used Chrome on Windows; Safari/Firefox, screen-reader testing, production cold starts, real mobile keyboards, and deployed Cloudflare proxy behavior remain later QA work. Automated accessibility results are not a claim of full WCAG compliance. Original private document previews intentionally disappear after session memory is lost.
+
+Historical Step 7.11 context: the then-recovered local test cluster ran on 55432 and its verified database was `invoiceflow_e2e`; the separate `invoiceflow` database was not a valid test target in that cluster. Its data directory was outside the repository under Antigravity scratch storage. Step 8 did not remove or modify that directory; it initialized the separate cluster described above. No environment file, commit, push or deployment was changed.

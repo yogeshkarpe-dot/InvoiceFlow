@@ -47,7 +47,7 @@ export function AccountUserMenu({ user }: AccountUserMenuProps) {
       <DropdownMenuTrigger asChild>
         <button
           type="button"
-          aria-label={`Account menu for ${user.full_name}`}
+          aria-label={`Account menu for ${initials} ${user.full_name}`}
           className="inline-flex h-9 items-center gap-2 rounded-full border border-brand-soft-border bg-brand-soft-bg/80 pr-2.5 pl-1 text-left transition-colors hover:bg-brand-soft-bg focus-visible:outline-none focus-visible:border-brand-primary focus-visible:shadow-[var(--shadow-focus-cobalt)] cursor-pointer"
         >
           <span
@@ -55,7 +55,7 @@ export function AccountUserMenu({ user }: AccountUserMenuProps) {
             className="flex size-7 shrink-0 items-center justify-center rounded-full bg-brand-primary text-[11px] font-semibold tracking-wide text-text-inverse"
           >
             {initials}
-          </span>
+          </span>{" "}
           <span className="hidden max-w-[140px] truncate text-[13px] font-medium text-text-primary sm:inline">
             {user.full_name}
           </span>

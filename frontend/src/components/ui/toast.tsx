@@ -50,7 +50,7 @@ export function ToastBanner({ item, onDismiss }: ToastProps) {
       <div className="min-w-0 flex-1">
         <p className="text-[13px] leading-[18px] font-medium">{item.title}</p>
         {item.description && (
-          <p className="mt-0.5 text-[12px] leading-[16px] opacity-90">{item.description}</p>
+          <p className="mt-0.5 text-[12px] leading-[16px]">{item.description}</p>
         )}
       </div>
       <IconButton
@@ -117,7 +117,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   return (
     <ToastContext.Provider value={value}>
       {children}
-      <div
+      <section
         aria-live="polite"
         aria-label="Notifications"
         className="pointer-events-none fixed right-4 bottom-4 z-50 flex w-[calc(100%-2rem)] max-w-[420px] flex-col gap-2"
@@ -125,7 +125,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
         {toasts.map((item) => (
           <ToastBanner key={item.id} item={item} onDismiss={dismiss} />
         ))}
-      </div>
+      </section>
     </ToastContext.Provider>
   );
 }

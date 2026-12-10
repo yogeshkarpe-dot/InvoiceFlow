@@ -70,7 +70,7 @@ describe("App router foundation, AuthLayout, WorkspaceShellLayout, and ErrorBoun
     const firstRender = render(<App skipInitialAuthRefresh />);
 
     expect(
-      screen.getByRole("heading", { level: 1, name: "Accounts Payable Overview" }),
+      await screen.findByRole("heading", { level: 1, name: "Accounts Payable Overview" }),
     ).toBeInTheDocument();
     expect(within(screen.getByRole("banner")).getByText("Public Demo Sandbox")).toBeInTheDocument();
     await screen.findByText("$14,690.00");
@@ -81,11 +81,13 @@ describe("App router foundation, AuthLayout, WorkspaceShellLayout, and ErrorBoun
       pagination: { page: 1, page_size: 30, total_items: 0, total_pages: 1 },
     });
     const auditRender = renderRoutesAt(["/audit"]);
-    await waitFor(() => {
-      expect(
-        screen.getByText(/Append-Only Immutable Compliance & State Transition Log/i),
-      ).toBeInTheDocument();
-    });
+    expect(
+      await screen.findByText(
+        /Append-Only Immutable Compliance & State Transition Log/i,
+        {},
+        { timeout: 5000 },
+      ),
+    ).toBeInTheDocument();
     auditRender.unmount();
 
     // Authenticated /settings/profile renders real ProfileSettingsPage (A-05)
@@ -122,30 +124,30 @@ describe("App router foundation, AuthLayout, WorkspaceShellLayout, and ErrorBoun
     );
     await waitFor(() => {
       expect(
-        screen.getByRole("heading", { level: 2, name: "Account Profile & Security" }),
+        screen.getByRole("heading", { level: 1, name: "Account Profile & Security" }),
       ).toBeInTheDocument();
     });
     expect(await screen.findByDisplayValue("app@example.com")).toBeInTheDocument();
   });
 
-  it("renders AuthLayout cleanly for guest auth routes and preserves Demo exit link", () => {
+  it("renders AuthLayout cleanly for guest auth routes and preserves Demo exit link", async () => {
     renderRoutesAt(["/login"]);
 
     expect(
       screen.getByText("Private AI invoice triage & deterministic verification."),
     ).toBeInTheDocument();
     expect(screen.getByText(/OWASP Argon2id password hashing/i)).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Sign In" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Sign In" })).toBeInTheDocument();
     expect(screen.getAllByRole("link", { name: /Continue in Public Demo/i }).length).toBeGreaterThan(0);
   });
 
-  it("redirects unauthenticated visits on /settings/profile cleanly to /login inside AuthLayout", () => {
+  it("redirects unauthenticated visits on /settings/profile cleanly to /login inside AuthLayout", async () => {
     renderRoutesAt(["/settings/profile"]);
 
-    expect(screen.getByRole("heading", { name: "Sign In" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Sign In" })).toBeInTheDocument();
   });
 
-  it("renders 404 recovery view for unknown paths", () => {
+  it("renders 404 recovery view for unknown paths", async () => {
     vi.spyOn(api, "checkHealth").mockResolvedValue({
       status: "ok",
       database: "ok",
@@ -156,7 +158,7 @@ describe("App router foundation, AuthLayout, WorkspaceShellLayout, and ErrorBoun
 
     renderRoutesAt(["/unknown-route"]);
 
-    expect(screen.getByText("Page not found (404)")).toBeInTheDocument();
+    expect(await screen.findByText("Page not found (404)")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Back to Home/i })).toBeInTheDocument();
   });
 

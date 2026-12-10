@@ -63,7 +63,7 @@ describe("Shared UI Component Foundation", () => {
       </div>,
     );
 
-    expect(screen.getAllByLabelText("InvoiceFlow AI")).toHaveLength(2);
+    expect(screen.getAllByText("InvoiceFlow AI")).toHaveLength(2);
     expect(screen.getByRole("button", { name: "Approve Blocked" })).toBeDisabled();
     expect(screen.getByRole("button", { name: "Download report" })).toBeInTheDocument();
   });

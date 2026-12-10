@@ -31,7 +31,7 @@ class Settings(BaseSettings):
     TRUSTED_FRONTEND_BASE_URL: str = "http://localhost:5173"
 
     GEMINI_API_KEY: str = ""
-    GEMINI_MODEL: str = "gemini-2.5-flash"
+    GEMINI_MODEL: str = "gemini-3.5-flash-lite"
     GEMINI_TIMEOUT_MS: int = 30_000
     GEMINI_MAX_RETRIES: int = 1
 

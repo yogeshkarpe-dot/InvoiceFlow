@@ -1,3 +1,4 @@
+import * as React from "react";
 import { ArrowDown, ArrowUp, ArrowUpDown, RefreshCw } from "lucide-react";
 import { Link } from "react-router-dom";
 
@@ -97,7 +98,7 @@ function SortableHeadButton({
 /**
  * Precision Ledger Data Table (>= 1024px, Figma S-02) + Stacked Mobile/Tablet Cards (< 1024px, Figma R-03).
  */
-export function InvoiceTable({
+export const InvoiceTable = React.memo(function InvoiceTable({
   items,
   pagination,
   sortBy,
@@ -404,4 +405,4 @@ export function InvoiceTable({
       </div>
     </Card>
   );
-}
+});

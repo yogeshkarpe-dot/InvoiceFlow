@@ -160,7 +160,7 @@ describe("Step 7.3 — Authentication Pages, Validation, Security & Session Flow
 
     renderAuthApp({ initialEntries: ["/login"] });
 
-    fireEvent.change(screen.getByLabelText("Work Email"), {
+    fireEvent.change(await screen.findByLabelText("Work Email"), {
       target: { value: "  Analyst@Company.com " },
     });
     const passwordInput = screen.getByLabelText("Password");
@@ -187,11 +187,11 @@ describe("Step 7.3 — Authentication Pages, Validation, Security & Session Flow
     expect(sessionStorage.length).toBe(0);
   });
 
-  it("2. rejects invalid email addresses client-side before invoking authentication APIs", () => {
+  it("2. rejects invalid email addresses client-side before invoking authentication APIs", async () => {
     const loginSpy = vi.spyOn(authApi, "loginAccount");
     renderAuthApp({ initialEntries: ["/login"] });
 
-    fireEvent.change(screen.getByLabelText("Work Email"), { target: { value: "not-an-email" } });
+    fireEvent.change(await screen.findByLabelText("Work Email"), { target: { value: "not-an-email" } });
     fireEvent.change(screen.getByLabelText("Password"), { target: { value: "ValidPass99" } });
     fireEvent.click(screen.getByRole("button", { name: /Sign In to Workspace/i }));
 
@@ -207,7 +207,7 @@ describe("Step 7.3 — Authentication Pages, Validation, Security & Session Flow
 
     renderAuthApp({ initialEntries: ["/login"] });
 
-    fireEvent.change(screen.getByLabelText("Work Email"), {
+    fireEvent.change(await screen.findByLabelText("Work Email"), {
       target: { value: "unknown@company.com" },
     });
     fireEvent.change(screen.getByLabelText("Password"), { target: { value: "WrongPass1" } });
@@ -234,7 +234,7 @@ describe("Step 7.3 — Authentication Pages, Validation, Security & Session Flow
 
     renderAuthApp({ initialEntries: ["/register"] });
 
-    fireEvent.change(screen.getByLabelText("Full Name"), {
+    fireEvent.change(await screen.findByLabelText("Full Name"), {
       target: { value: "  Maya   Patel  " },
     });
     fireEvent.change(screen.getByLabelText("Work Email"), {
@@ -263,11 +263,11 @@ describe("Step 7.3 — Authentication Pages, Validation, Security & Session Flow
     expect(screen.getByTestId("probe-path")).toHaveTextContent("/");
   });
 
-  it("5. validates password confirmation mismatch on Create Account without calling the API", () => {
+  it("5. validates password confirmation mismatch on Create Account without calling the API", async () => {
     const registerSpy = vi.spyOn(authApi, "registerAccount");
     renderAuthApp({ initialEntries: ["/register"] });
 
-    fireEvent.change(screen.getByLabelText("Full Name"), { target: { value: "Maya Patel" } });
+    fireEvent.change(await screen.findByLabelText("Full Name"), { target: { value: "Maya Patel" } });
     fireEvent.change(screen.getByLabelText("Work Email"), {
       target: { value: "maya@company.com" },
     });
@@ -293,7 +293,7 @@ describe("Step 7.3 — Authentication Pages, Validation, Security & Session Flow
 
     renderAuthApp({ initialEntries: ["/register"] });
 
-    fireEvent.change(screen.getByLabelText("Full Name"), { target: { value: "Maya Patel" } });
+    fireEvent.change(await screen.findByLabelText("Full Name"), { target: { value: "Maya Patel" } });
     fireEvent.change(screen.getByLabelText("Work Email"), {
       target: { value: "maya@company.com" },
     });
@@ -325,7 +325,7 @@ describe("Step 7.3 — Authentication Pages, Validation, Security & Session Flow
 
     renderAuthApp({ initialEntries: ["/forgot-password"] });
 
-    fireEvent.change(screen.getByLabelText("Work Email"), {
+    fireEvent.change(await screen.findByLabelText("Work Email"), {
       target: { value: "AnyUser@Company.com" },
     });
     fireEvent.click(screen.getByRole("button", { name: /Send Reset Instructions/i }));
@@ -477,7 +477,7 @@ describe("Step 7.3 — Authentication Pages, Validation, Security & Session Flow
 
     renderAuthApp({ initialEntries: ["/settings/profile"] });
 
-    expect(screen.getByRole("heading", { level: 1, name: "Sign In" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: "Sign In" })).toBeInTheDocument();
     expect(screen.getByTestId("probe-path")).toHaveTextContent(
       "/login?next=%2Fsettings%2Fprofile",
     );
@@ -492,7 +492,7 @@ describe("Step 7.3 — Authentication Pages, Validation, Security & Session Flow
       expect(screen.getByTestId("probe-path")).toHaveTextContent("/settings/profile");
     });
     expect(
-      screen.getByRole("heading", { level: 2, name: "Account Profile & Security" }),
+      await screen.findByRole("heading", { level: 1, name: "Account Profile & Security" }),
     ).toBeInTheDocument();
     expect(await screen.findByDisplayValue("analyst@company.com")).toBeInTheDocument();
   });
@@ -505,9 +505,11 @@ describe("Step 7.3 — Authentication Pages, Validation, Security & Session Flow
         initialEntries: [path],
         initialAuthBundle: makeAuthBundle(),
       });
-      expect(screen.getByTestId("probe-path")).toHaveTextContent("/");
+      await waitFor(() => {
+        expect(screen.getByTestId("probe-path")).toHaveTextContent("/");
+      });
       expect(
-        screen.getByRole("heading", { level: 1, name: "Accounts Payable Overview" }),
+        await screen.findByRole("heading", { level: 1, name: "Accounts Payable Overview" }),
       ).toBeInTheDocument();
       await screen.findByText("Total Invoices");
       unmount();
@@ -521,10 +523,12 @@ describe("Step 7.3 — Authentication Pages, Validation, Security & Session Flow
     const demoLinks = screen.getAllByRole("link", { name: /Continue in Public Demo/i });
     fireEvent.click(demoLinks[0]);
 
-    expect(screen.getByTestId("probe-path")).toHaveTextContent("/");
+    await waitFor(() => {
+      expect(screen.getByTestId("probe-path")).toHaveTextContent("/");
+    });
     expect(screen.getByTestId("probe-mode")).toHaveTextContent("demo");
     expect(
-      screen.getByRole("heading", { level: 1, name: "Accounts Payable Overview" }),
+      await screen.findByRole("heading", { level: 1, name: "Accounts Payable Overview" }),
     ).toBeInTheDocument();
     await screen.findByText("Total Invoices");
   });
@@ -538,7 +542,7 @@ describe("Step 7.3 — Authentication Pages, Validation, Security & Session Flow
 
     renderAuthApp({ initialEntries: ["/login"] });
 
-    fireEvent.change(screen.getByLabelText("Work Email"), {
+    fireEvent.change(await screen.findByLabelText("Work Email"), {
       target: { value: "analyst@company.com" },
     });
     fireEvent.change(screen.getByLabelText("Password"), { target: { value: "ValidPass99" } });
@@ -575,7 +579,7 @@ describe("Step 7.3 — Authentication Pages, Validation, Security & Session Flow
 
     renderAuthApp({ initialEntries: ["/login"] });
 
-    fireEvent.change(screen.getByLabelText("Work Email"), {
+    fireEvent.change(await screen.findByLabelText("Work Email"), {
       target: { value: "analyst@company.com" },
     });
     fireEvent.change(screen.getByLabelText("Password"), { target: { value: "ValidPass99" } });
@@ -605,7 +609,7 @@ describe("Step 7.3 — Authentication Pages, Validation, Security & Session Flow
       vi.spyOn(authApi, "loginAccount").mockResolvedValueOnce(makeAuthBundle());
       const { unmount } = renderAuthApp({ initialEntries: [entry] });
 
-      fireEvent.change(screen.getByLabelText("Work Email"), {
+      fireEvent.change(await screen.findByLabelText("Work Email"), {
         target: { value: "analyst@company.com" },
       });
       fireEvent.change(screen.getByLabelText("Password"), { target: { value: "ValidPass99" } });

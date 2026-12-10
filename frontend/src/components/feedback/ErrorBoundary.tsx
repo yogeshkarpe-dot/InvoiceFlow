@@ -20,7 +20,7 @@ export class ErrorBoundary extends React.Component<
   }
 
   componentDidCatch(error: Error, errorInfo: React.ErrorInfo): void {
-    // Keep console error clean without surfacing sensitive internal traces in the DOM.
+    // Keep console clean in production without exposing stack details in the DOM.
     if (import.meta.env.DEV) {
       console.error("ErrorBoundary caught unexpected render error:", error, errorInfo);
     }
@@ -62,6 +62,85 @@ export class ErrorBoundary extends React.Component<
           </CardContent>
         </Card>
       </div>
+    );
+  }
+}
+
+export interface FeatureErrorBoundaryProps {
+  children: React.ReactNode;
+  title?: string;
+  message?: string;
+  errorCode?: string;
+  resetKey?: string | number | null;
+  fallbackAction?: React.ReactNode;
+}
+
+interface FeatureErrorBoundaryState {
+  hasError: boolean;
+  failedResetKey: string | number | null | undefined;
+}
+
+/**
+ * Scoped ErrorBoundary for route views, charts, and document viewers so isolated render
+ * or lazy chunk load failures degrade locally without tearing down the AppShell or user edits.
+ */
+export class FeatureErrorBoundary extends React.Component<
+  FeatureErrorBoundaryProps,
+  FeatureErrorBoundaryState
+> {
+  state: FeatureErrorBoundaryState = {
+    hasError: false,
+    failedResetKey: undefined,
+  };
+
+  static getDerivedStateFromError(): Partial<FeatureErrorBoundaryState> {
+    return { hasError: true };
+  }
+
+  static getDerivedStateFromProps(
+    props: FeatureErrorBoundaryProps,
+    state: FeatureErrorBoundaryState,
+  ): Partial<FeatureErrorBoundaryState> | null {
+    if (state.hasError && state.failedResetKey !== props.resetKey) {
+      return { hasError: false, failedResetKey: props.resetKey };
+    }
+    if (!state.hasError && state.failedResetKey !== props.resetKey) {
+      return { failedResetKey: props.resetKey };
+    }
+    return null;
+  }
+
+  componentDidCatch(error: Error, errorInfo: React.ErrorInfo): void {
+    if (import.meta.env.DEV) {
+      console.error("FeatureErrorBoundary caught isolated render error:", error, errorInfo);
+    }
+  }
+
+  render() {
+    if (!this.state.hasError) {
+      return this.props.children;
+    }
+
+    return (
+      <ErrorState
+        title={this.props.title ?? "Section temporarily unavailable"}
+        message={
+          this.props.message ??
+          "This view section encountered an error while rendering. You can retry without leaving your workspace."
+        }
+        errorCode={this.props.errorCode ?? "VIEW_RENDER_ERROR"}
+        onRetry={() => this.setState({ hasError: false, failedResetKey: this.props.resetKey })}
+        action={this.props.fallbackAction ?? (
+          <Button
+            type="button"
+            variant="outline"
+            title="Reload the application; unsaved edits will be lost"
+            onClick={() => window.location.reload()}
+          >
+            Reload Page
+          </Button>
+        )}
+      />
     );
   }
 }

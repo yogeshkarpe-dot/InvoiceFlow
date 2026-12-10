@@ -107,9 +107,9 @@ export function TopContextBar({
               </span>
             </nav>
           )}
-          <h1 className="truncate text-[15px] leading-[22px] font-semibold tracking-[-0.01em] text-text-primary">
+          <p className="truncate text-[15px] leading-[22px] font-semibold tracking-[-0.01em] text-text-primary">
             {headerMeta.title}
-          </h1>
+          </p>
         </div>
       </div>
 

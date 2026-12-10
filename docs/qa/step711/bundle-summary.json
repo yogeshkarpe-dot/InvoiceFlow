@@ -1,0 +1,188 @@
+{
+  "date": "2026-12-07T04:02:19.983Z",
+  "gzipMethod": "Node zlib.gzipSync defaults, individual files; build estimates differ slightly",
+  "totalBytes": 2986317,
+  "totalGzipBytes": 891332,
+  "chunks": [
+    {
+      "file": "alert-BOMl4IiX.js",
+      "bytes": 8527,
+      "gzipBytes": 3538
+    },
+    {
+      "file": "arrow-left-DOws-ZbH.js",
+      "bytes": 194,
+      "gzipBytes": 178
+    },
+    {
+      "file": "AuditEventCard-X3fOxcdd.js",
+      "bytes": 7798,
+      "gzipBytes": 2490
+    },
+    {
+      "file": "auditLog-CzoKjmF9.js",
+      "bytes": 5265,
+      "gzipBytes": 1936
+    },
+    {
+      "file": "AuditLogPage-DYQlnPQJ.js",
+      "bytes": 13842,
+      "gzipBytes": 4632
+    },
+    {
+      "file": "authValidation-B9VKXUYs.js",
+      "bytes": 3444,
+      "gzipBytes": 1327
+    },
+    {
+      "file": "BrandLogo-BIXcuOfp.js",
+      "bytes": 2560,
+      "gzipBytes": 984
+    },
+    {
+      "file": "button-DVReftI9.js",
+      "bytes": 5071,
+      "gzipBytes": 2129
+    },
+    {
+      "file": "chevron-up-DJGRW8Tw.js",
+      "bytes": 259,
+      "gzipBytes": 193
+    },
+    {
+      "file": "circle-331Men_m.js",
+      "bytes": 159,
+      "gzipBytes": 153
+    },
+    {
+      "file": "demoApi-BKBTNTxa.js",
+      "bytes": 3166,
+      "gzipBytes": 1301
+    },
+    {
+      "file": "demoSandboxInvoices-DfGt7uSB.js",
+      "bytes": 19126,
+      "gzipBytes": 5210
+    },
+    {
+      "file": "dist-B6CugeaK.js",
+      "bytes": 20802,
+      "gzipBytes": 7380
+    },
+    {
+      "file": "external-link-CPVm7UTq.js",
+      "bytes": 484,
+      "gzipBytes": 290
+    },
+    {
+      "file": "ForgotPasswordPage-iZrLfOpd.js",
+      "bytes": 4655,
+      "gzipBytes": 1913
+    },
+    {
+      "file": "index-CmDz6dTZ.js",
+      "bytes": 160339,
+      "gzipBytes": 48407
+    },
+    {
+      "file": "InvoiceReviewPage-Cil47DCU.js",
+      "bytes": 113382,
+      "gzipBytes": 27637
+    },
+    {
+      "file": "InvoicesPage-BCQu2BYP.js",
+      "bytes": 43132,
+      "gzipBytes": 11704
+    },
+    {
+      "file": "LoginPage-BQugVeeb.js",
+      "bytes": 4199,
+      "gzipBytes": 1755
+    },
+    {
+      "file": "NotFoundPage-CkEQthNe.js",
+      "bytes": 1322,
+      "gzipBytes": 720
+    },
+    {
+      "file": "password-input-CK26KBSe.js",
+      "bytes": 1507,
+      "gzipBytes": 808
+    },
+    {
+      "file": "PasswordRequirements-C4Tvvf2g.js",
+      "bytes": 1212,
+      "gzipBytes": 650
+    },
+    {
+      "file": "pdf-B6WRkujM.js",
+      "bytes": 444226,
+      "gzipBytes": 132442
+    },
+    {
+      "file": "pdf.worker.min-CIqJB0yW.mjs",
+      "bytes": 1271915,
+      "gzipBytes": 380093
+    },
+    {
+      "file": "pdf.worker.min-UqOn5EDC.js",
+      "bytes": 65,
+      "gzipBytes": 85
+    },
+    {
+      "file": "ProfileSettingsPage-CmicP4cO.js",
+      "bytes": 16823,
+      "gzipBytes": 5140
+    },
+    {
+      "file": "react-vendor-Chmak6LL.js",
+      "bytes": 272056,
+      "gzipBytes": 86033
+    },
+    {
+      "file": "RegisterPage-BMsKg1dp.js",
+      "bytes": 5901,
+      "gzipBytes": 2142
+    },
+    {
+      "file": "ResetPasswordPage-DLaOhe2w.js",
+      "bytes": 7275,
+      "gzipBytes": 2243
+    },
+    {
+      "file": "rolldown-runtime-BLXQ4ufn.js",
+      "bytes": 779,
+      "gzipBytes": 448
+    },
+    {
+      "file": "select-Dh19LD0t.js",
+      "bytes": 24821,
+      "gzipBytes": 8355
+    },
+    {
+      "file": "skeleton-Ck5knYQN.js",
+      "bytes": 3148,
+      "gzipBytes": 1410
+    },
+    {
+      "file": "SpendCharts-BGia2DNG.js",
+      "bytes": 443225,
+      "gzipBytes": 123947
+    },
+    {
+      "file": "UploadSampleModal-BjKravWK.js",
+      "bytes": 34072,
+      "gzipBytes": 9782
+    },
+    {
+      "file": "useInvoicesList-jKBgiYUA.js",
+      "bytes": 7981,
+      "gzipBytes": 2985
+    },
+    {
+      "file": "utils-C-P_nyly.js",
+      "bytes": 33585,
+      "gzipBytes": 10892
+    }
+  ]
+}

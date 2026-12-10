@@ -150,7 +150,7 @@ export function AuditEventCard({
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-text-muted">
+        <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-text-secondary">
           <span className="font-medium text-text-secondary">
             {event.actor_label} ({getAuditActorLabel(event.actor_type)})
           </span>

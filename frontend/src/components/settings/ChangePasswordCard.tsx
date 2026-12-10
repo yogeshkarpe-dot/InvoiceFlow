@@ -151,7 +151,7 @@ export function ChangePasswordCard({
   return (
     <Card className="w-full">
       <CardHeader className="pb-4">
-        <CardTitle className="text-[16px]">Change Password &amp; Session Security</CardTitle>
+        <CardTitle as="h2" className="text-[16px]">Change Password &amp; Session Security</CardTitle>
         <CardDescription>
           Rotate your Argon2id password and revoke previously issued refresh sessions.
         </CardDescription>

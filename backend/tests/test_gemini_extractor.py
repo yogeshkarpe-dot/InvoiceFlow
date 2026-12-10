@@ -25,6 +25,13 @@ def _sample_upload():
     )
 
 
+def test_default_model_and_environment_override(monkeypatch) -> None:
+    monkeypatch.delenv("GEMINI_MODEL", raising=False)
+    assert Settings(_env_file=None).GEMINI_MODEL == "gemini-3.5-flash-lite"
+    monkeypatch.setenv("GEMINI_MODEL", "configured-model-id")
+    assert Settings(_env_file=None).GEMINI_MODEL == "configured-model-id"
+
+
 class _StubModels:
     def __init__(self, behavior):
         self._behavior = behavior

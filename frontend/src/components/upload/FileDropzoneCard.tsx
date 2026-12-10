@@ -252,7 +252,7 @@ export function FileDropzoneCard({
           />
           <p>
             <span className="font-semibold">Privacy Guarantee:</span> Uploaded bytes stay in
-            memory strictly during Gemini 2.5 Flash extraction and are never stored in MVP.
+            memory strictly during Gemini extraction and are never stored in MVP.
           </p>
         </div>
 

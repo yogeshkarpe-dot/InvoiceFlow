@@ -96,7 +96,7 @@ export function UploadSampleModal({ open, onOpenChange }: UploadSampleModalProps
             </div>
             <DialogDescription>
               {mode === "user"
-                ? "Upload a single PDF, PNG, or JPEG invoice (max 5 MB, max 5 pages) for schema-locked Gemini 2.5 Flash extraction and deterministic accounting validation."
+                ? "Upload a single PDF, PNG, or JPEG invoice (max 5 MB, max 5 pages) for schema-locked Gemini extraction and deterministic accounting validation."
                 : "Inspect local file format validation or replay a synthetic demo invoice into your browser session without calling Google Gemini."}
             </DialogDescription>
           </div>

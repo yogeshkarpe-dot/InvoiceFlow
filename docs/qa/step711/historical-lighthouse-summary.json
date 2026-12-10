@@ -1,0 +1,520 @@
+[
+  {
+    "file": "base_audit_desktop.json",
+    "source": "Recovered Antigravity Lighthouse artifact; not rerun by Codex",
+    "date": "2026-12-07T02:34:47.417Z",
+    "lighthouse": "13.7.0",
+    "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "settings": {
+      "formFactor": "desktop",
+      "throttling": {
+        "rttMs": 40,
+        "throughputKbps": 10240,
+        "requestLatencyMs": 0,
+        "downloadThroughputKbps": 0,
+        "uploadThroughputKbps": 0,
+        "cpuSlowdownMultiplier": 1
+      },
+      "screenEmulation": {
+        "mobile": false,
+        "width": 1350,
+        "height": 940,
+        "deviceScaleFactor": 1,
+        "disabled": false
+      },
+      "throttlingMethod": "simulate"
+    },
+    "scores": {
+      "performance": 1,
+      "accessibility": 0.96,
+      "best-practices": 1
+    },
+    "fcp": 643.232,
+    "lcp": 643.232,
+    "cls": 0.008156063465298428,
+    "tbt": 16,
+    "scriptTransferBytes": 355353,
+    "scriptResourceBytes": 1251021
+  },
+  {
+    "file": "base_dash_desktop.json",
+    "source": "Recovered Antigravity Lighthouse artifact; not rerun by Codex",
+    "date": "2026-12-07T02:33:43.277Z",
+    "lighthouse": "13.7.0",
+    "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "settings": {
+      "formFactor": "desktop",
+      "throttling": {
+        "rttMs": 40,
+        "throughputKbps": 10240,
+        "requestLatencyMs": 0,
+        "downloadThroughputKbps": 0,
+        "uploadThroughputKbps": 0,
+        "cpuSlowdownMultiplier": 1
+      },
+      "screenEmulation": {
+        "mobile": false,
+        "width": 1350,
+        "height": 940,
+        "deviceScaleFactor": 1,
+        "disabled": false
+      },
+      "throttlingMethod": "simulate"
+    },
+    "scores": {
+      "performance": 1,
+      "accessibility": 0.95,
+      "best-practices": 1
+    },
+    "fcp": 288.9308,
+    "lcp": 288.9308,
+    "cls": 0.0012763400708921402,
+    "tbt": 48,
+    "scriptTransferBytes": 355353,
+    "scriptResourceBytes": 1251021
+  },
+  {
+    "file": "base_dash_mobile.json",
+    "source": "Recovered Antigravity Lighthouse artifact; not rerun by Codex",
+    "date": "2026-12-07T02:33:59.561Z",
+    "lighthouse": "13.7.0",
+    "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "settings": {
+      "formFactor": "mobile",
+      "throttling": {
+        "rttMs": 150,
+        "throughputKbps": 1638.4,
+        "requestLatencyMs": 562.5,
+        "downloadThroughputKbps": 1474.5600000000002,
+        "uploadThroughputKbps": 675,
+        "cpuSlowdownMultiplier": 4
+      },
+      "screenEmulation": {
+        "mobile": true,
+        "width": 412,
+        "height": 823,
+        "deviceScaleFactor": 1.75,
+        "disabled": false
+      },
+      "throttlingMethod": "simulate"
+    },
+    "scores": {
+      "performance": 0.82,
+      "accessibility": 0.95,
+      "best-practices": 1
+    },
+    "fcp": 1058.3971,
+    "lcp": 1058.3971,
+    "cls": 0.1431464051715586,
+    "tbt": 488,
+    "scriptTransferBytes": 355353,
+    "scriptResourceBytes": 1251021
+  },
+  {
+    "file": "base_invoices_desktop.json",
+    "source": "Recovered Antigravity Lighthouse artifact; not rerun by Codex",
+    "date": "2026-12-07T02:34:15.478Z",
+    "lighthouse": "13.7.0",
+    "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "settings": {
+      "formFactor": "desktop",
+      "throttling": {
+        "rttMs": 40,
+        "throughputKbps": 10240,
+        "requestLatencyMs": 0,
+        "downloadThroughputKbps": 0,
+        "uploadThroughputKbps": 0,
+        "cpuSlowdownMultiplier": 1
+      },
+      "screenEmulation": {
+        "mobile": false,
+        "width": 1350,
+        "height": 940,
+        "deviceScaleFactor": 1,
+        "disabled": false
+      },
+      "throttlingMethod": "simulate"
+    },
+    "scores": {
+      "performance": 1,
+      "accessibility": 0.96,
+      "best-practices": 1
+    },
+    "fcp": 655.7597000000001,
+    "lcp": 655.7597000000001,
+    "cls": 0.01292054024627953,
+    "tbt": 27,
+    "scriptTransferBytes": 355353,
+    "scriptResourceBytes": 1251021
+  },
+  {
+    "file": "base_login_desktop.json",
+    "source": "Recovered Antigravity Lighthouse artifact; not rerun by Codex",
+    "date": "2026-12-07T02:33:15.101Z",
+    "lighthouse": "13.7.0",
+    "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "settings": {
+      "formFactor": "desktop",
+      "throttling": {
+        "rttMs": 40,
+        "throughputKbps": 10240,
+        "requestLatencyMs": 0,
+        "downloadThroughputKbps": 0,
+        "uploadThroughputKbps": 0,
+        "cpuSlowdownMultiplier": 1
+      },
+      "screenEmulation": {
+        "mobile": false,
+        "width": 1350,
+        "height": 940,
+        "deviceScaleFactor": 1,
+        "disabled": false
+      },
+      "throttlingMethod": "simulate"
+    },
+    "scores": {
+      "performance": 1,
+      "accessibility": 0.95,
+      "best-practices": 1
+    },
+    "fcp": 295.9937,
+    "lcp": 295.9937,
+    "cls": 0.0021588279083851383,
+    "tbt": 0,
+    "scriptTransferBytes": 355353,
+    "scriptResourceBytes": 1251021
+  },
+  {
+    "file": "base_login_mobile.json",
+    "source": "Recovered Antigravity Lighthouse artifact; not rerun by Codex",
+    "date": "2026-12-07T02:33:28.460Z",
+    "lighthouse": "13.7.0",
+    "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "settings": {
+      "formFactor": "mobile",
+      "throttling": {
+        "rttMs": 150,
+        "throughputKbps": 1638.4,
+        "requestLatencyMs": 562.5,
+        "downloadThroughputKbps": 1474.5600000000002,
+        "uploadThroughputKbps": 675,
+        "cpuSlowdownMultiplier": 4
+      },
+      "screenEmulation": {
+        "mobile": true,
+        "width": 412,
+        "height": 823,
+        "deviceScaleFactor": 1.75,
+        "disabled": false
+      },
+      "throttlingMethod": "simulate"
+    },
+    "scores": {
+      "performance": 1,
+      "accessibility": 0.95,
+      "best-practices": 1
+    },
+    "fcp": 1060.7749,
+    "lcp": 1060.7749,
+    "cls": 0.0010184223073062527,
+    "tbt": 18.5,
+    "scriptTransferBytes": 355353,
+    "scriptResourceBytes": 1251021
+  },
+  {
+    "file": "base_review_desktop.json",
+    "source": "Recovered Antigravity Lighthouse artifact; not rerun by Codex",
+    "date": "2026-12-07T02:34:31.373Z",
+    "lighthouse": "13.7.0",
+    "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "settings": {
+      "formFactor": "desktop",
+      "throttling": {
+        "rttMs": 40,
+        "throughputKbps": 10240,
+        "requestLatencyMs": 0,
+        "downloadThroughputKbps": 0,
+        "uploadThroughputKbps": 0,
+        "cpuSlowdownMultiplier": 1
+      },
+      "screenEmulation": {
+        "mobile": false,
+        "width": 1350,
+        "height": 940,
+        "deviceScaleFactor": 1,
+        "disabled": false
+      },
+      "throttlingMethod": "simulate"
+    },
+    "scores": {
+      "performance": 0.98,
+      "accessibility": 0.95,
+      "best-practices": 1
+    },
+    "fcp": 290.2274,
+    "lcp": 962.3411,
+    "cls": 0.05246088635917988,
+    "tbt": 0,
+    "scriptTransferBytes": 488957,
+    "scriptResourceBytes": 2967227
+  },
+  {
+    "file": "opt_audit_desktop.json",
+    "source": "Recovered Antigravity Lighthouse artifact; not rerun by Codex",
+    "date": "2026-12-07T03:00:58.797Z",
+    "lighthouse": "13.7.0",
+    "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "settings": {
+      "formFactor": "desktop",
+      "throttling": {
+        "rttMs": 40,
+        "throughputKbps": 10240,
+        "requestLatencyMs": 0,
+        "downloadThroughputKbps": 0,
+        "uploadThroughputKbps": 0,
+        "cpuSlowdownMultiplier": 1
+      },
+      "screenEmulation": {
+        "mobile": false,
+        "width": 1350,
+        "height": 940,
+        "deviceScaleFactor": 1,
+        "disabled": false
+      },
+      "throttlingMethod": "simulate"
+    },
+    "scores": {
+      "performance": 1,
+      "accessibility": 1,
+      "best-practices": 1
+    },
+    "fcp": 206.97109999999998,
+    "lcp": 793.9422,
+    "cls": 0.007798126217221833,
+    "tbt": 0,
+    "scriptTransferBytes": 189723,
+    "scriptResourceBytes": 576966
+  },
+  {
+    "file": "opt_dash_desktop.json",
+    "source": "Recovered Antigravity Lighthouse artifact; not rerun by Codex",
+    "date": "2026-12-07T03:00:02.831Z",
+    "lighthouse": "13.7.0",
+    "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "settings": {
+      "formFactor": "desktop",
+      "throttling": {
+        "rttMs": 40,
+        "throughputKbps": 10240,
+        "requestLatencyMs": 0,
+        "downloadThroughputKbps": 0,
+        "uploadThroughputKbps": 0,
+        "cpuSlowdownMultiplier": 1
+      },
+      "screenEmulation": {
+        "mobile": false,
+        "width": 1350,
+        "height": 940,
+        "deviceScaleFactor": 1,
+        "disabled": false
+      },
+      "throttlingMethod": "simulate"
+    },
+    "scores": {
+      "performance": 1,
+      "accessibility": 1,
+      "best-practices": 1
+    },
+    "fcp": 208.7126,
+    "lcp": 208.7126,
+    "cls": 0.003443732432161806,
+    "tbt": 3,
+    "scriptTransferBytes": 289078,
+    "scriptResourceBytes": 949080
+  },
+  {
+    "file": "opt_dash_mobile.json",
+    "source": "Recovered Antigravity Lighthouse artifact; not rerun by Codex",
+    "date": "2026-12-07T03:00:17.300Z",
+    "lighthouse": "13.7.0",
+    "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "settings": {
+      "formFactor": "mobile",
+      "throttling": {
+        "rttMs": 150,
+        "throughputKbps": 1638.4,
+        "requestLatencyMs": 562.5,
+        "downloadThroughputKbps": 1474.5600000000002,
+        "uploadThroughputKbps": 675,
+        "cpuSlowdownMultiplier": 4
+      },
+      "screenEmulation": {
+        "mobile": true,
+        "width": 412,
+        "height": 823,
+        "deviceScaleFactor": 1.75,
+        "disabled": false
+      },
+      "throttlingMethod": "simulate"
+    },
+    "scores": {
+      "performance": 0.96,
+      "accessibility": 1,
+      "best-practices": 1
+    },
+    "fcp": 759.3123,
+    "lcp": 759.3123,
+    "cls": 0.002502167901992015,
+    "tbt": 217.5,
+    "scriptTransferBytes": 289078,
+    "scriptResourceBytes": 949080
+  },
+  {
+    "file": "opt_invoices_desktop.json",
+    "source": "Recovered Antigravity Lighthouse artifact; not rerun by Codex",
+    "date": "2026-12-07T03:00:30.882Z",
+    "lighthouse": "13.7.0",
+    "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "settings": {
+      "formFactor": "desktop",
+      "throttling": {
+        "rttMs": 40,
+        "throughputKbps": 10240,
+        "requestLatencyMs": 0,
+        "downloadThroughputKbps": 0,
+        "uploadThroughputKbps": 0,
+        "cpuSlowdownMultiplier": 1
+      },
+      "screenEmulation": {
+        "mobile": false,
+        "width": 1350,
+        "height": 940,
+        "deviceScaleFactor": 1,
+        "disabled": false
+      },
+      "throttlingMethod": "simulate"
+    },
+    "scores": {
+      "performance": 1,
+      "accessibility": 1,
+      "best-practices": 1
+    },
+    "fcp": 208.30259999999998,
+    "lcp": 767.6052,
+    "cls": 0.011987523530426838,
+    "tbt": 0,
+    "scriptTransferBytes": 195789,
+    "scriptResourceBytes": 601658
+  },
+  {
+    "file": "opt_login_desktop.json",
+    "source": "Recovered Antigravity Lighthouse artifact; not rerun by Codex",
+    "date": "2026-12-07T02:59:34.252Z",
+    "lighthouse": "13.7.0",
+    "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "settings": {
+      "formFactor": "desktop",
+      "throttling": {
+        "rttMs": 40,
+        "throughputKbps": 10240,
+        "requestLatencyMs": 0,
+        "downloadThroughputKbps": 0,
+        "uploadThroughputKbps": 0,
+        "cpuSlowdownMultiplier": 1
+      },
+      "screenEmulation": {
+        "mobile": false,
+        "width": 1350,
+        "height": 940,
+        "deviceScaleFactor": 1,
+        "disabled": false
+      },
+      "throttlingMethod": "simulate"
+    },
+    "scores": {
+      "performance": 1,
+      "accessibility": 1,
+      "best-practices": 1
+    },
+    "fcp": 209.6393,
+    "lcp": 209.6393,
+    "cls": 0.012779873916469663,
+    "tbt": 0,
+    "scriptTransferBytes": 169665,
+    "scriptResourceBytes": 515005
+  },
+  {
+    "file": "opt_login_mobile.json",
+    "source": "Recovered Antigravity Lighthouse artifact; not rerun by Codex",
+    "date": "2026-12-07T02:59:48.632Z",
+    "lighthouse": "13.7.0",
+    "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "settings": {
+      "formFactor": "mobile",
+      "throttling": {
+        "rttMs": 150,
+        "throughputKbps": 1638.4,
+        "requestLatencyMs": 562.5,
+        "downloadThroughputKbps": 1474.5600000000002,
+        "uploadThroughputKbps": 675,
+        "cpuSlowdownMultiplier": 4
+      },
+      "screenEmulation": {
+        "mobile": true,
+        "width": 412,
+        "height": 823,
+        "deviceScaleFactor": 1.75,
+        "disabled": false
+      },
+      "throttlingMethod": "simulate"
+    },
+    "scores": {
+      "performance": 0.99,
+      "accessibility": 1,
+      "best-practices": 1
+    },
+    "fcp": 760.0838000000001,
+    "lcp": 760.0838000000001,
+    "cls": 0.04705031574031648,
+    "tbt": 87,
+    "scriptTransferBytes": 169665,
+    "scriptResourceBytes": 515005
+  },
+  {
+    "file": "opt_review_desktop.json",
+    "source": "Recovered Antigravity Lighthouse artifact; not rerun by Codex",
+    "date": "2026-12-07T03:00:44.971Z",
+    "lighthouse": "13.7.0",
+    "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "settings": {
+      "formFactor": "desktop",
+      "throttling": {
+        "rttMs": 40,
+        "throughputKbps": 10240,
+        "requestLatencyMs": 0,
+        "downloadThroughputKbps": 0,
+        "uploadThroughputKbps": 0,
+        "cpuSlowdownMultiplier": 1
+      },
+      "screenEmulation": {
+        "mobile": false,
+        "width": 1350,
+        "height": 940,
+        "deviceScaleFactor": 1,
+        "disabled": false
+      },
+      "throttlingMethod": "simulate"
+    },
+    "scores": {
+      "performance": 0.99,
+      "accessibility": 1,
+      "best-practices": 1
+    },
+    "fcp": 208.4885,
+    "lcp": 929.9769999999999,
+    "cls": 0.05285927492274396,
+    "tbt": 0,
+    "scriptTransferBytes": 343968,
+    "scriptResourceBytes": 2379716
+  }
+]

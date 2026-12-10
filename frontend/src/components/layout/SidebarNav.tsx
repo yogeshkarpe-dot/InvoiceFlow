@@ -203,7 +203,7 @@ export function SidebarNav({
         {import.meta.env.DEV && (
           <div className="space-y-1 border-t border-border-default pt-4">
             {!showCollapsed && (
-              <p className="px-3 pb-1 text-[11px] leading-[16px] font-medium tracking-[0.04em] text-text-muted uppercase">
+              <p className="px-3 pb-1 text-[11px] leading-[16px] font-medium tracking-[0.04em] text-text-secondary uppercase">
                 Developer
               </p>
             )}

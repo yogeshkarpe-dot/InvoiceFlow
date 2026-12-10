@@ -30,7 +30,7 @@ interface PdfLoadingTaskLike {
   destroy?: () => Promise<void> | void;
 }
 
-export function PdfCanvasRenderer({
+export const PdfCanvasRenderer = React.memo(function PdfCanvasRenderer({
   fileOrBlob,
   currentPage,
   zoomMode,
@@ -229,4 +229,4 @@ export function PdfCanvasRenderer({
       />
     </div>
   );
-}
+});

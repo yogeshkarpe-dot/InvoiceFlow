@@ -186,9 +186,9 @@ export function ProfileSettingsPage() {
       <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <h2 className="text-[20px] leading-[28px] font-semibold tracking-[-0.02em] text-text-primary sm:text-[22px] sm:leading-[30px]">
+            <h1 className="text-[20px] leading-[28px] font-semibold tracking-[-0.02em] text-text-primary sm:text-[22px] sm:leading-[30px]">
               Account Profile &amp; Security
-            </h2>
+            </h1>
             <Badge variant="info">Private Workspace</Badge>
           </div>
           <p className="mt-1 text-[13px] leading-[18px] text-text-secondary">

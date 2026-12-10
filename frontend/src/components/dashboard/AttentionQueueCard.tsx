@@ -67,7 +67,7 @@ export function AttentionQueueCard({
   return (
     <Card>
       <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 pb-3">
-        <CardTitle>
+        <CardTitle as="h2">
           Needs Attention Queue ({needsReviewCount} Pending Review)
         </CardTitle>
         <Button asChild variant="ghost" size="sm" className="text-text-secondary hover:text-text-primary">

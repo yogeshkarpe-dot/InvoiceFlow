@@ -24,6 +24,9 @@ coverage/
 *.local
 
 # Logs & OS artifacts
+.integration/
+test-results/
+playwright-report/
 *.log
 .DS_Store
 Thumbs.db

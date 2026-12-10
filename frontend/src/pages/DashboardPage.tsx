@@ -5,19 +5,28 @@ import { AttentionQueueCard } from "@/components/dashboard/AttentionQueueCard";
 import { DashboardDateFilterBar } from "@/components/dashboard/DashboardDateFilterBar";
 import {
   ColdStartWakeNotice,
+  DashboardChartsSkeleton,
   DashboardEmptyState,
   DashboardSkeleton,
 } from "@/components/dashboard/DashboardStates";
 import { KpiCardsGrid } from "@/components/dashboard/KpiCard";
 import { RecentInvoicesCard } from "@/components/dashboard/RecentInvoicesCard";
-import { SpendCharts } from "@/components/dashboard/SpendCharts";
+import { FeatureErrorBoundary } from "@/components/feedback/ErrorBoundary";
 import { useShellHeader } from "@/components/layout/shell-context";
 import { Badge } from "@/components/ui/badge";
 import { ErrorState } from "@/components/ui/error-state";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/contexts/auth-context";
 import { useDashboardData } from "@/hooks/useDashboardData";
 import { ApiClientError } from "@/lib/api";
 import { validateDateRange } from "@/lib/demoSandboxDashboard";
+import { lazyWithRetry } from "@/lib/lazyImport";
+
+const LazySpendCharts = lazyWithRetry(() =>
+  import("@/components/dashboard/SpendCharts").then((mod) => ({
+    default: mod.SpendCharts,
+  })),
+);
 
 function sanitizeUrlCurrency(raw: string | null): string | undefined {
   if (!raw) return undefined;
@@ -115,8 +124,8 @@ export function DashboardPage() {
       {/* Page Intro Header */}
       <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div className="space-y-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-[22px] leading-[30px] font-semibold tracking-[-0.02em] text-text-primary sm:text-[24px] sm:leading-[32px]">
+          <div className="flex flex-col items-start gap-1.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-2">
+            <h1 className="text-[21px] leading-[28px] font-semibold tracking-[-0.02em] text-text-primary sm:text-[24px] sm:leading-[32px]">
               Accounts Payable Overview
             </h1>
             {mode === "demo" && (
@@ -132,11 +141,15 @@ export function DashboardPage() {
           </p>
         </div>
 
-        {avgConfidenceLabel && (
-          <Badge variant="secondary" className="font-mono-tabular w-fit shrink-0">
-            Avg AI Confidence: {avgConfidenceLabel}
-          </Badge>
-        )}
+        <div className="min-h-[24px] shrink-0">
+          {isLoading ? (
+            <Skeleton className="h-[22px] w-36 rounded-full" />
+          ) : avgConfidenceLabel ? (
+            <Badge variant="secondary" className="font-mono-tabular w-fit shrink-0">
+              Avg AI Confidence: {avgConfidenceLabel}
+            </Badge>
+          ) : null}
+        </div>
       </div>
 
       {/* Filter Toolbar (always interactive outside cold initial load) */}
@@ -166,7 +179,12 @@ export function DashboardPage() {
         <DashboardSkeleton />
       ) : summary ? (
         <>
-          <KpiCardsGrid summary={summary} />
+          <section aria-labelledby="dashboard-kpis-heading">
+            <h2 id="dashboard-kpis-heading" className="sr-only">
+              Key Performance Metrics
+            </h2>
+            <KpiCardsGrid summary={summary} />
+          </section>
 
           {summary.kpis.total_invoices === 0 && (
             <DashboardEmptyState
@@ -177,13 +195,22 @@ export function DashboardPage() {
             />
           )}
 
-          <SpendCharts
-            activeCurrency={summary.active_currency}
-            monthlySpend={summary.monthly_spend}
-            topVendors={summary.top_vendors}
-            statusBreakdown={summary.status_breakdown}
-            totalInvoices={summary.kpis.total_invoices}
-          />
+          <FeatureErrorBoundary
+            title="Financial visualizations unavailable"
+            message="Charts could not be rendered right now. Core KPI totals and invoice queues remain unaffected."
+            errorCode="CHART_RENDER_ERROR"
+            resetKey={`${summary.active_currency}:${activeDateFrom}:${activeDateTo}`}
+          >
+            <React.Suspense fallback={<DashboardChartsSkeleton />}>
+              <LazySpendCharts
+                activeCurrency={summary.active_currency}
+                monthlySpend={summary.monthly_spend}
+                topVendors={summary.top_vendors}
+                statusBreakdown={summary.status_breakdown}
+                totalInvoices={summary.kpis.total_invoices}
+              />
+            </React.Suspense>
+          </FeatureErrorBoundary>
 
           <AttentionQueueCard
             items={summary.attention_invoices}

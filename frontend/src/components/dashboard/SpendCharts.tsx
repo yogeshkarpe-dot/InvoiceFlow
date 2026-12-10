@@ -1,3 +1,4 @@
+import * as React from "react";
 import { BarChart3, Building2, PieChart as PieChartIcon } from "lucide-react";
 import {
   Bar,
@@ -79,7 +80,7 @@ function MonthlySpendTooltip({
   }
   const item = payload[0].payload;
   return (
-    <div className="rounded-[var(--radius-sm)] border border-border-default bg-bg-surface px-3 py-2 shadow-[var(--shadow-floating)]">
+    <div className="rounded-[var(--radius-sm)] border border-border-default bg-bg-surface px-3 py-2 shadow-[var(--shadow-card)]">
       <p className="text-[12px] font-semibold text-text-primary">{item.month}</p>
       <p className="font-mono-tabular mt-0.5 text-[13px] font-semibold text-brand-primary">
         {formatCurrency(item.approvedAmount, currency)}
@@ -103,7 +104,7 @@ function StatusTooltip({
   }
   const item = payload[0].payload;
   return (
-    <div className="rounded-[var(--radius-sm)] border border-border-default bg-bg-surface px-3 py-2 shadow-[var(--shadow-floating)]">
+    <div className="rounded-[var(--radius-sm)] border border-border-default bg-bg-surface px-3 py-2 shadow-[var(--shadow-card)]">
       <p className="text-[12px] font-semibold text-text-primary">{item.label}</p>
       <p className="font-mono-tabular mt-0.5 text-[13px] font-semibold text-text-primary">
         {item.count} ({item.percentage}%)
@@ -135,58 +136,78 @@ export interface SpendChartsProps {
   totalInvoices: number;
 }
 
-export function SpendCharts({
+export const SpendCharts = React.memo(function SpendCharts({
   activeCurrency,
   monthlySpend,
   topVendors,
   statusBreakdown,
   totalInvoices,
 }: SpendChartsProps) {
-  const maxMonthlyNumeric = monthlySpend.reduce((maxVal, item) => {
-    const val = toNumericChartValue(item.approved_amount);
-    return val > maxVal ? val : maxVal;
-  }, 0);
+  const maxMonthlyNumeric = React.useMemo(
+    () =>
+      monthlySpend.reduce((maxVal, item) => {
+        const val = toNumericChartValue(item.approved_amount);
+        return val > maxVal ? val : maxVal;
+      }, 0),
+    [monthlySpend],
+  );
 
-  const monthlyData: MonthlyChartDatum[] = monthlySpend.map((item) => {
-    const num = toNumericChartValue(item.approved_amount);
-    return {
-      month: item.month,
-      shortLabel: formatMonthShort(item.month),
-      approvedAmount: item.approved_amount,
-      invoiceCount: item.invoice_count,
-      numericAmount: num,
-      isPeak: maxMonthlyNumeric > 0 && num === maxMonthlyNumeric,
-    };
-  });
+  const monthlyData: MonthlyChartDatum[] = React.useMemo(
+    () =>
+      monthlySpend.map((item) => {
+        const num = toNumericChartValue(item.approved_amount);
+        return {
+          month: item.month,
+          shortLabel: formatMonthShort(item.month),
+          approvedAmount: item.approved_amount,
+          invoiceCount: item.invoice_count,
+          numericAmount: num,
+          isPeak: maxMonthlyNumeric > 0 && num === maxMonthlyNumeric,
+        };
+      }),
+    [maxMonthlyNumeric, monthlySpend],
+  );
 
-  const maxVendorNumeric = topVendors.reduce((maxVal, item) => {
-    const val = toNumericChartValue(item.approved_amount);
-    return val > maxVal ? val : maxVal;
-  }, 0);
+  const maxVendorNumeric = React.useMemo(
+    () =>
+      topVendors.reduce((maxVal, item) => {
+        const val = toNumericChartValue(item.approved_amount);
+        return val > maxVal ? val : maxVal;
+      }, 0),
+    [topVendors],
+  );
 
-  const vendorData: VendorChartDatum[] = topVendors.map((v) => ({
-    vendorName: v.vendor_name,
-    approvedAmount: v.approved_amount,
-    invoiceCount: v.invoice_count,
-    numericAmount: toNumericChartValue(v.approved_amount),
-  }));
+  const vendorData: VendorChartDatum[] = React.useMemo(
+    () =>
+      topVendors.map((v) => ({
+        vendorName: v.vendor_name,
+        approvedAmount: v.approved_amount,
+        invoiceCount: v.invoice_count,
+        numericAmount: toNumericChartValue(v.approved_amount),
+      })),
+    [topVendors],
+  );
 
-  const statusData: StatusChartDatum[] = statusBreakdown
-    .filter((item) => item.count > 0)
-    .map((item) => {
-      const style = STATUS_STYLE_MAP[item.status] ?? {
-        label: item.status,
-        color: "#64748B",
-      };
-      const pct = totalInvoices > 0 ? Math.round((item.count / totalInvoices) * 100) : 0;
-      return {
-        status: item.status,
-        label: style.label,
-        count: item.count,
-        color: style.color,
-        percentage: pct,
-      };
-    });
+  const statusData: StatusChartDatum[] = React.useMemo(
+    () =>
+      statusBreakdown
+        .filter((item) => item.count > 0)
+        .map((item) => {
+          const style = STATUS_STYLE_MAP[item.status] ?? {
+            label: item.status,
+            color: "#64748B",
+          };
+          const pct = totalInvoices > 0 ? Math.round((item.count / totalInvoices) * 100) : 0;
+          return {
+            status: item.status,
+            label: style.label,
+            count: item.count,
+            color: style.color,
+            percentage: pct,
+          };
+        }),
+    [statusBreakdown, totalInvoices],
+  );
 
   return (
     <section
@@ -196,7 +217,7 @@ export function SpendCharts({
       {/* 1. Monthly Approved Spend Trend */}
       <Card className="flex flex-col xl:col-span-5">
         <CardHeader className="pb-2">
-          <CardTitle>Monthly Approved Spend ({activeCurrency})</CardTitle>
+          <CardTitle as="h2">Monthly Approved Spend ({activeCurrency})</CardTitle>
         </CardHeader>
         <CardContent className="flex-1">
           {monthlyData.length === 0 ? (
@@ -271,7 +292,7 @@ export function SpendCharts({
       {/* 2. Top Vendors by Approved Volume */}
       <Card className="flex flex-col xl:col-span-4">
         <CardHeader className="pb-2">
-          <CardTitle>Top Vendors by Volume ({activeCurrency})</CardTitle>
+          <CardTitle as="h2">Top Vendors by Volume ({activeCurrency})</CardTitle>
         </CardHeader>
         <CardContent className="flex flex-1 flex-col justify-between gap-2">
           {vendorData.length === 0 ? (
@@ -327,7 +348,7 @@ export function SpendCharts({
       {/* 3. Invoice Status Distribution */}
       <Card className="flex flex-col md:col-span-2 xl:col-span-3">
         <CardHeader className="pb-2">
-          <CardTitle>Status Distribution</CardTitle>
+          <CardTitle as="h2">Status Distribution</CardTitle>
         </CardHeader>
         <CardContent className="flex flex-1 flex-col justify-between gap-2">
           {statusData.length === 0 ? (
@@ -399,4 +420,4 @@ export function SpendCharts({
       </Card>
     </section>
   );
-}
+});

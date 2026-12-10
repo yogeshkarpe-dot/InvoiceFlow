@@ -226,8 +226,10 @@ describe("Step 7.5 — Invoice History & Management (S-02 / R-03)", () => {
     );
     const reviewLinks = screen.getAllByRole("link", { name: /^Review$/i });
     fireEvent.click(reviewLinks[0]);
-    expect(screen.getByTestId("inv-path")).toHaveTextContent("/invoices/inv-apex-884");
-    expect(screen.getByLabelText("Loading invoice workbench")).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByTestId("inv-path")).toHaveTextContent("/invoices/inv-apex-884");
+    });
+    expect(await screen.findByLabelText("Loading invoice workbench")).toBeInTheDocument();
   });
 
   it("2 & 3. debounces search input, avoids one request per keystroke, resets page, and clears search", async () => {

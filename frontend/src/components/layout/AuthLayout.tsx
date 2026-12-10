@@ -1,9 +1,11 @@
+import * as React from "react";
 import { Link, Outlet, useLocation } from "react-router-dom";
 import { ArrowRight, Check } from "lucide-react";
 
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Spinner } from "@/components/ui/spinner";
 import { sanitizeNextPath } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 
@@ -28,7 +30,7 @@ export function AuthLayout() {
         <div className="flex flex-col items-center gap-2 lg:hidden">
           <Link
             to="/"
-            aria-label="Return to Public Demo"
+            aria-label="InvoiceFlow AI — Return to Public Demo"
             className="rounded-[var(--radius-sm)] focus-visible:outline-none focus-visible:shadow-[var(--shadow-focus-cobalt)]"
           >
             <BrandLogo variant="auth" theme="light" />
@@ -39,7 +41,7 @@ export function AuthLayout() {
         <div className="hidden max-w-[390px] flex-col items-start gap-5 lg:flex">
           <Link
             to="/"
-            aria-label="Return to Public Demo"
+            aria-label="InvoiceFlow AI — Return to Public Demo"
             className="rounded-[var(--radius-sm)] focus-visible:outline-none focus-visible:shadow-[var(--shadow-focus-cobalt)]"
           >
             <BrandLogo variant="auth" theme="light" />
@@ -114,7 +116,19 @@ export function AuthLayout() {
             </nav>
           )}
 
-          <Outlet />
+          <React.Suspense
+            fallback={
+              <div
+                role="status"
+                aria-label="Loading authentication screen"
+                className="flex min-h-[320px] items-center justify-center rounded-[var(--radius-md)] border border-border-default bg-bg-surface"
+              >
+                <Spinner size="lg" label="Loading authentication screen" />
+              </div>
+            }
+          >
+            <Outlet />
+          </React.Suspense>
 
           <div className="mt-4 lg:hidden">
             <Card variant="advisory" className="p-3.5 text-center">

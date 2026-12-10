@@ -104,7 +104,9 @@ describe("WorkspaceShellLayout, navigation, AccountUserMenu, and mobile drawer",
     // Navigate to Invoices via sidebar
     fireEvent.click(within(sidebar).getByRole("link", { name: "Invoices" }));
     expect(screen.getByText("Invoices Page Body")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Invoice History & Ledger Queue" })).toBeInTheDocument();
+    expect(
+      within(screen.getByRole("banner")).getByText("Invoice History & Ledger Queue"),
+    ).toBeInTheDocument();
     expect(within(sidebar).getByRole("link", { name: "Invoices" })).toHaveAttribute(
       "aria-current",
       "page",
@@ -128,7 +130,7 @@ describe("WorkspaceShellLayout, navigation, AccountUserMenu, and mobile drawer",
     // Open S-03 Upload & Sample Modal cleanly
     vi.spyOn(demoApi, "listDemoSamples").mockResolvedValueOnce({ items: [] });
     fireEvent.click(screen.getByRole("button", { name: "+ Upload / Try Sample" }));
-    expect(screen.getByRole("dialog")).toHaveTextContent(
+    expect(await screen.findByRole("dialog")).toHaveTextContent(
       "Process Invoice — AI Structured Extraction",
     );
     await waitFor(() => {
@@ -158,17 +160,17 @@ describe("WorkspaceShellLayout, navigation, AccountUserMenu, and mobile drawer",
     expect(screen.queryByRole("button", { name: "Reset Demo" })).not.toBeInTheDocument();
 
     // Open AccountUserMenu dropdown and go to Profile & Security
-    const menuTrigger = screen.getByRole("button", { name: "Account menu for Elena Rostova" });
+    const menuTrigger = screen.getByRole("button", { name: "Account menu for ER Elena Rostova" });
     fireEvent.keyDown(menuTrigger, { key: "Enter" });
     fireEvent.click(screen.getByRole("menuitem", { name: /Profile & Security/i }));
 
     expect(screen.getByText("Profile Settings Body")).toBeInTheDocument();
     expect(
-      screen.getByRole("heading", { name: "Account Profile & Security" }),
+      within(screen.getByRole("banner")).getByText("Account Profile & Security"),
     ).toBeInTheDocument();
 
     // Sign out from protected route -> clears user cache & redirects via RequireAuth to /login
-    fireEvent.keyDown(screen.getByRole("button", { name: "Account menu for Elena Rostova" }), {
+    fireEvent.keyDown(screen.getByRole("button", { name: "Account menu for ER Elena Rostova" }), {
       key: "Enter",
     });
     fireEvent.click(screen.getByRole("menuitem", { name: /Sign Out \(Return to Demo\)/i }));
@@ -196,7 +198,7 @@ describe("WorkspaceShellLayout, navigation, AccountUserMenu, and mobile drawer",
       expect(within(screen.getByRole("banner")).getByText("Private Workspace")).toBeInTheDocument();
     });
 
-    fireEvent.keyDown(screen.getByRole("button", { name: "Account menu for Elena Rostova" }), {
+    fireEvent.keyDown(screen.getByRole("button", { name: "Account menu for ER Elena Rostova" }), {
       key: "Enter",
     });
     fireEvent.click(screen.getByRole("menuitem", { name: /Sign Out All Devices/i }));
@@ -240,13 +242,13 @@ describe("WorkspaceShellLayout, navigation, AccountUserMenu, and mobile drawer",
 
     renderShell(["/invoices/slot-test"]);
 
-    expect(screen.getByRole("heading", { name: "Custom Slot View" })).toBeInTheDocument();
+    expect(within(screen.getByRole("banner")).getByText("Custom Slot View")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Injected Header CTA" })).toBeInTheDocument();
 
     const sidebar = screen.getByRole("complementary", { name: "Workspace navigation" });
     fireEvent.click(within(sidebar).getByRole("link", { name: "Dashboard" }));
 
     expect(screen.queryByRole("button", { name: "Injected Header CTA" })).not.toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Executive Dashboard" })).toBeInTheDocument();
+    expect(within(screen.getByRole("banner")).getByText("Executive Dashboard")).toBeInTheDocument();
   });
 });

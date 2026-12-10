@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
 
+import { FeatureErrorBoundary } from "@/components/feedback/ErrorBoundary";
 import { useShellHeader } from "@/components/layout/shell-context";
 import {
   InvoiceAuditAndJsonTabs,
@@ -347,6 +348,10 @@ export function InvoiceReviewPage() {
   }
 
   const effectiveCurrency = draft.currency.trim().toUpperCase() || invoice.currency;
+  const vendorLabel = invoice.vendor_name_extracted ?? invoice.vendor?.name ?? null;
+  const workbenchHeading = invoice.invoice_number
+    ? `${invoice.invoice_number}${vendorLabel ? ` — ${vendorLabel}` : ""}`
+    : "Invoice Review Workbench";
 
   return (
     <div className="space-y-4" data-testid="invoice-review-workbench">
@@ -374,6 +379,11 @@ export function InvoiceReviewPage() {
           </span>
         </div>
       </div>
+
+      {/* Single semantic <h1> inside <main> (visible on tablet/mobile; visually unified with top bar on desktop) */}
+      <h1 className="text-[18px] leading-[24px] font-semibold tracking-[-0.015em] text-text-primary lg:sr-only">
+        {workbenchHeading}
+      </h1>
 
       {/* Direction 3 Warm Advisory 3-Step Header */}
       <ReviewStepHeader
@@ -421,17 +431,24 @@ export function InvoiceReviewPage() {
             </Button>
           </div>
           {tabletDocExpanded && (
-            <InvoiceDocumentViewer
-              invoice={invoice}
-              mode={review.mode}
-              docState={docState}
-            />
+            <FeatureErrorBoundary
+              title="Document preview unavailable"
+              message="The source preview encountered a rendering error. Form fields and review decisions remain usable."
+              errorCode="DOCUMENT_VIEWER_ERROR"
+              resetKey={invoice.id}
+            >
+              <InvoiceDocumentViewer
+                invoice={invoice}
+                mode={review.mode}
+                docState={docState}
+              />
+            </FeatureErrorBoundary>
           )}
         </Card>
       </div>
 
       {/* Mobile (< 768px) Top Segmented Mode Tabs (Figma R-02: Fields & Math | Document | Audit | JSON) */}
-      <div className="md:hidden">
+      <div className="lg:hidden">
         <div
           role="tablist"
           aria-label="Mobile review view switcher"
@@ -472,26 +489,41 @@ export function InvoiceReviewPage() {
       {/* Main Split-Screen Desktop Workbench (12 cols: 6 Left Document / 6 Right Review Form) */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-start">
         {/* Left Pane: Desktop always visible & sticky; Mobile visible when Document tab active */}
-        <div
+        <section
+          aria-labelledby="workbench-doc-heading"
           className={cn(
             "lg:col-span-6 lg:block lg:sticky lg:top-[68px] lg:self-start",
-            mobileView === "document" ? "block md:hidden" : "hidden",
+            mobileView === "document" ? "block lg:hidden" : "hidden",
           )}
         >
-          <InvoiceDocumentViewer
-            invoice={invoice}
-            mode={review.mode}
-            docState={docState}
-          />
-        </div>
+          <h2 id="workbench-doc-heading" className="sr-only">
+            Source Document Preview
+          </h2>
+          <FeatureErrorBoundary
+            title="Document preview unavailable"
+            message="The source preview encountered a rendering error. Form fields and review decisions remain usable."
+            errorCode="DOCUMENT_VIEWER_ERROR"
+            resetKey={invoice.id}
+          >
+            <InvoiceDocumentViewer
+              invoice={invoice}
+              mode={review.mode}
+              docState={docState}
+            />
+          </FeatureErrorBoundary>
+        </section>
 
         {/* Right Pane: Workbench Form, Validation Alerts, Line Items & Action Footer */}
-        <div
+        <section
+          aria-labelledby="workbench-fields-heading"
           className={cn(
             "lg:col-span-6",
-            mobileView === "document" ? "hidden md:block" : "block",
+            mobileView === "document" ? "hidden lg:block" : "block",
           )}
         >
+          <h2 id="workbench-fields-heading" className="sr-only">
+            Validation and Extracted Fields
+          </h2>
           <Card className="p-4 sm:p-5 space-y-4 shadow-[var(--shadow-card)]">
             <ValidationIssuesPanel
               invoice={invoice}
@@ -742,7 +774,7 @@ export function InvoiceReviewPage() {
               )}
             </div>
           </Card>
-        </div>
+        </section>
       </div>
 
       {/* Discard Local Edits Confirmation Dialog */}

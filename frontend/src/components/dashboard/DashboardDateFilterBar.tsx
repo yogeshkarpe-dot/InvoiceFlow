@@ -136,7 +136,7 @@ export function DashboardDateFilterBar({
         </div>
 
         {/* Single-Currency Scope Selector + Refresh */}
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex min-h-[34px] flex-wrap items-center gap-2">
           <div
             role="group"
             aria-label="Currency scope"

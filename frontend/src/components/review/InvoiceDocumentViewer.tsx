@@ -349,7 +349,7 @@ export function InvoiceDocumentViewer({
               </div>
 
               <div className="rounded-[var(--radius-xs)] border border-border-default bg-bg-subtle p-3 space-y-2">
-                <div className="grid grid-cols-12 gap-2 text-[11px] font-medium uppercase tracking-wide text-text-muted">
+                <div className="grid grid-cols-12 gap-2 text-[11px] font-medium uppercase tracking-wide text-text-secondary">
                   <span className="col-span-6">Line Description</span>
                   <span className="col-span-2 text-right">Qty</span>
                   <span className="col-span-2 text-right">Rate</span>

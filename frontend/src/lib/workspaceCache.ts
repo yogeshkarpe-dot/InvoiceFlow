@@ -1,20 +1,53 @@
 /**
- * Lightweight deterministic in-memory cache partitioned by workspace scope ("user" vs "demo").
- * Guarantees complete eviction of private user-scoped data on logout, session expiry, or user switch.
+ * Lightweight bounded insertion-order cache partitioned by workspace scope ("user" vs "demo").
+ * Guarantees complete eviction of private user-scoped data on logout, session expiry, or user switch,
+ * while preventing unbounded memory growth across long browser sessions.
  */
 
 type CacheListener = () => void;
 
+interface CacheEntry<T = unknown> {
+  value: T;
+  updatedAt: number;
+}
+
+const DEFAULT_MAX_ENTRIES = 60;
+
 class WorkspaceCacheStore {
-  private readonly store = new Map<string, unknown>();
+  private readonly store = new Map<string, CacheEntry>();
   private readonly listeners = new Set<CacheListener>();
+  private readonly maxEntries: number;
+
+  constructor(maxEntries = DEFAULT_MAX_ENTRIES) {
+    this.maxEntries = maxEntries;
+  }
 
   get<T>(key: string): T | undefined {
-    return this.store.get(key) as T | undefined;
+    return this.store.get(key)?.value as T | undefined;
+  }
+
+  getUpdatedAt(key: string): number | null {
+    return this.store.get(key)?.updatedAt ?? null;
+  }
+
+  isFresh(key: string, maxAgeMs: number): boolean {
+    const entry = this.store.get(key);
+    if (!entry) return false;
+    return Date.now() - entry.updatedAt <= maxAgeMs;
   }
 
   set<T>(key: string, value: T): void {
-    this.store.set(key, value);
+    if (this.store.has(key)) {
+      this.store.delete(key);
+    }
+    this.store.set(key, { value, updatedAt: Date.now() });
+
+    while (this.store.size > this.maxEntries) {
+      const oldestKey = this.store.keys().next().value;
+      if (oldestKey === undefined) break;
+      this.store.delete(oldestKey);
+    }
+
     this.notify();
   }
 
