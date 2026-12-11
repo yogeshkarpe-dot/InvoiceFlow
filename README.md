@@ -8,6 +8,8 @@
 
 ## Overview
 
+**Step 10.1 (2026-12-11):** Deployment preparation is complete; nothing has been provisioned or deployed. See the [runbook](docs/DEPLOYMENT.md), [checklist](docs/DEPLOYMENT-CHECKLIST.md), [production environment template](backend/.env.production.example) and [preparation report](docs/DEPLOYMENT-PREPARATION-REPORT.md). Initial public release is a synthetic demo with live Gemini disabled, discarded originals and unavailable recovery email on default Render Free. Step 10.2 requires separate authorization and green CI on the reviewed release commit.
+
 **Step 9 release assessment (2026-12-10):** Security hardening and final local QA are complete with documented release gates. Deterministic regression: 148 backend/PostgreSQL passes plus one intentional live skip, 133 frontend passes and eight grouped Chrome E2E passes; typecheck, ESLint, Ruff and production build pass. The public synthetic demo is ready with limitations for separately authorized Step 10. Durable private-document review and confidential Gemini Free Tier processing remain blocked. Live `gemini-3.5-flash-lite` verification from Step 8.1 is preserved; no new real Gemini calls were made. See [release report](docs/RELEASE-READINESS-REPORT.md), [deployment prerequisites](docs/DEPLOYMENT-PREREQUISITES.md), [integration evidence](docs/INTEGRATION-TEST-REPORT.md) and [testing commands](docs/TESTING.md). No deployment has been performed.
 
 Small businesses and bookkeeping practices waste hours manually typing vendor invoices into spreadsheets while risking arithmetic errors and duplicate payments. **InvoiceFlow AI** automates invoice extraction with **Google Gemini structured JSON output**, then enforces strict **deterministic Python math validation** and **multi-signal duplicate detection** before a human reviewer approves or rejects the bill.
@@ -42,7 +44,7 @@ The application is engineered as a **zero-cost ($0), deployable modular monolith
 | :--- | :--- | :--- |
 | **Frontend** | React, TypeScript, Vite, Tailwind CSS, shadcn/ui, Lucide, Recharts | **Cloudflare Pages** (Free) |
 | **Backend** | Python 3.12, FastAPI, Pydantic v2, SQLAlchemy 2.0, Alembic | **Render** (Free Web Service, 512 MB RAM) |
-| **Database** | PostgreSQL 16 (`psycopg` v3) | **Neon** (Free Serverless Postgres, 1 GB) |
+| **Database** | PostgreSQL 16 (CI) / 18 (local), `psycopg` v3 | **Neon** (Free Serverless Postgres, 1 GB) |
 | **AI Extraction** | Google Gemini API (`google-genai`, structured JSON schema) | **Google AI Studio** (Free Tier) |
 | **CI/CD & Repo** | GitHub + GitHub Actions | **GitHub** (Free) |
 

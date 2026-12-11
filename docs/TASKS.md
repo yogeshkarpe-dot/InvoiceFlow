@@ -1,5 +1,7 @@
 # 3-Day Implementation Plan & Task Order — InvoiceFlow AI
 
+**Step 10.1 update (2026-12-11):** Preparation complete; see [report](DEPLOYMENT-PREPARATION-REPORT.md), [runbook](DEPLOYMENT.md) and [checklist](DEPLOYMENT-CHECKLIST.md). T-17 cloud provisioning/deployed acceptance remain pending separate Step 10.2 authorization and green CI on the new release SHA. No provisioning, deployment, commit/push or real Gemini requests.
+
 **Total Budgeted Effort:** 3 Dedicated Development Days (~24 focused engineering hours)  
 **Guiding Principle:** Build end-to-end vertical slices early so a working, testable core exists by end of Day 2, leaving Day 3 for polish, tests, deployment, and live QA.
 
@@ -89,3 +91,5 @@ flowchart TD
 1. **First Cut (Low risk):** Defer global `/audit` page (keep per-invoice Audit Trail timeline on the Review Workbench, which fulfills Core #12 cleanly).
 2. **Second Cut:** Ship `summary` CSV export mode first and treat `line_items` CSV mode as fast follow-up.
 3. **Never Cut:** Deterministic validation (`T-05`), duplicate detection (`T-05`), split-screen edit/approve/reject (`T-13`/`T-14`), safe public demo isolation (`T-08`/`T-14`), automated core tests (`T-16`).
+
+Step 10.1A (2026-12-11): release review/local verification recorded in [RELEASE-GATE-REPORT.md](RELEASE-GATE-REPORT.md). Owner limitation acceptance, commit/push authorization and candidate remote CI remain pending. Step10.2 remains NO-GO; no staging, commit, push or deployment.

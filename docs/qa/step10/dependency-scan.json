@@ -1,0 +1,24 @@
+{
+  "pip_audit_exit": 1,
+  "findings": [
+    {
+      "package": "pytest",
+      "version": "8.4.2",
+      "runtime": false,
+      "feed_records": 2,
+      "unique_ids": [
+        "PYSEC-2026-1845"
+      ],
+      "aliases": [
+        "CVE-2025-71176",
+        "GHSA-6w46-j5rx-g56g"
+      ],
+      "fix_versions": [
+        "9.0.3"
+      ]
+    }
+  ],
+  "npm_audit_exit": 0,
+  "npm_vulnerabilities": 0,
+  "mitigation": "CI private mktemp parent and pytest basetemp"
+}

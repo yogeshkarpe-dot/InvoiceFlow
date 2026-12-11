@@ -19,7 +19,7 @@ const password = 'SyntheticPass2026!';
 const sample = fs.readFileSync(path.join(root, 'samples/northstar_clean.pdf'));
 
 function probe(action, id = '') {
-  const result = spawnSync(path.join(root, 'backend/.venv/Scripts/python.exe'),
+  const result = spawnSync(process.env.E2E_PYTHON || path.join(root, 'backend/.venv/Scripts/python.exe'),
     [path.join(root, 'backend/scripts/integration_probe.py'), action, id], { encoding: 'utf8' });
   expect(result.status, 'Read-only PostgreSQL probe succeeds').toBe(0);
   return JSON.parse(result.stdout);

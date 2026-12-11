@@ -1,5 +1,7 @@
 # Security Architecture & Hardening — InvoiceFlow AI
 
+**Step 10.1 production policy (2026-12-11):** Initial synthetic portfolio deployment keeps live extraction disabled and originals discarded. Standard SMTP is blocked on Render Free; production without SMTP returns uniform503 PASSWORD_RECOVERY_UNAVAILABLE before account lookup, with no token creation/leak. Pages routes/methods are allowlisted; bodies/results stream, all API responses are no-store, hop-by-hop and spoofed forwarding credentials are stripped. Both configured DB URLs require production TLS. Runtime pool is2+1 with10-second checkout/connect timeouts. No new persistent storage or paid provider. See [runbook](DEPLOYMENT.md) for exact settings and remaining deployment acceptance gates.
+
 **Version:** 1.0  
 **Related Docs:** [ARCHITECTURE.md](ARCHITECTURE.md) | [API_CONTRACT.md](API_CONTRACT.md) | [DEPLOYMENT.md](DEPLOYMENT.md)
 

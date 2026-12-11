@@ -8,6 +8,12 @@
 
 ## 1. Authentication & Workspace Isolation
 
+### Step 10.1 deployment preparation
+
+Production `POST /auth/forgot-password` with no configured SMTP host returns uniform `503 PASSWORD_RECOVERY_UNAVAILABLE` before account lookup/token creation. The message states that portfolio recovery email is unavailable and directs users to the public demo. Configured SMTP delivery outages retain anti-enumeration behavior; delivery is not guaranteed. Render Free blocks standard SMTP ports. No reset tokens enter API responses or production logs.
+
+The Pages proxy forwards only implemented route/method pairs; unknown paths return `404 PROXY_ROUTE_NOT_FOUND`, unsupported methods `405 METHOD_NOT_ALLOWED`. No generic OPTIONS/HEAD support is exposed for this same-origin browser API. Query/body streams and status/download/multiple-cookie headers are preserved. Proxy errors and all upstream responses are uncached; hop-by-hop and spoofed forwarding headers are stripped. HTTPS configuration is required; direct DB migration URLs, if supplied, now require TLS in production settings validation. No endpoint/schema/migration change beyond the documented recovery error.
+
 ### Step 9 transport/resource boundaries
 
 Production requests to `/api/*` except `/api/v1/health` must arrive through the same-origin Pages proxy, authenticated server-to-server with `X-Invoiceflow-Proxy-Secret`; direct requests receive `403 PROXY_AUTH_REQUIRED`. This is an internal hosting credential, never a browser credential or replacement for user Bearer authorization. Development/test permit direct requests; forwarded IP is trusted only with the configured secret. Explicit HTTPS origins and Secure cookies are required in production. Refresh/cookie logout require trusted Origin or Referer plus double-submit CSRF; absence of both origin headers is rejected.

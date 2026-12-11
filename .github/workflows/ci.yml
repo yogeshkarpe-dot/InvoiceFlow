@@ -70,3 +70,61 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
+
+  browser:
+    name: Browser Integration (Synthetic)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: invoiceflow_browser_e2e
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 10s
+          --health-timeout 5s --health-retries 5
+    env:
+      TEST_DATABASE_URL: postgresql+psycopg://postgres:postgres@localhost:5432/invoiceflow_browser_e2e
+      E2E_BACKEND_URL: http://127.0.0.1:8001
+      E2E_BASE_URL: http://localhost:4174
+      E2E_BROWSER_CHANNEL: chromium
+      E2E_PYTHON: python
+      GEMINI_API_KEY: ""
+      RUN_LIVE_GEMINI: "0"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: pip install -r backend/requirements-dev.txt
+      - run: python backend/scripts/integration.py prepare
+      - run: npm ci
+        working-directory: frontend
+      # Existing E2E runner uses an external tool installation, not a runtime dependency.
+      - run: |
+          npm install --prefix "$RUNNER_TEMP/browser-tools" --no-save @playwright/test@1.63.0
+          echo "PLAYWRIGHT_MODULE=$RUNNER_TEMP/browser-tools/node_modules/@playwright/test" >> "$GITHUB_ENV"
+          node "$RUNNER_TEMP/browser-tools/node_modules/@playwright/test/cli.js" install --with-deps chromium
+      - run: npm run build
+        working-directory: frontend
+      - name: Start deterministic API and production preview
+        run: |
+          mkdir -p .integration
+          python backend/scripts/integration.py serve > .integration/api.log 2>&1 &
+          (cd frontend && npm run preview -- --host localhost --port 4174 --strictPort) > .integration/preview.log 2>&1 &
+          for attempt in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:8001/api/v1/health >/dev/null && curl -fsS http://localhost:4174/login >/dev/null; then
+              exit 0
+            fi
+            sleep 1
+          done
+          exit 1
+      - run: npm run test:e2e
+        working-directory: frontend

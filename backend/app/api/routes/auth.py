@@ -302,6 +302,13 @@ def forgot_password(
     db: Annotated[Session, Depends(get_db)],
 ) -> ActionMessageResponse:
     """Issue a single-use password reset token with uniform anti-enumeration response."""
+    if settings.APP_ENV == "production" and not settings.SMTP_HOST.strip():
+        raise AppError(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            code="PASSWORD_RECOVERY_UNAVAILABLE",
+            message="Password recovery email is unavailable on this portfolio deployment. "
+                    "You can explore the public demo without an account.",
+        )
     client_ip = get_client_ip(request)
     rate_limiter.check(scope="auth_forgot_ip", key=client_ip, limit=5, window_seconds=60)
     rate_limiter.check(

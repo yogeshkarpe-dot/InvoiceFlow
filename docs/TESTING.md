@@ -1,5 +1,7 @@
 # Integration testing
 
+**Step 10.1 (2026-12-11):** Current results are in [preparation report](DEPLOYMENT-PREPARATION-REPORT.md). New production HTTPS ASGI/PostgreSQL rehearsal covers startup validation, host-only Secure cookies, CSRF, registration/refresh/login/change/logout, demo, live-off rejection and fixture review/CSV. It does not emulate provider TLS or Cloudflare runtime. Proxy tests cover allowed paths/methods, streaming, multiple cookies (modern and Workers legacy APIs), download/status preservation, no-store and hop/spoof stripping. Browser probes accept E2E_PYTHON for Linux CI; E2E_BROWSER_CHANNEL=chromium selects installed bundled Chromium. Browser performance output now goes to ignored .integration/browser-performance.json, preserving historical Step 9 evidence. Secret audit accepts --output-dir ../docs/qa/step10. No real Gemini calls.
+
 ## Frontend CI repair (2026-12-11)
 
 This is a targeted CI/test repair after Step 9; it does not start Step 10 or change the release classification. Step 9 implementation and evidence remain intact.

@@ -1,0 +1,48 @@
+# Preparation only. Do not apply until Step 10.2 is authorized.
+services:
+  - type: web
+    name: invoiceflow-api
+    runtime: python
+    plan: free
+    branch: main
+    # Keep repository-root samples/ available to the existing demo loader.
+    rootDir: .
+    autoDeployTrigger: "off"
+    buildCommand: pip install -r backend/requirements.txt
+    startCommand: cd backend && uvicorn app.main:app --host 0.0.0.0 --port $PORT --workers 1 --no-proxy-headers --no-access-log
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.13
+      - key: APP_ENV
+        value: production
+      - key: LOG_LEVEL
+        value: INFO
+      - key: LIVE_EXTRACTION_ENABLED
+        value: "false"
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash-lite
+      - key: GEMINI_MAX_RETRIES
+        value: "0"
+      - key: ALLOW_LOCAL_DEV_UNAUTHENTICATED_EXTRACTION
+        value: "false"
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: COOKIE_SAMESITE
+        value: lax
+      - key: AUTO_SEED_DEMO_ON_STARTUP
+        value: "false"
+      - key: DATABASE_URL
+        sync: false
+      - key: DIRECT_DATABASE_URL
+        sync: false
+      - key: AUTH_SECRET
+        sync: false
+      - key: PROXY_SHARED_SECRET
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+      - key: TRUSTED_ORIGINS
+        sync: false
+      - key: TRUSTED_FRONTEND_BASE_URL
+        sync: false

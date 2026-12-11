@@ -1,4 +1,5 @@
 """Local, redacted secret audit; never emits matched values."""
+import argparse
 import io
 import json
 import re
@@ -17,6 +18,9 @@ def git(*args):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output-dir", type=Path, default=root / "docs/qa/step9")
+    args = parser.parse_args()
     from sqlalchemy.engine import make_url
 
     from app.core.config import get_settings
@@ -95,7 +99,7 @@ def main():
         "key_ignored": subprocess.run(["git", "check-ignore", "-q", "backend/.env"],
                                        cwd=root).returncode == 0,
     }
-    out = root / "docs/qa/step9"
+    out = args.output_dir
     out.mkdir(parents=True, exist_ok=True)
     (out / "secret-history-scan.json").write_text(json.dumps(report, indent=2) + "\n")
     print(json.dumps({

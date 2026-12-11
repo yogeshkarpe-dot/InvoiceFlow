@@ -57,6 +57,7 @@ def test_decimal_overflow_returns_schema_error(amount):
 def production_settings(**overrides):
     values = dict(APP_ENV="production", AUTH_SECRET="a" * 48, PROXY_SHARED_SECRET="p" * 48,
                   DATABASE_URL="postgresql+psycopg://test@db.example/test?sslmode=require",
+                  DIRECT_DATABASE_URL="",
                   CORS_ORIGINS="https://app.example", TRUSTED_ORIGINS="https://app.example",
                   TRUSTED_FRONTEND_BASE_URL="https://app.example", LIVE_EXTRACTION_ENABLED=False,
                   COOKIE_SECURE=None)
@@ -70,6 +71,7 @@ def production_settings(**overrides):
     {"TRUSTED_FRONTEND_BASE_URL": "http://app.example"}, {"ACCESS_TOKEN_TTL_SECONDS": 86400},
     {"LIVE_EXTRACTION_ENABLED": True, "GEMINI_API_KEY": ""},
     {"LOG_LEVEL": "DEBUG"}, {"SMTP_HOST": "smtp.example", "SMTP_USE_TLS": False},
+    {"DIRECT_DATABASE_URL": "postgresql+psycopg://test@db.example/test"},
 ])
 def test_production_invalid_configuration_is_rejected(overrides):
     with pytest.raises(ValueError):
@@ -89,6 +91,22 @@ def test_production_proxy_auth_boundary_and_health(monkeypatch):
     assert allowed.headers["cache-control"] == "no-store"
     assert allowed.headers["x-content-type-options"] == "nosniff"
     assert len(allowed.headers["x-request-id"]) == 32
+
+
+def test_production_recovery_unconfigured_is_uniform_and_honest(monkeypatch):
+    settings = production_settings(SMTP_HOST="")
+    monkeypatch.setattr("app.main.get_settings", lambda: settings)
+    app = create_app()
+    app.dependency_overrides[get_settings] = lambda: settings
+    from app.db.session import get_db
+    app.dependency_overrides[get_db] = lambda: None
+    client = TestClient(app)
+    for email in ["known@example.com", "unknown@example.com"]:
+        response = client.post("/api/v1/auth/forgot-password", json={"email": email},
+                               headers={"X-Invoiceflow-Proxy-Secret": settings.PROXY_SHARED_SECRET})
+        assert response.status_code == 503
+        assert response.json()["error"]["code"] == "PASSWORD_RECOVERY_UNAVAILABLE"
+        assert "unavailable" in response.json()["error"]["message"]
 
 
 def test_trusted_proxy_ip_requires_correct_secret(monkeypatch):

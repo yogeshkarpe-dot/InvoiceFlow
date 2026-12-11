@@ -1,0 +1,32 @@
+{
+  "date": "2026-12-11",
+  "base_sha": "3bd04d5a1be80c3d09fa12a7757298709118f85f",
+  "committed_ci": {
+    "run": 48705987550,
+    "conclusion": "success",
+    "covers_step10_changes": false
+  },
+  "backend": {
+    "total": 152,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 1
+  },
+  "frontend": {
+    "passed": 137,
+    "files": 21
+  },
+  "browser": {
+    "passed": 8,
+    "seconds": 40.1
+  },
+  "ruff": "passed",
+  "eslint": "passed",
+  "typecheck": "passed",
+  "production_build": "passed",
+  "yaml_syntax_and_invariants": "passed",
+  "live_gemini_requests": 0,
+  "provisioned": false,
+  "deployed": false,
+  "recommendation": "NO-GO until reviewed release SHA passes remote CI and limited launch scope is authorized"
+}

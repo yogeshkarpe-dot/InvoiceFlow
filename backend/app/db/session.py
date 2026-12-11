@@ -82,12 +82,14 @@ def _build_engine():
     if url.startswith("postgresql+psycopg"):
         # Disable server-side prepared statements for Neon PgBouncer pooling compatibility.
         connect_args["prepare_threshold"] = None
+        connect_args["connect_timeout"] = 10
 
     return create_engine(
         url,
         pool_pre_ping=True,
-        pool_size=5,
-        max_overflow=5,
+        pool_size=2,
+        max_overflow=1,
+        pool_timeout=10,
         pool_recycle=300,
         connect_args=connect_args,
     )

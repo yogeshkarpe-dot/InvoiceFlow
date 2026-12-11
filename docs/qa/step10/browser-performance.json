@@ -1,0 +1,23 @@
+{
+  "scope": "Local production preview, real HTTP responses with checked-in Pages CSP applied",
+  "initialLoginJs": [
+    "index-BXdw-g20.js",
+    "rolldown-runtime-BLXQ4ufn.js",
+    "react-vendor-Chmak6LL.js",
+    "utils-C-P_nyly.js",
+    "button-DVReftI9.js",
+    "dist-B6CugeaK.js",
+    "BrandLogo-BIXcuOfp.js",
+    "alert-BOMl4IiX.js",
+    "skeleton-Ck5knYQN.js",
+    "LoginPage-DG2mKBH5.js",
+    "password-input-5RZsJ7DZ.js",
+    "authValidation-B9VKXUYs.js"
+  ],
+  "initialLoginJsGzipBytes": 165102,
+  "mobileViewport": "390x844",
+  "keyboardFocusRestored": true,
+  "lazyPdfRendered": true,
+  "cspViolations": [],
+  "liveGeminiRequests": 0
+}

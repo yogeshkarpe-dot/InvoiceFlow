@@ -1,5 +1,7 @@
 # InvoiceFlow AI project handover
 
+**Current status (2026-12-11): Step 10.1 preparation complete; Step 10.2 not started.** The historical Step 9 handover below is preserved. Current configuration/limitations and actual checks are in [preparation report](DEPLOYMENT-PREPARATION-REPORT.md), [runbook](DEPLOYMENT.md) and [checklist](DEPLOYMENT-CHECKLIST.md). Render Free blocks standard SMTP; recovery defaults to honest uniform503, live extraction stays off, originals are discarded. Latest committed CI is green at3bd04d5, but new changes require reviewed commit and green remote CI. No cloud resource, commit/push or deployment was performed.
+
 Updated 2026-12-10. Step 9 local QA/security hardening is complete; release classification is **BLOCKED for durable/confidential private use**, with the synthetic public demo ready with documented limitations. See [release report](RELEASE-READINESS-REPORT.md), [deployment prerequisites](DEPLOYMENT-PREREQUISITES.md), [testing](TESTING.md), and preserved [Step 8 live results](INTEGRATION-TEST-REPORT.md). Step 10 has not started.
 
 ## Product and architecture
@@ -92,3 +94,5 @@ Approved Figma: [InvoiceFlow AI](https://www.figma.com/design/B5MJC8igZp2LsCZFlr
 Step 7.11 originally had no live Gemini verification; that limitation is resolved by the Step 8 follow-up above. Live accuracy evidence covers two extractions of one synthetic PDF, not a broad benchmark. Session expiry in the browser was induced with failed API/refresh responses, rather than waiting 15 minutes. Browser checks used Chrome on Windows; Safari/Firefox, screen-reader testing, production cold starts, real mobile keyboards, and deployed Cloudflare proxy behavior remain later QA work. Automated accessibility results are not a claim of full WCAG compliance. Original private document previews intentionally disappear after session memory is lost.
 
 Historical Step 7.11 context: the then-recovered local test cluster ran on 55432 and its verified database was `invoiceflow_e2e`; the separate `invoiceflow` database was not a valid test target in that cluster. Its data directory was outside the repository under Antigravity scratch storage. Step 8 did not remove or modify that directory; it initialized the separate cluster described above. No environment file, commit, push or deployment was changed.
+
+Step 10.1A (2026-12-11): release review/local verification recorded in [RELEASE-GATE-REPORT.md](RELEASE-GATE-REPORT.md). Owner limitation acceptance, commit/push authorization and candidate remote CI remain pending. Step10.2 remains NO-GO; no staging, commit, push or deployment.

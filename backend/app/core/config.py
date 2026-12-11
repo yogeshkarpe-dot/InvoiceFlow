@@ -111,6 +111,12 @@ class Settings(BaseSettings):
         if (db_url.drivername != "postgresql+psycopg" or not db_url.database
                 or db_url.query.get("sslmode") not in {"require", "verify-ca", "verify-full"}):
             failures.append("DATABASE_URL (PostgreSQL with TLS required)")
+        if self.DIRECT_DATABASE_URL:
+            direct_url = make_url(self.DIRECT_DATABASE_URL)
+            if (direct_url.drivername != "postgresql+psycopg" or not direct_url.database
+                    or direct_url.query.get("sslmode") not in {
+                        "require", "verify-ca", "verify-full"}):
+                failures.append("DIRECT_DATABASE_URL (PostgreSQL with TLS required)")
         if failures:
             raise ValueError("Unsafe production configuration: " + ", ".join(failures))
 

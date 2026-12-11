@@ -6,7 +6,7 @@ const root = path.resolve(__dirname, '../..');
 
 test('Step 9 hosting CSP permits lazy PDF, mobile keyboard navigation and bounded initial JS', async ({ page }) => {
   const headers = Object.fromEntries(fs.readFileSync(path.join(root, 'frontend/public/_headers'), 'utf8')
-    .split(/\r?\n/).filter(line => line.startsWith('  ')).map(line => {
+    .split(/\r?\n\r?\n/)[0].split(/\r?\n/).filter(line => line.startsWith('  ')).map(line => {
       const colon = line.indexOf(':');
       return [line.slice(0, colon).trim().toLowerCase(), line.slice(colon + 1).trim()];
     }));
@@ -53,8 +53,8 @@ test('Step 9 hosting CSP permits lazy PDF, mobile keyboard navigation and bounde
   await page.getByRole('button', { name: /Review Invoice/ }).click();
   await expect(page.locator('canvas')).toBeVisible();
   expect(await page.evaluate(() => window.__cspViolations)).toEqual([]);
-  fs.mkdirSync(path.join(root, 'docs/qa/step9'), { recursive: true });
-  fs.writeFileSync(path.join(root, 'docs/qa/step9/browser-performance.json'), JSON.stringify({
+  fs.mkdirSync(path.join(root, '.integration'), { recursive: true });
+  fs.writeFileSync(path.join(root, '.integration/browser-performance.json'), JSON.stringify({
     scope: 'Local production preview, real HTTP responses with checked-in Pages CSP applied',
     initialLoginJs: [...initialJs], initialLoginJsGzipBytes: gzipBytes,
     mobileViewport: '390x844', keyboardFocusRestored: true, lazyPdfRendered: true,
