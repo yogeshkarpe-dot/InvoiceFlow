@@ -1,5 +1,35 @@
 # Integration testing
 
+## Frontend CI repair (2026-12-11)
+
+This is a targeted CI/test repair after Step 9; it does not start Step 10 or change the release classification. Step 9 implementation and evidence remain intact.
+
+Use Node **22.24.0** from the root `.nvmrc` for local/CI parity (`nvm install` / `nvm use` with a compatible version manager). GitHub Actions reads that same file and continues to install with `npm ci` from `frontend/`. `package.json` declares the locked tooling's supported range, `^22.22.2 || ^24.15.0 || >=26.0.0`; older Node 22 patches do not satisfy jsdom 31.0.1. No dependency versions were upgraded. The original workflow floated on Node `22`; its failing-run patch version was not supplied. The investigation host default was Node 26.14.0/npm 11.13.0; reproduction and verification use an isolated Node 22.24.0 runtime without changing the system installation.
+
+**Confirmed fixture defect:** Vitest 5.1.2 uses jsdom 31.0.1's `Blob`/`File`, whose prototypes lack `stream()`, while `Response` remains Node's native implementation. Node 22.24.0's bundled Undici 6.29.2 recognizes the jsdom Blob as blob-like and calls the missing method: `TypeError: object.stream is not a function` at `demoSandboxHardening.test.tsx:353`. Native `node:buffer` Blob/File both have `stream()`. Node 26.14.0's bundled Undici 8.12.4 instead accepts the jsdom object as the string `[object Blob]`, masking the invalid binary fixture. This concerns Node's bundled Undici, not the separate locked `undici` dependency (8.14.1).
+
+The response fixture now uses `new TextEncoder().encode("%PDF-1.4")` with explicit `Content-Type: application/pdf`. All original preview route, extraction, approval, dashboard/list/detail, audit, CSV and single-fetch assertions remain; new assertions check the returned preview blob's PDF MIME type and exact bytes. No production code changed, and no test was skipped or deleted.
+
+**Confirmed React warning cause:** the six reported suites cleared `workspaceCache` in their nested `afterEach` before Testing Library's outer automatic cleanup. Cache notifications reached still-mounted `useSyncExternalStore` subscribers, causing state updates outside `act`. Calling `cleanup()` first unmounts subscribers and aborts in-flight hook effects before restoring mocks, clearing cache/storage, and restoring real timers. Invoices' debounce test already advances fake timers within awaited `act`; lazy routes, awaited DOM queries and controlled promise resolutions needed no arbitrary delay or production change. There is no third-party query client to clear. Raw diagnostic output reproduced 26 act warnings across these suites before the cleanup fix and zero afterward (50 tests passed in both runs). Vitest's intercepted output hid these warnings locally; use the diagnostic command below when investigating warnings, rather than relying only on its normal summary. No console warning suppression was added.
+
+Run from `frontend/` with the pinned runtime on `PATH`:
+
+```powershell
+npm.cmd ci
+npx.cmd vitest run src/lib/demoSandboxHardening.test.tsx
+npm.cmd test
+npm.cmd run typecheck
+npx.cmd tsc --noEmit
+npm.cmd run lint
+npm.cmd run build
+# Diagnostic: limit resource contention and expose React warnings directly.
+npx.cmd vitest run --maxWorkers=2 --disableConsoleIntercept
+```
+
+Verified on Node 22.24.0/npm 11.13.0: lockfile install succeeded; individual file **4/4**; full default suite **21 files, 133/133**; raw-console full suite **133/133 with zero act warnings**; both TypeScript commands, ESLint and production build passed. The corrected individual file also passed **4/4 on Node 26.14.0** with raw console output enabled. Vitest still prints an informational environment-startup performance suggestion. Initial cold, fully parallel investigation also hit timing failures under local resource contention; the final default run passed without changing timeouts or assertions.
+
+`npm.cmd run test:e2e` passed **8/8 groups in 43.0 seconds** using the deterministic HTTP/browser procedure below, with the Step 9 port overrides (8003/4176), empty Gemini key and `FixtureGeminiProvider`: zero real Gemini requests/quota consumed. Playwright emitted only Node's inherited `NO_COLOR`/`FORCE_COLOR` environment conflict warning. Preserve `docs/qa/step9/browser-performance.json` before running: its existing browser test regenerates that file; this run was saved in ignored `.integration/frontend-ci-browser-performance.json` and the previous Step 9 evidence restored. No live-provider action, deployment, commit or push is part of this repair.
+
 ## Step 9 release/security verification
 
 Current results and limitations: [release report](RELEASE-READINESS-REPORT.md), [deployment prerequisites](DEPLOYMENT-PREREQUISITES.md), and redacted [evidence](qa/step9/test-summary.json). Reuse Step 8.1 live Gemini evidence; ordinary regression makes no real provider requests and preserves the verified `gemini-3.5-flash-lite` configuration.

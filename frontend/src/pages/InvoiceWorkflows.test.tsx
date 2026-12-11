@@ -1,5 +1,6 @@
 import {
   act,
+  cleanup,
   fireEvent,
   render,
   screen,
@@ -242,6 +243,7 @@ function renderWorkbench(initialEntries: string[], authenticated = true) {
 
 describe("Step 7.8 — Validation Summary, Duplicate Resolution, Approval & Rejection Workflows", () => {
   afterEach(() => {
+    cleanup();
     vi.restoreAllMocks();
     sessionFileCache.clear();
     workspaceCache.clearAll();

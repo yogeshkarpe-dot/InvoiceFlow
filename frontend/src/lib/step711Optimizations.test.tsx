@@ -1,5 +1,5 @@
 import * as React from "react";
-import { act, fireEvent, render, renderHook, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, renderHook, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -20,6 +20,8 @@ import * as invoicesApi from "@/services/invoicesApi";
 
 describe("Step 7.11 — Route Code Splitting, Error Boundaries, Caching & Resource Cleanup", () => {
   afterEach(() => {
+    // Unsubscribe mounted pages before cache notifications and mock restoration.
+    cleanup();
     vi.restoreAllMocks();
     workspaceCache.clearAll();
     sessionStorage.clear();

@@ -350,10 +350,16 @@ describe("Step 7.10 — Public Demo Sandbox Hardening, Recovery, Reset Confirmat
   it("3. maintains coherent Demo E2E state across extraction, approval, dashboard, list, detail, audit, and CSV export with zero private/Gemini endpoints", async () => {
     const fetchSpy = vi
       .spyOn(globalThis, "fetch")
-      .mockResolvedValueOnce(new Response(new Blob(["%PDF-1.4"], { type: "application/pdf" }), { status: 200 }));
+      // Node's native Response cannot consume jsdom's Blob (it has no stream()).
+      .mockResolvedValueOnce(new Response(new TextEncoder().encode("%PDF-1.4"), {
+        status: 200,
+        headers: { "Content-Type": "application/pdf" },
+      }));
 
     // Step 1: Verify demo document preview helper requests exclusively /api/v1/demo/assets/* (never private /invoices/*/document)
-    await getDemoAssetBlob("northstar-sep-2026");
+    const preview = await getDemoAssetBlob("northstar-sep-2026");
+    expect(preview.blob.type).toBe("application/pdf");
+    expect(await preview.blob.text()).toBe("%PDF-1.4");
     expect(fetchSpy).toHaveBeenCalledTimes(1);
     const fetchedUrl = String(fetchSpy.mock.calls[0][0]);
     expect(fetchedUrl).toMatch(/\/api\/v1\/demo\/assets\/northstar-sep-2026$/);

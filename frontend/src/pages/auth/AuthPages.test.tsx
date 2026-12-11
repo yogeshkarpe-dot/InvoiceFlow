@@ -1,5 +1,5 @@
 import * as React from "react";
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, useLocation } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -146,6 +146,7 @@ describe("Step 7.3 — Authentication Pages, Validation, Security & Session Flow
   });
 
   afterEach(() => {
+    cleanup();
     vi.restoreAllMocks();
     workspaceCache.clearAll();
     localStorage.clear();

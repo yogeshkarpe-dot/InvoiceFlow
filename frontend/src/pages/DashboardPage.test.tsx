@@ -1,5 +1,5 @@
 import * as React from "react";
-import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter, useLocation } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -250,6 +250,7 @@ function renderDashboard(initialEntries: string[] = ["/"], bundle: AuthTokenResp
 
 describe("Step 7.4 — Executive Dashboard (KPIs, Recharts, Date Filters, Workspaces & Security)", () => {
   afterEach(() => {
+    cleanup();
     vi.restoreAllMocks();
     workspaceCache.clearAll();
     sessionStorage.clear();

@@ -84,7 +84,7 @@ The application is engineered as a **zero-cost ($0), deployable modular monolith
 
 ### Prerequisites
 - **Python 3.12**
-- **Node.js 22+** & `npm`
+- **Node.js 22.24.0** & `npm` for local/CI parity (see `.nvmrc`); install frontend dependencies with `npm ci`. The locked tooling also supports Node `^22.22.2 || ^24.15.0 || >=26.0.0`.
 - **PostgreSQL 16+** (local instance or free Neon serverless database; backend `/api/v1/health` still starts cleanly and reports `database: "unavailable"` if PostgreSQL is not yet configured)
 
 ### 1. Environment & PostgreSQL Database Setup
