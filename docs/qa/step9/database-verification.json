@@ -1,0 +1,68 @@
+{
+  "database_strategy": "Dedicated local synthetic *_e2e database, read-only inspection; no existing database reset",
+  "server_version": "18.0",
+  "migration_head": "0003_user_auth_workspaces",
+  "tables": [
+    "alembic_version",
+    "invoice_line_items",
+    "invoice_documents",
+    "refresh_tokens",
+    "users",
+    "password_reset_tokens",
+    "vendors",
+    "invoices",
+    "audit_events"
+  ],
+  "constraints": {
+    "invoice_line_items": {
+      "foreign_keys": 1,
+      "unique_constraints": 0,
+      "check_constraints": 1,
+      "indexes": 1
+    },
+    "invoice_documents": {
+      "foreign_keys": 1,
+      "unique_constraints": 0,
+      "check_constraints": 1,
+      "indexes": 0
+    },
+    "refresh_tokens": {
+      "foreign_keys": 2,
+      "unique_constraints": 1,
+      "check_constraints": 0,
+      "indexes": 3
+    },
+    "users": {
+      "foreign_keys": 0,
+      "unique_constraints": 1,
+      "check_constraints": 1,
+      "indexes": 2
+    },
+    "password_reset_tokens": {
+      "foreign_keys": 1,
+      "unique_constraints": 1,
+      "check_constraints": 0,
+      "indexes": 2
+    },
+    "vendors": {
+      "foreign_keys": 1,
+      "unique_constraints": 2,
+      "check_constraints": 1,
+      "indexes": 5
+    },
+    "invoices": {
+      "foreign_keys": 7,
+      "unique_constraints": 2,
+      "check_constraints": 9,
+      "indexes": 8
+    },
+    "audit_events": {
+      "foreign_keys": 4,
+      "unique_constraints": 0,
+      "check_constraints": 2,
+      "indexes": 2
+    }
+  },
+  "invoice_document_rows": 0,
+  "note": "Original private documents are intentionally not persisted; Step 8/9 tests verify metadata, ownership, transactions and precision."
+}

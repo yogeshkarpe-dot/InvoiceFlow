@@ -8,6 +8,8 @@
 
 ## 1. Zero-Cost Cloud Topology
 
+**Step 9 release gate (2026-12-10):** This is a planning runbook, not evidence of deployment. Follow [DEPLOYMENT-PREREQUISITES.md](DEPLOYMENT-PREREQUISITES.md) and [RELEASE-READINESS-REPORT.md](RELEASE-READINESS-REPORT.md) before using the historical examples below. Production now requires independent signing/proxy secrets, explicit HTTPS origins/TLS database settings and Secure cookies. Keep public synthetic deployment live extraction disabled. Original private documents are discarded, so the historical document-storage soft budget is not an implemented quota or durable-storage guarantee. Render Free disk is ephemeral; any later-review storage implementation needs separate approval and durability/authorization/capacity tests. Recheck actual provider/hosting free allowances and Gemini unpaid-service terms at Step 10. No infrastructure has been provisioned in Step 9.
+
 ```text
 GitHub Repository (main branch)
  ├──► Cloudflare Pages (Auto-deploy frontend/ -> static dist/ + Pages Functions same-origin proxy)

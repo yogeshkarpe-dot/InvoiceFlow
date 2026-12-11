@@ -5,13 +5,29 @@
 
 ---
 
+## Step 9 verification and production gates (2026-12-10)
+
+The [release report](RELEASE-READINESS-REPORT.md) supersedes historical assumptions below. High application hardening defects are corrected; durable private-document review and confidential Free Tier processing remain blocked. Public synthetic demo can proceed to separately authorized Step 10 with live extraction disabled. See [deployment prerequisites](DEPLOYMENT-PREREQUISITES.md).
+
+- Production startup validates strong independent signing/proxy secrets, HTTPS origins, TLS database URL, secure cookies, bounded token lifetimes, non-debug logs and SMTP TLS when configured. Pages sends a server-only `PROXY_SHARED_SECRET`; backend requires it for production `/api/*` except health. Forwarded IP is ignored without that secret. Run Uvicorn with `--no-proxy-headers --no-access-log`; application request logs omit queries/headers/bodies.
+- Refresh/logout require a trusted Origin or Referer **and** CSRF double-submit token; missing both origin headers is rejected. Existing rotating hashed refresh tokens, replay revocation, reset expiry and token-version invalidation remain unchanged. SMTP/network delivery errors retain a uniform recovery response and log only exception type, not recipient/token/error text. Production reset delivery still needs configured SMTP.
+- Body limits apply before multipart parsing, including streamed data: <=5 MiB file +64 KiB multipart envelope, <=1 MiB other bodies, 15-second transfer timeout, three concurrent uploads/two password operations. Accepted raw uploads cannot cross the disk spool threshold. PNG structural/CRC and JPEG segment/frame checks enforce <=25M pixels and <=10000 per dimension; PDF remains <=5 pages. Inspection is not malware scanning or a hard PDF CPU/decompression sandbox.
+- Live provider defaults: one concurrent extraction, 10 attempts/minute and 100/rolling-day across all accounts, retries included; max one retry, <=30 seconds per attempt, 8192 output tokens, <=200 lines. Registration also has a global 50/hour cap. Limiter storage is bounded to 4096 keys with per-scope expiry. All counters are in-memory, single-process, reset on restart; they are not durable distributed/monthly guarantees. Demo never consumes Gemini attempts. Public deployment should set `LIVE_EXTRACTION_ENABLED=false`.
+- Decimal precision is bounded before persistence; expanded CSV output has a 5000-row cap before ORM loading. Formula-triggering text is neutralized while valid negative Decimal cells remain numeric. Generic exception logs omit traceback/raw exception strings; DB target logs omit query credentials. Correlation IDs support safe request diagnostics.
+- Static Pages headers include CSP (no inline/eval script), frame denial, nosniff, no-referrer, permissions restrictions and HTTPS HSTS. Local browser checks apply that real policy to actual preview responses; deployed enforcement is a Step 10 check.
+- Original uploads are **not saved**. PostgreSQL retains extraction/metadata/audits, not document bytes; a refreshed session may have no source preview and owner document request returns501. `MAX_LIVE_STORAGE_BYTES` is currently an unused future allowance, not an enforced storage quota. Render Free filesystem is ephemeral. Do not claim durable original storage.
+- [Gemini unpaid-service terms](https://aistudio.google.com/docs/terms) may permit product improvement/human review and prohibit submitting sensitive/confidential/personal information; EEA/Switzerland/UK client availability also has paid-service restrictions. Send only synthetic non-confidential documents in demonstrations, preserve `gemini-3.5-flash-lite`, keep billing disabled and make no regulatory certification claims. Zero application storage is not zero provider retention.
+- Secret scan found no current key in five historical `.env.example` versions or 815 reachable text/config objects. Secret `.env` remains ignored/untracked. npm scan is clean; one Moderate pytest development-tool advisory remains, mitigated with a private CI temporary root. See sanitized evidence and scan scope in the report. No Git history was rewritten.
+
+Historical threat descriptions must not be interpreted as implemented storage or a fixed provider quota; model allowances and free hosting terms must be rechecked at deployment.
+
 ## 1. Threat Model & Assets at Risk
 
 | Asset / Surface | Primary Threats | Mitigation Summary |
 | :--- | :--- | :--- |
-| **Google Gemini API Key & Free Quota** | Unauthenticated upload spam exhausting 500 RPD quota or incurring unauthorized inference | Authenticated User Bearer token required for `/invoices/upload` & `/retry-extraction`; IP/user rate-limiting; Public Demo uses zero-cost synthetic replay |
-| **Neon PostgreSQL (1 GB Free Tier)** | Storage exhaustion via oversized/spam uploads; cross-user or demo/live leakage | `5 MB` upload cap, `500 MB` aggregate `BYTEA` soft limit, DB `CHECK` constraints + query scoping on `(is_demo, user_id)` |
-| **File Upload Pipeline** | Spoofed extensions (`evil.exe` renamed `.pdf`), SVG XSS payloads, zip bombs, memory spikes | Magic-byte inspection (`%PDF-`, PNG, JPEG, WEBP), SVG explicitly rejected, streaming size check `<= 5 MB`, `X-Content-Type-Options: nosniff` |
+| **Google Gemini API Key & Free Quota** | Unauthenticated upload spam exhausting model/project-specific quota or incurring unauthorized inference | Authenticated User Bearer token required for live uploads; per-user and aggregate attempt limits; Public Demo uses zero-provider synthetic replay |
+| **Neon PostgreSQL** | Metadata/audit storage growth; cross-user or demo/live leakage | `5 MB` upload cap, originals discarded, DB `CHECK` constraints + query scoping on `(is_demo, user_id)`; future durable storage needs an enforced quota |
+| **File Upload Pipeline** | Spoofed extensions, SVG XSS payloads, malformed containers, memory spikes | PDF/PNG/JPEG structural allowlist, dimension/page/body/admission bounds, SVG/WEBP rejected, `X-Content-Type-Options: nosniff` |
 | **LLM / Prompt Pipeline** | Indirect prompt injection inside vendor PDFs attempting to force fake math approval or leak prompt/secrets | Strict Pydantic `response_schema` JSON extraction; prompt contains zero secrets; math validation & duplicate checks run strictly in deterministic Python |
 | **Database Queries & User Isolation** | SQL injection via search/filter inputs; one user accessing or inferring another user's invoices, vendors, or audit trail | Parameterized SQLAlchemy 2.0 ORM queries only; mandatory `(is_demo = false AND user_id = current_user.id)` filtering returning `404` on cross-user lookups; composite cross-workspace PostgreSQL FKs; Demo edits confined to browser `sessionStorage` |
 | **Authentication & Session Tokens** | Credential stuffing, weak passwords, XSS token theft, stale tokens surviving password change/reset, refresh-token replay | Argon2id (`19 MiB, t=2, p=1`) password hashing; PyJWT (`HS256`) access tokens held strictly in frontend memory with `iss`/`aud`/`nbf`/`exp`/`sub`/`tv` validation; opaque refresh tokens stored SHA-256 hashed in `refresh_tokens` and delivered strictly in `HttpOnly; SameSite=Lax; Secure` cookies (`Path=/api/v1/auth`) with single-use `FOR UPDATE` rotation and durable family-wide replay revocation |
@@ -83,7 +99,7 @@
 
 ## 5. Rate Limiting & Abuse Controls
 
-Lightweight in-memory sliding-window rate limiter keyed by client IP (reading `X-Forwarded-For` safely behind Render's reverse proxy) or authenticated `user_id` / normalized email:
+Lightweight in-memory sliding-window rate limiter keyed by authenticated proxy client IP (or actual connection peer when no verified proxy secret) or authenticated `user_id` / normalized email:
 - `POST /api/v1/auth/register`: `5 req / min / IP`
 - `POST /api/v1/auth/login`: `5 req / min / IP` and `10 req / 15 min / email`
 - `POST /api/v1/auth/refresh`: `20 req / min / IP`
@@ -92,7 +108,7 @@ Lightweight in-memory sliding-window rate limiter keyed by client IP (reading `X
 - `POST /api/v1/auth/change-password`: `5 req / min / user`
 - `POST /api/v1/demo/extract-sample`: `20 req / min / IP`
 - `POST /api/v1/demo/validate-sandbox`: `60 req / min / IP`
-- `POST /api/v1/invoices/upload` & `POST .../retry-extraction`: `10 req / min / user` (protects Gemini Free Tier ~10–15 RPM limit!)
+- `POST /api/v1/invoices/upload` & `POST .../retry-extraction`: `10 req / min / user`; aggregate provider attempt limits above also apply. Actual provider quota is model/project-specific.
 
 *(Note: Because Render Free runs `--workers 1`, an in-memory dictionary with periodic stale-key cleanup gives accurate per-instance limiting at \$0 without needing Redis.)*
 

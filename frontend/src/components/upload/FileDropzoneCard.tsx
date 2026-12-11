@@ -251,8 +251,10 @@ export function FileDropzoneCard({
             aria-hidden="true"
           />
           <p>
-            <span className="font-semibold">Privacy Guarantee:</span> Uploaded bytes stay in
-            memory strictly during Gemini extraction and are never stored in MVP.
+            <span className="font-semibold">Document handling:</span>{" "}
+            {mode === "user"
+              ? "Use synthetic or non-confidential documents only. Files are sent to Google Gemini's free tier, which may use inputs and outputs to improve its products. Original files are not stored by InvoiceFlow; extracted fields remain in your workspace."
+              : "Public Demo uses synthetic documents. Local files are never sent to Google Gemini in Demo mode."}
           </p>
         </div>
 

@@ -37,6 +37,8 @@ def _parse_optional_decimal(value: Any) -> Decimal | None:
         return Decimal(value)
 
     text = _CONTROL_CHAR_RE.sub("", str(value)).strip()
+    if len(text) > 128:
+        raise ValueError("Decimal input exceeds supported precision.")
     if text.lower() in _NULL_SENTINELS:
         return None
     try:
@@ -46,6 +48,21 @@ def _parse_optional_decimal(value: Any) -> Decimal | None:
     if not parsed.is_finite():
         raise ValueError("Non-finite decimal value is not allowed.")
     return parsed
+
+
+def quantize_decimal(value: Decimal | None, *, precision: int = 14, scale: int = 2):
+    if value is None:
+        return None
+    bound = Decimal(10) ** (precision - scale)
+    if abs(value) >= bound or abs(value.as_tuple().exponent) > 128:
+        raise ValueError("Decimal value exceeds database precision.")
+    try:
+        result = value.quantize(Decimal(1).scaleb(-scale))
+    except InvalidOperation as exc:
+        raise ValueError("Decimal value exceeds supported precision.") from exc
+    if abs(result) >= bound:
+        raise ValueError("Rounded decimal value exceeds database precision.")
+    return result
 
 
 def _parse_optional_date(value: Any) -> date | None:
@@ -82,6 +99,13 @@ class GeminiWireLineItem(BaseModel):
         default=None,
         description="Line extended total as printed, or null if not stated.",
     )
+
+    @field_validator("quantity", "unit_price", "tax_amount", "line_total", mode="before")
+    @classmethod
+    def reject_boolean_numbers(cls, value):
+        if isinstance(value, bool):
+            raise ValueError("Boolean is not an invoice numeric value.")
+        return value
 
 
 class GeminiWireInvoiceSchema(BaseModel):
@@ -155,6 +179,14 @@ class GeminiWireInvoiceSchema(BaseModel):
         description="Ordered individual line items printed on the invoice.",
     )
 
+    @field_validator("subtotal_amount", "tax_amount", "discount_amount", "total_amount",
+                     "ai_confidence", mode="before")
+    @classmethod
+    def reject_boolean_numbers(cls, value):
+        if isinstance(value, bool):
+            raise ValueError("Boolean is not an invoice numeric value.")
+        return value
+
 
 class ExtractedLineItem(BaseModel):
     """Validated domain line item preserving exact Decimal types and nullable missing values."""
@@ -179,17 +211,17 @@ class ExtractedLineItem(BaseModel):
     @field_validator("quantity")
     @classmethod
     def quantize_quantity(cls, value: Decimal | None) -> Decimal | None:
-        return value.quantize(Decimal("0.0001")) if value is not None else None
+        return quantize_decimal(value, precision=12, scale=4)
 
     @field_validator("unit_price")
     @classmethod
     def quantize_unit_price(cls, value: Decimal | None) -> Decimal | None:
-        return value.quantize(Decimal("0.0001")) if value is not None else None
+        return quantize_decimal(value, scale=4)
 
     @field_validator("tax_amount", "line_total")
     @classmethod
     def quantize_money(cls, value: Decimal | None) -> Decimal | None:
-        return value.quantize(Decimal("0.01")) if value is not None else None
+        return quantize_decimal(value)
 
 
 class ExtractedInvoiceData(BaseModel):
@@ -210,7 +242,7 @@ class ExtractedInvoiceData(BaseModel):
     discount_amount: Decimal | None = None
     total_amount: Decimal | None = None
     ai_confidence: Decimal | None = None
-    line_items: list[ExtractedLineItem] = Field(default_factory=list)
+    line_items: list[ExtractedLineItem] = Field(default_factory=list, max_length=200)
 
     @field_validator("vendor_name", "vendor_email", mode="before")
     @classmethod
@@ -263,7 +295,7 @@ class ExtractedInvoiceData(BaseModel):
     @field_validator("subtotal_amount", "tax_amount", "discount_amount", "total_amount")
     @classmethod
     def quantize_monetary_fields(cls, value: Decimal | None) -> Decimal | None:
-        return value.quantize(Decimal("0.01")) if value is not None else None
+        return quantize_decimal(value)
 
     @field_validator("ai_confidence")
     @classmethod

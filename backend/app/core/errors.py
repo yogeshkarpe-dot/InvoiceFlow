@@ -116,6 +116,13 @@ def register_error_handlers(app: FastAPI) -> None:
             safe_target,
             hint,
         )
+        if get_settings().APP_ENV == "production":
+            return error_response(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                code="DATABASE_UNAVAILABLE",
+                message="Database service is temporarily unavailable. Please retry shortly.",
+                details=None,
+            )
         return error_response(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             code="DATABASE_UNAVAILABLE",
@@ -131,7 +138,9 @@ def register_error_handlers(app: FastAPI) -> None:
 
     @app.exception_handler(Exception)
     async def handle_unexpected_error(request: Request, exc: Exception) -> JSONResponse:
-        logger.exception("Unhandled error on %s %s", request.method, request.url.path, exc_info=exc)
+        # Exception strings/tracebacks can contain SQL parameters and document text.
+        logger.error("Unhandled error on %s %s (type=%s)",
+                     request.method, request.url.path, type(exc).__name__)
         return error_response(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             code="INTERNAL_ERROR",

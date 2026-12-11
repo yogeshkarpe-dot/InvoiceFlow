@@ -1,5 +1,6 @@
 interface Env {
   BACKEND_ORIGIN?: string;
+  PROXY_SHARED_SECRET?: string;
 }
 
 interface PagesContext {
@@ -16,6 +17,11 @@ const HOP_BY_HOP_REQUEST_HEADERS = new Set([
   "cf-connecting-ip",
   "cf-ray",
   "cf-visitor",
+  "x-forwarded-for",
+  "x-forwarded-host",
+  "x-forwarded-proto",
+  "forwarded",
+  "x-invoiceflow-proxy-secret",
 ]);
 
 /**
@@ -25,12 +31,19 @@ const HOP_BY_HOP_REQUEST_HEADERS = new Set([
  */
 export async function onRequest(context: PagesContext): Promise<Response> {
   const backendOrigin = (context.env.BACKEND_ORIGIN ?? "").trim().replace(/\/+$/, "");
-  if (!backendOrigin) {
+  let validOrigin = false;
+  try {
+    const parsed = new URL(backendOrigin);
+    validOrigin = parsed.protocol === "https:" && parsed.pathname === "/" &&
+      !parsed.username && !parsed.password && !parsed.search && !parsed.hash;
+  } catch { /* Return the safe configuration envelope below. */ }
+  const proxySecret = context.env.PROXY_SHARED_SECRET ?? "";
+  if (!validOrigin || proxySecret.length < 32) {
     return new Response(
       JSON.stringify({
         error: {
           code: "PROXY_MISCONFIGURED",
-          message: "BACKEND_ORIGIN environment variable is not configured on Pages.",
+          message: "The application API proxy is not configured correctly.",
           details: null,
         },
       }),
@@ -50,22 +63,28 @@ export async function onRequest(context: PagesContext): Promise<Response> {
       upstreamHeaders.set(key, value);
     }
   });
-  if (!upstreamHeaders.has("x-forwarded-host")) {
-    upstreamHeaders.set("x-forwarded-host", incomingUrl.host);
-  }
-  if (!upstreamHeaders.has("x-forwarded-proto")) {
-    upstreamHeaders.set("x-forwarded-proto", incomingUrl.protocol.replace(":", ""));
-  }
+  upstreamHeaders.set("x-forwarded-host", incomingUrl.host);
+  upstreamHeaders.set("x-forwarded-proto", incomingUrl.protocol.replace(":", ""));
+  upstreamHeaders.set("x-forwarded-for", context.request.headers.get("cf-connecting-ip") || "unknown");
+  upstreamHeaders.set("x-invoiceflow-proxy-secret", proxySecret);
 
   const method = context.request.method.toUpperCase();
   const hasBody = method !== "GET" && method !== "HEAD";
 
-  const upstreamResponse = await fetch(targetUrl, {
+  let upstreamResponse: Response;
+  try {
+    upstreamResponse = await fetch(targetUrl, {
     method,
     headers: upstreamHeaders,
     body: hasBody ? context.request.body : undefined,
     redirect: "manual",
-  });
+    signal: AbortSignal.timeout(65000),
+    });
+  } catch {
+    return new Response(JSON.stringify({ error: { code: "BACKEND_UNAVAILABLE",
+      message: "The backend is unavailable. Please retry shortly.", details: null } }),
+      { status: 502, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
+  }
 
   const responseHeaders = new Headers();
   upstreamResponse.headers.forEach((value, key) => {

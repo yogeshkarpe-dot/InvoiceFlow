@@ -17,7 +17,7 @@ DatabaseHealthStatus = Literal["ok", "unavailable"]
 def format_safe_db_target(database_url: str) -> str:
     """Render database connection target with any password redacted."""
     try:
-        return make_url(database_url).render_as_string(hide_password=True)
+        return make_url(database_url).set(query={}).render_as_string(hide_password=True)
     except Exception:
         return "<invalid_database_url>"
 

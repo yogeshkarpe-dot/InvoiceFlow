@@ -1,11 +1,11 @@
 import io
-import struct
 from pathlib import Path
 
 import pytest
 from pypdf import PdfWriter
 
 from app.core.errors import AppError
+from app.demo.assets import build_synthetic_png_bytes
 from app.demo.fixtures import resolve_samples_dir
 from app.services.file_validation import read_upload_bytes, validate_upload_bytes
 
@@ -20,18 +20,11 @@ def _make_blank_pdf(pages: int) -> bytes:
 
 
 def _make_png(width: int = 16, height: int = 16) -> bytes:
-    ihdr_data = struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0)
-    return (
-        b"\x89PNG\r\n\x1a\n"
-        + struct.pack(">I", 13)
-        + b"IHDR"
-        + ihdr_data
-        + b"\x00\x00\x00\x00"
-    )
+    return build_synthetic_png_bytes(["SYNTHETIC"], width=760, height=640)
 
 
 def _make_jpeg() -> bytes:
-    return b"\xff\xd8\xff\xe0\x00\x10JFIF\x00\x01\x01\x00\x00\x01\x00\x01\x00\x00\xff\xd9"
+    return (Path(__file__).parent / "fixtures/security/synthetic.jpg").read_bytes()
 
 
 def test_valid_synthetic_pdf_png_jpeg_and_sha256() -> None:

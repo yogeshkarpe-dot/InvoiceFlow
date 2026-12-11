@@ -3,12 +3,20 @@ from decimal import Decimal
 from typing import Annotated, Any
 from uuid import UUID
 
-from pydantic import BaseModel, Field, PlainSerializer, computed_field, field_validator
+from pydantic import (
+    BaseModel,
+    Field,
+    PlainSerializer,
+    ValidationInfo,
+    computed_field,
+    field_validator,
+)
 
 from app.schemas.extraction import (
     _parse_optional_date,
     _parse_optional_decimal,
     _sanitize_optional_str,
+    quantize_decimal,
 )
 
 STATUS_LABELS: dict[str, str] = {
@@ -88,13 +96,14 @@ class InvoiceLineItemInput(BaseModel):
 
     @field_validator("quantity", "unit_price")
     @classmethod
-    def quantize_4dp(cls, value: Decimal | None) -> Decimal | None:
-        return value.quantize(Decimal("0.0001")) if value is not None else None
+    def quantize_4dp(cls, value: Decimal | None, info: ValidationInfo) -> Decimal | None:
+        precision = 12 if info.field_name == "quantity" else 14
+        return quantize_decimal(value, precision=precision, scale=4)
 
     @field_validator("tax_amount", "line_total")
     @classmethod
     def quantize_2dp(cls, value: Decimal | None) -> Decimal | None:
-        return value.quantize(Decimal("0.01")) if value is not None else None
+        return quantize_decimal(value)
 
 
 class InvoiceLineItemResponse(BaseModel):
@@ -140,7 +149,7 @@ class InvoiceUpdateRequest(BaseModel):
     discount_amount: Decimal | None = None
     total_amount: Decimal | None = None
     review_notes: str | None = None
-    line_items: list[InvoiceLineItemInput] | None = None
+    line_items: list[InvoiceLineItemInput] | None = Field(default=None, max_length=200)
     expected_updated_at: datetime | None = None
 
     @field_validator("vendor_name", "vendor_email", mode="before")
@@ -193,7 +202,7 @@ class InvoiceUpdateRequest(BaseModel):
     @field_validator("subtotal_amount", "tax_amount", "discount_amount", "total_amount")
     @classmethod
     def quantize_amounts(cls, value: Decimal | None) -> Decimal | None:
-        return value.quantize(Decimal("0.01")) if value is not None else None
+        return quantize_decimal(value)
 
 
 class InvoiceApproveRequest(BaseModel):

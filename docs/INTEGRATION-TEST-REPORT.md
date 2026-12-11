@@ -2,6 +2,10 @@
 
 Date: 2026-12-10. Status: **Step 8 complete, including actual live Gemini backend and React upload verification**. The missing-key and legacy-model blockers were resolved in the follow-up below. Earlier measurements are retained as historical evidence. Step 9 and deployment were not started.
 
+## Step 9 preservation addendum (2026-12-10)
+
+Step 8.1 live evidence and `gemini-3.5-flash-lite` configuration were preserved. Step 9 made zero real Gemini requests; secret audit found no current key in five historical template versions or 815 reachable text/config objects, and `.env` remains ignored/untracked. Final security/regression findings, actual results and release blockers are recorded separately in [RELEASE-READINESS-REPORT.md](RELEASE-READINESS-REPORT.md). Historical Step 8 counts and live request accounting below are unchanged. Deployment has not started.
+
 ## Environment and recovered state
 
 Revision: `293afc2` plus the existing uncommitted Step 7.11 work and this Step 8 change set. All pre-existing modifications, untracked handover/evidence, and the deleted placeholder route were preserved. No commit, reset, push or deployment occurred.

@@ -8,7 +8,10 @@ const root = path.resolve(__dirname, '../..');
 const test = base.extend({
   extraHTTPHeaders: async ({}, use) => {
     const suffix = randomUUID().replaceAll('-', '');
-    await use({ 'X-Forwarded-For': `198.18.${parseInt(suffix.slice(0, 2), 16)}.${parseInt(suffix.slice(2, 4), 16)}` });
+    await use({
+      'X-Forwarded-For': `198.18.${parseInt(suffix.slice(0, 2), 16)}.${parseInt(suffix.slice(2, 4), 16)}`,
+      'X-Invoiceflow-Proxy-Secret': 'invoiceflow-e2e-proxy-shared-secret-synthetic',
+    });
   },
 });
 const backend = process.env.E2E_BACKEND_URL || 'http://127.0.0.1:8001';

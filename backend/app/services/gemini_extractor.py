@@ -12,6 +12,7 @@ from pydantic import ValidationError
 
 from app.core.config import Settings
 from app.core.errors import AppError
+from app.core.extraction_limits import extraction_limits
 from app.schemas.extraction import ExtractedInvoiceData, GeminiWireInvoiceSchema
 from app.services.extraction_provider import ExtractionProvider, ProviderExtractionOutput
 from app.services.file_validation import ValidatedUpload
@@ -103,6 +104,10 @@ class GeminiExtractionProvider(ExtractionProvider):
         )
 
     def extract(self, target: ValidatedUpload | str) -> ProviderExtractionOutput:
+        with extraction_limits.slot(self._settings):
+            return self._extract(target)
+
+    def _extract(self, target: ValidatedUpload | str) -> ProviderExtractionOutput:
         if not isinstance(target, ValidatedUpload):
             raise TypeError("GeminiExtractionProvider requires a ValidatedUpload instance.")
 
@@ -114,6 +119,7 @@ class GeminiExtractionProvider(ExtractionProvider):
             response_mime_type="application/json",
             response_schema=GeminiWireInvoiceSchema,
             temperature=0.1,
+            max_output_tokens=8192,
         )
 
         start = time.perf_counter()
@@ -122,6 +128,7 @@ class GeminiExtractionProvider(ExtractionProvider):
         last_error: AppError | None = None
 
         for attempt in range(1, attempts + 1):
+            extraction_limits.consume(self._settings)
             try:
                 response = client.models.generate_content(
                     model=model,

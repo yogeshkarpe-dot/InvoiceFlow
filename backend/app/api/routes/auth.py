@@ -123,7 +123,7 @@ def _extract_request_origin(request: Request) -> str | None:
 def _verify_csrf_protection(request: Request, settings: Settings) -> None:
     """Enforce Origin allowlist (when sent) + Double-Submit X-CSRF-Token cookie verification."""
     req_origin = _extract_request_origin(request)
-    if req_origin is not None and req_origin not in settings.trusted_origins_list:
+    if req_origin is None or req_origin not in settings.trusted_origins_list:
         raise AppError(
             status_code=status.HTTP_403_FORBIDDEN,
             code="CSRF_VALIDATION_FAILED",
@@ -165,6 +165,8 @@ def register(
     rate_limiter.check(
         scope="auth_register", key=get_client_ip(request), limit=5, window_seconds=60
     )
+    rate_limiter.check(
+        scope="auth_register_global", key="application", limit=50, window_seconds=3600)
     bundle = register_user_account(
         db,
         settings=settings,

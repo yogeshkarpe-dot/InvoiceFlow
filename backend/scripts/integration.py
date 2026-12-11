@@ -25,6 +25,7 @@ def configure(*, live_gemini=False):
         SMTP_HOST="",
         COOKIE_SECURE="",
         ALLOW_LOCAL_DEV_UNAUTHENTICATED_EXTRACTION="false",
+        PROXY_SHARED_SECRET="invoiceflow-e2e-proxy-shared-secret-synthetic",
         GEMINI_MAX_RETRIES="0",
         CORS_ORIGINS="http://localhost:5173," + os.environ.get(
             "E2E_BASE_URL", "http://localhost:4174"),
@@ -33,6 +34,9 @@ def configure(*, live_gemini=False):
     )
     if not live_gemini:
         os.environ["GEMINI_API_KEY"] = ""
+        # The fast SDK-fault matrix exceeds the local default of ten attempts/minute.
+        # Keep a bounded test budget; security tests independently assert lower limits.
+        os.environ["EXTRACTION_REQUESTS_PER_MINUTE"] = "20"
 
 
 def main():
@@ -67,7 +71,7 @@ def main():
         uvicorn.run("app.main:app" if live else "tests.e2e_app:app",
                     host="127.0.0.1", port=int(os.environ.get(
                         "E2E_BACKEND_PORT", "8002" if live else "8001")),
-                    workers=1, access_log=False)
+                    workers=1, access_log=False, proxy_headers=False)
     else:
         import pytest
 

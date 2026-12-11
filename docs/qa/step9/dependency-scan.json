@@ -1,0 +1,60 @@
+{
+  "date": "2026-12-10",
+  "npm": {
+    "command": "npm.cmd audit --json",
+    "exit_code": 0,
+    "metadata": {
+      "vulnerabilities": {
+        "info": 0,
+        "low": 0,
+        "moderate": 0,
+        "high": 0,
+        "critical": 0,
+        "total": 0
+      },
+      "dependencies": {
+        "prod": 102,
+        "dev": 271,
+        "optional": 59,
+        "peer": 0,
+        "peerOptional": 0,
+        "total": 384
+      }
+    }
+  },
+  "python": {
+    "command": ".integration/audit-venv/Scripts/python.exe -m pip_audit --path backend/.venv/Lib/site-packages --format json --output .integration/pip-audit-step9.json --progress-spinner off --cache-dir .integration/pip-audit-cache",
+    "tool": "pip-audit 2.10.1",
+    "exit_code": 1,
+    "packages_scanned": 56,
+    "affected_packages": [
+      {
+        "name": "pytest",
+        "version": "8.4.2",
+        "advisories": [
+          {
+            "id": "PYSEC-2026-1845",
+            "aliases": [
+              "GHSA-6w46-j5rx-g56g",
+              "CVE-2025-71176"
+            ],
+            "fix_versions": [
+              "9.0.3"
+            ]
+          },
+          {
+            "id": "PYSEC-2026-1845",
+            "aliases": [
+              "GHSA-6w46-j5rx-g56g",
+              "CVE-2025-71176"
+            ],
+            "fix_versions": [
+              "9.0.3"
+            ]
+          }
+        ]
+      }
+    ],
+    "note": "Two advisory records describe one unique pytest development-tool vulnerability; no runtime package flagged."
+  }
+}

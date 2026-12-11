@@ -7,6 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.api.routes import audit, auth, dashboard, demo, health, invoices
 from app.core.config import get_settings
 from app.core.errors import register_error_handlers
+from app.core.http_guard import HttpGuard
 from app.core.logging import configure_logging, request_logging_middleware
 from app.db.session import diagnose_db_health
 
@@ -42,6 +43,7 @@ def create_app() -> FastAPI:
     """Construct and configure the FastAPI application."""
     settings = get_settings()
     configure_logging(settings.LOG_LEVEL)
+    settings.validate_runtime()
 
     app = FastAPI(
         title=settings.APP_NAME,
@@ -57,6 +59,7 @@ def create_app() -> FastAPI:
         allow_headers=["Authorization", "Content-Type", "X-CSRF-Token"],
     )
     app.middleware("http")(request_logging_middleware)
+    app.add_middleware(HttpGuard, settings=settings)
 
     register_error_handlers(app)
 

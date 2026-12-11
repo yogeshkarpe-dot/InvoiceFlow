@@ -8,6 +8,16 @@
 
 ## 1. Authentication & Workspace Isolation
 
+### Step 9 transport/resource boundaries
+
+Production requests to `/api/*` except `/api/v1/health` must arrive through the same-origin Pages proxy, authenticated server-to-server with `X-Invoiceflow-Proxy-Secret`; direct requests receive `403 PROXY_AUTH_REQUIRED`. This is an internal hosting credential, never a browser credential or replacement for user Bearer authorization. Development/test permit direct requests; forwarded IP is trusted only with the configured secret. Explicit HTTPS origins and Secure cookies are required in production. Refresh/cookie logout require trusted Origin or Referer plus double-submit CSRF; absence of both origin headers is rejected.
+
+All errors retain `{error:{code,message,details}}`. Additional bounded-resource errors: `429 SERVER_BUSY` (three concurrent uploads/two password operations), `429 EXTRACTION_BUSY` (provider slot), `429 EXTRACTION_BUDGET_EXHAUSTED` (aggregate attempt budget), `503 LIVE_EXTRACTION_DISABLED`, `408 REQUEST_TIMEOUT` (body transfer), `413 PAYLOAD_TOO_LARGE` (pre-parser byte cap). Upload whole-body cap is configured file cap +64KiB, other body cap1MiB; file cap <=5MiB, PDF <=5 pages, image <=25M pixels/10000 per dimension, extracted/corrected lines <=200. Default provider budget is one concurrent request, ten attempts/minute, 100/rolling24h, including retries; in-memory and per instance. Existing per-user rate limits remain.
+
+Amounts exceeding database NUMERIC precision/exponent bounds are schema errors; JSON amounts remain Decimal strings. CSV `summary` and expanded `line_items` modes each enforce <=5000 output rows **before loading** (`422 EXPORT_LIMIT_EXCEEDED`). Protected extra update fields are ignored by existing schemas/services; ownership, internal status and raw extraction are never mass assigned. Production DB errors return generic503 without configuration/path hints; local developer diagnostic hints remain. Password recovery retains a generic200 even on SMTP/network delivery failures, logging only sanitized failure type.
+
+Responses add no-store for non-asset API data, nosniff/no-referrer and generated `X-Request-ID` where the transport guard handles the response. Pages rejects invalid upstream configuration/network failures with safe502 envelopes. Original private document retrieval remains owner501/cross-user404: **no durable original storage was introduced**. Health200 remains liveness with explicit database/demo/configuration fields, not proof of provider availability. See [release report](RELEASE-READINESS-REPORT.md).
+
 - **Public Demo Mode (`/api/v1/demo/*`):**
   - Anonymous visitors require zero signup and interact exclusively via dedicated `/api/v1/demo/*` endpoints scoped strictly to seeded synthetic rows (`is_demo = true AND user_id IS NULL`). Interactive sample extractions, edits, approvals, and rejections live strictly in each visitor's browser `sessionStorage` so visitors can never view or mutate another visitor's data or shared database state.
 - **Authenticated User Workspaces (`/api/v1/auth/*`, `/api/v1/dashboard/summary`, `/api/v1/invoices/*`, `/api/v1/audit-events`):**

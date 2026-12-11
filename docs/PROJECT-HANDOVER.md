@@ -1,6 +1,6 @@
 # InvoiceFlow AI project handover
 
-Updated 2026-12-10. Step 8 is complete, including successful real Gemini backend smoke and React upload verification. See [integration results](INTEGRATION-TEST-REPORT.md), [repeatable testing commands](TESTING.md), prior [Step 7.11 verification](STEP-7.11-COMPLETION-REPORT.md), and [frontend tracker](FRONTEND-IMPLEMENTATION-PLAN.md).
+Updated 2026-12-10. Step 9 local QA/security hardening is complete; release classification is **BLOCKED for durable/confidential private use**, with the synthetic public demo ready with documented limitations. See [release report](RELEASE-READINESS-REPORT.md), [deployment prerequisites](DEPLOYMENT-PREREQUISITES.md), [testing](TESTING.md), and preserved [Step 8 live results](INTEGRATION-TEST-REPORT.md). Step 10 has not started.
 
 ## Product and architecture
 
@@ -8,7 +8,7 @@ InvoiceFlow AI processes invoices through structured extraction, deterministic f
 
 The repository contains two deployable units: a React SPA in `frontend/` and one FastAPI modular monolith in `backend/`. PostgreSQL stores structured data. Gemini extracts fields; Python `Decimal` services decide arithmetic validity and enforce approval rules. No original invoice bytes are persisted in the MVP.
 
-Installed stack: React 19, TypeScript 5.9, Vite 8, Tailwind 4, shadcn-style Radix primitives, Lucide, Recharts, and dynamically imported PDF.js; Python 3.12, FastAPI, Pydantic 2, SQLAlchemy 2, Alembic, psycopg 3, and `google-genai`. The frontend uses custom hooks and a bounded workspace cache, **not TanStack Query**. Use the lockfiles as the dependency version authority.
+Installed stack: React 19, TypeScript 5.9, Vite 8, Tailwind 4, shadcn-style Radix primitives, Lucide, Recharts, and dynamically imported PDF.js; Python 3.12, FastAPI, Pydantic 2, SQLAlchemy 2, Alembic, psycopg 3, and `google-genai`. The frontend uses custom hooks and a bounded workspace cache, **not TanStack Query**. Use the frontend lockfile as its version authority; backend requirements are ranges, with installed versions recorded in verification evidence.
 
 ## Progress
 
@@ -16,9 +16,12 @@ Installed stack: React 19, TypeScript 5.9, Vite 8, Tailwind 4, shadcn-style Radi
 - Steps 7.1–7.10: frontend shell, auth, dashboard, invoice list/upload/review, decisions, audit/CSV, profile/security, and isolated public demo.
 - Step 7.11: recovered route splitting, rendering/cache optimizations and UI polish; completed responsive/accessibility fixes and production-preview verification. Exact results and limitations are in the verification report.
 - Step 8: real React/FastAPI/PostgreSQL integration; deterministic regression has 109 backend passes, 131 frontend passes and six grouped Chrome passes. All three migrations initialized an empty dedicated database. Live opt-in smoke and actual React upload also passed against Gemini and PostgreSQL: 14 header fields and both full line items exactly matched `samples/northstar_clean.pdf`, with zero deterministic validation issues. Two successful generations used `gemini-3.5-flash-lite`; two earlier legacy-model attempts were rejected. See the report for request accounting and evidence.
-- Next, separately authorized milestones: Step 9 final QA/security testing; Step 10 free-tier deployment; Step 11 portfolio case study/presentation. They were not started.
+- Step 9: production configuration/proxy/CSRF/resource/file/schema/CSV/logging/recovery hardening; 148 backend passes + one live skip, 133 frontend passes, eight grouped Chrome passes, all static checks/build pass. Historical template/key scan found no exposure; model remains `gemini-3.5-flash-lite`, zero Step 9 real requests. One Moderate pytest development advisory remains mitigated. Original-document durability, confidential Free Tier use, production SMTP and deployed HTTPS behavior are explicit gates in the report.
+- Next, separately authorized milestones: Step 10 free-tier deployment and resolution/verification of applicable release gates; Step 11 portfolio presentation. Neither was started.
 
 ## Environment and startup
+
+Step 9 used a fresh deterministic API on8003 and production preview on4176 to load the hardening changes without disturbing existing8001/4174 services. These Step 9-only HTTP services were stopped after verification; PostgreSQL and pre-existing services were preserved. Use the consistent port overrides in TESTING.md when reproducing, or restart your own chosen development services to load current code. Production configuration now also needs the server-only proxy shared secret and explicit HTTPS/TLS settings; follow DEPLOYMENT-PREREQUISITES.md rather than historical environment examples.
 
 **Step 8 environment supersedes the recovered service details below:** the old 55432/8000/4173 services were stopped on recovery. Testing created a separate loopback PostgreSQL 18 cluster at `.integration/postgres` on 55433 with `invoiceflow_step8_e2e`; test API is 8001 and production preview is 4174. Use `TEST_DATABASE_URL` and `backend/scripts/integration.py {prepare,test,serve,gemini}` as described in [TESTING.md](TESTING.md), rather than relying on `.env`. The test app is not the live-Gemini app. Run pytest and browser tests sequentially against a shared test database. No existing development/remote database or environment file was changed. Test accounts remain only in the dedicated database; generated artifacts and traces are ignored.
 

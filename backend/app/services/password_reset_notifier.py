@@ -84,7 +84,12 @@ class SmtpOrOutboxPasswordResetNotifier:
 
     def send(self, message: PasswordResetMessage) -> None:
         if self._settings.SMTP_HOST.strip():
-            self._send_via_smtp(message)
+            try:
+                self._send_via_smtp(message)
+            except (smtplib.SMTPException, OSError) as exc:
+                # Keep the public recovery response independent of account presence,
+                # including delivery outages. Never log SMTP text, recipient or link.
+                logger.error("Password reset delivery failed (type=%s).", type(exc).__name__)
             return
 
         env = self._settings.APP_ENV.strip().lower()

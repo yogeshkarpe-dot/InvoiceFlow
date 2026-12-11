@@ -27,6 +27,7 @@ def get_health(
         database=db_status,
         database_issue=db_issue,
         demo_seeded=check_demo_seeded() if db_status == "ok" else False,
-        gemini_configured=bool(settings.GEMINI_API_KEY.strip()),
+        gemini_configured=(settings.LIVE_EXTRACTION_ENABLED
+                           and bool(settings.GEMINI_API_KEY.strip())),
         timestamp=datetime.now(UTC),
     )

@@ -286,7 +286,7 @@ def list_invoices_for_workspace(
             select(1).where(
                 InvoiceLineItem.invoice_id == Invoice.id,
                 InvoiceLineItem.description.ilike(pattern, escape="\\"),
-            )
+            ).correlate(Invoice)
         )
         conditions.append(
             or_(
@@ -298,6 +298,13 @@ def list_invoices_for_workspace(
         )
 
     total_items = int(db.scalar(select(func.count(Invoice.id)).where(*conditions)) or 0)
+    if not paginate and max_rows is not None and include_line_items:
+        expanded_rows = int(db.scalar(select(func.count()).select_from(Invoice).outerjoin(
+            InvoiceLineItem, InvoiceLineItem.invoice_id == Invoice.id).where(*conditions)) or 0)
+        if expanded_rows > max_rows:
+            raise AppError(status_code=422, code="EXPORT_LIMIT_EXCEEDED",
+                           message="Expanded CSV exceeds the row limit. Narrow your filters.",
+                           details={"total_rows": expanded_rows, "max_rows": max_rows})
     if not paginate and max_rows is not None and total_items > max_rows:
         raise AppError(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,

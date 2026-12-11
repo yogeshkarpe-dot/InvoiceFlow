@@ -1,5 +1,29 @@
 # Integration testing
 
+## Step 9 release/security verification
+
+Current results and limitations: [release report](RELEASE-READINESS-REPORT.md), [deployment prerequisites](DEPLOYMENT-PREREQUISITES.md), and redacted [evidence](qa/step9/test-summary.json). Reuse Step 8.1 live Gemini evidence; ordinary regression makes no real provider requests and preserves the verified `gemini-3.5-flash-lite` configuration.
+
+The existing commands below now include `test_step9_security.py` and `test_step9_security_pg.py`: production fail-closed configuration/proxy boundary, forwarded-IP spoofing, missing-origin CSRF, malformed/expired tokens, mass assignment, decimal bounds, image structure/dimensions, streamed body/admission limits, atomic quota accounting, expanded CSV bounds, safe logs/errors and SMTP-outage anti-enumeration. Existing transactional, race, account isolation, migration and recovery tests remain intact.
+
+`frontend/src/lib/pagesProxy.test.ts` verifies proxy headers/cookies/configuration/errors without contacting any upstream host. `frontend/e2e/release-security.spec.cjs` adds two Chrome groups: actual local responses under checked-in Pages CSP (lazy PDF/mobile keyboard/performance) and backend-offline public-demo recovery. It does not fabricate successful extraction responses. Raw screenshots/traces stay ignored; only a synthetic performance summary is written to `docs/qa/step9/`.
+
+The deterministic runner configures a bounded **20 provider attempts/minute** for the fast multi-failure matrix (the application default remains10; security tests independently test smaller minute/day limits). Browser visitors attach the synthetic test proxy secret with independent addresses, matching the new authenticated-forwarding contract. Never use this synthetic secret in production. No limiter-reset HTTP endpoint was added. Run with one worker; in-memory limits are not shared between processes.
+
+To avoid disturbing existing services, Step 9 used `E2E_BACKEND_PORT=8003`, `E2E_BACKEND_URL=http://127.0.0.1:8003`, `E2E_BASE_URL=http://localhost:4176` consistently in API/preview/browser terminals, with the same dedicated `_e2e` database. Start preview with `--port 4176 --strictPort --bypass-lock`. No need to create or reset another existing cluster.
+
+Secret inspection, from `backend/`, makes no network/provider request and emits counts/path labels only:
+
+```powershell
+.venv/Scripts/python.exe scripts/scan_secret_history.py
+```
+
+It checks all locally reachable text/config Git blobs for the configured Gemini key (if present), each historical template for non-placeholder keys, current candidate Git files for configured/common secret signatures, and ignored/untracked `.env`. It cannot establish absence from unreachable objects, remote refs not fetched, or every possible unknown secret format. Do not print `.env` or raw matching values to investigate. Rotate a credential if actual exposure is found; history rewriting requires separate permission.
+
+Dependency checks: `npm.cmd audit --json` from `frontend/`; use an existing/disposable `pip-audit` installation to scan `backend/.venv/Lib/site-packages` via `--path`, not install audit tools into production runtime. Step 9 used `.integration/audit-venv/Scripts/python.exe -m pip_audit --path backend/.venv/Lib/site-packages --format json --output .integration/pip-audit-step9.json --progress-spinner off --cache-dir .integration/pip-audit-cache` from root. Advisory database access may require network approval. Preserve nonzero advisory results; the pytest development-tool finding is documented, not suppressed. CI creates a private owner-only temp parent and passes `pytest --basetemp` to mitigate the shared UNIX temp-root issue. This host's Windows tests do not prove the Linux GitHub workflow has run.
+
+Additional fixtures: `backend/tests/fixtures/security/synthetic.jpg` is a deterministic 16×16 white JPEG created locally from a browser canvas (no customer data). Tests generate a huge-dimension PNG header, truncated containers and an adversarial text PDF in memory. Expected results are rejection before extraction for malformed/oversized images, successful validation for the JPEG, and adapter/schema authority isolation for the mocked adversarial response. These are security/parser tests, not live OCR accuracy assertions.
+
 Step 8 uses the real production-built React SPA, FastAPI routes, SQLAlchemy, and PostgreSQL. Only the Gemini SDK transport is replaced in deterministic tests. Production code never imports the test app. See [results](INTEGRATION-TEST-REPORT.md), [test plan](TEST_PLAN.md), and [previous verification](STEP-7.11-COMPLETION-REPORT.md).
 
 ## Prerequisites and safety
