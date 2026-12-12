@@ -217,3 +217,6 @@ Manual-push verification found b684b0e on GitHub and documentation-only child db
 
 
 Step 10.5B CI investigation identified exhausted document-response fixtures and asynchronous attachment rendering. Focused follow-up 5f46fbbdd28d6c650e46e6036d0a21a8edcb149e prepared in .integration/privacy-ci-release. Ten repeated focused tests and full Node 22.24.0 suite passed, 140 tests; static checks/build passed. Push remains blocked by unavailable Git credentials. Remote CI/deployment/production writes pending. Rollback preserved. NO-GO Step 10.6. See [investigation](UAT-REMEDIATION-REPORT.md).
+
+
+Verified release bfe43db4c94c4984b3a6cd29d1f300caef173ed5 matches the local corrective application tree. Required CI run 48950626894 passed all three jobs. Cloudflare success is a preview; production assets remain old, and Render health lacks the new capability field. Local release/portfolio-v1-verified prepared, remote push blocked by credentials. Native dashboard control unavailable. Read-only Neon integrity and session cleanup baseline pass. Manual deployment steps in [the release report](UAT-REMEDIATION-REPORT.md) are now actionable. GO for manual deployment; NO-GO Step 10.6 until matched production revisions and authorized two-invoice UAT are verified. Updates remain uncommitted.
