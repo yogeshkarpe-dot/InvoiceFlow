@@ -205,3 +205,9 @@ Resume already-authorized verification once owner confirms production binding sa
 Changed: docs/PRODUCTION-INTEGRATION-REPORT.md (new), docs/RENDER-DEPLOYMENT-REPORT.md (status/evidence), docs/DEPLOYMENT-CHECKLIST.md, docs/PROJECT-HANDOVER.md, docs/TASKS.md. All remain uncommitted. git diff --check run. No application regression suite: no source modifications; actual limited production smoke/read-only DB checks above executed instead.
 
 **NO-GO Step10.5:** same-origin integration still fails502; remote build/runtime evidence, successful cookies/CSRF sessions, browser rendering/console and actual cold-start checks remain pending. Do not proceed automatically.
+
+
+Step 10.5B checkpoint ? remediation committed locally as `b684b0e160bb13f681e0df1c71f6600618cd4a0f`. Push blocked by GitHub credentials, exact-SHA CI and deployment pending. Two-invoice production retention plan is authorized but unexecuted. No production records changed. Step 10.6 remains NO-GO. See [release checkpoint and resume steps](UAT-REMEDIATION-REPORT.md#step-105b-release-checkpoint). This checkpoint update is uncommitted.
+
+
+Step 10.5B resume on 2026-12-12 remains blocked by unavailable Git credentials in this execution context; GitHub CLI also reports no login. Existing candidate SHA and rollback ref unchanged. Fresh Python audit completed with only the existing pytest 8.4.2 advisory, duplicated by the service, still mitigated and unresolved. CI, deployments and authorized two-invoice verification await a successful push. NO-GO Step 10.6. See [the updated release checkpoint](UAT-REMEDIATION-REPORT.md). This documentation is uncommitted.
