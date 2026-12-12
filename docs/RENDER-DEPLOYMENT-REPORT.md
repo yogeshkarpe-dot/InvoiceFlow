@@ -386,3 +386,9 @@ Created this report; appended status to DEPLOYMENT-CHECKLIST.md, PROJECT-HANDOVE
 
 
 Step 10.5B resume on 2026-12-12 remains blocked by unavailable Git credentials in this execution context; GitHub CLI also reports no login. Existing candidate SHA and rollback ref unchanged. Fresh Python audit completed with only the existing pytest 8.4.2 advisory, duplicated by the service, still mitigated and unresolved. CI, deployments and authorized two-invoice verification await a successful push. NO-GO Step 10.6. See [the updated release checkpoint](UAT-REMEDIATION-REPORT.md). This documentation is uncommitted.
+
+
+Manual-push verification found b684b0e on GitHub and documentation-only child db17c3d on main. Child CI run 48945687355 has backend/browser PASS and frontend FAIL at the attachment-control test. Awaited label checks prepared locally; all 140 frontend tests, TypeScript and ESLint now pass. Local remediation release branch prepared at b684b0e; remote push still lacks credentials. Original rollback ref preserved. No production deployment or two-invoice writes performed. NO-GO Step 10.6. See [the remediation checkpoint](UAT-REMEDIATION-REPORT.md).
+
+
+Step 10.5B CI investigation identified exhausted document-response fixtures and asynchronous attachment rendering. Focused follow-up 5f46fbbdd28d6c650e46e6036d0a21a8edcb149e prepared in .integration/privacy-ci-release. Ten repeated focused tests and full Node 22.24.0 suite passed, 140 tests; static checks/build passed. Push remains blocked by unavailable Git credentials. Remote CI/deployment/production writes pending. Rollback preserved. NO-GO Step 10.6. See [investigation](UAT-REMEDIATION-REPORT.md).

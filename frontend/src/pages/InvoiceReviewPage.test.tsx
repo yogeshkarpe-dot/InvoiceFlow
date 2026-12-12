@@ -337,7 +337,7 @@ describe("Step 7.7 — Invoice Review Workbench (S-04 / R-01 / R-02)", () => {
     const docSpy = vi
       .spyOn(invoicesApi, "getInvoiceDocumentBlob")
       .mockRejectedValueOnce(new ApiClientError(500, "SERVER_ERROR", "Stream error"))
-      .mockRejectedValueOnce(
+      .mockRejectedValue(
         new ApiClientError(
           501,
           "DOCUMENT_PERSISTENCE_DISABLED",
@@ -360,7 +360,7 @@ describe("Step 7.7 — Invoice Review Workbench (S-04 / R-01 / R-02)", () => {
       type: "image/png",
     });
     fireEvent.change(
-      screen.getByLabelText("Attach local PDF or image for visual reference"),
+      await screen.findByLabelText("Attach local PDF or image for visual reference"),
       { target: { files: [pngFile] } },
     );
     await screen.findByAltText("Invoice source preview: scan.png");
@@ -378,7 +378,7 @@ describe("Step 7.7 — Invoice Review Workbench (S-04 / R-01 / R-02)", () => {
       type: "application/pdf",
     });
     fireEvent.change(
-      screen.getByLabelText("Attach local PDF or image for visual reference"),
+      await screen.findByLabelText("Attach local PDF or image for visual reference"),
       { target: { files: [corruptPdf] } },
     );
     await screen.findByText(/corrupted or encrypted/i);
