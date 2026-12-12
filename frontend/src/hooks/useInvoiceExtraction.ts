@@ -91,6 +91,18 @@ function mapUploadError(err: unknown, reconciliationNote: string | null = null):
       ? (err.details as Record<string, unknown>)
       : null;
 
+  if (code === "LIVE_EXTRACTION_DISABLED") {
+    return {
+      code,
+      message: "Live AI extraction is intentionally disabled in this hosted portfolio. Choose a synthetic sample without Gemini processing.",
+      details: err.details,
+      isAuthExpired: false,
+      isConflict: false,
+      isRetryable: false,
+      reconciliationNote: null,
+    };
+  }
+
   if (
     err.status === 401 ||
     code === "AUTH_REQUIRED" ||

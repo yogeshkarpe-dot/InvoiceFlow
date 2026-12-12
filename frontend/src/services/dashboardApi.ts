@@ -18,6 +18,7 @@ export function getDashboardSummary(
   );
   return apiGet<DashboardSummaryResponse>(`${prefix}/dashboard/summary${qs}`, {
     skipAuth: mode === "demo",
+    timeoutMs: 60000,
     ...options,
   });
 }

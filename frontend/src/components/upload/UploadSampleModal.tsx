@@ -16,6 +16,7 @@ import { FileDropzoneCard } from "@/components/upload/FileDropzoneCard";
 import { useAuth } from "@/contexts/auth-context";
 import { useInvoiceExtraction } from "@/hooks/useInvoiceExtraction";
 import { cn } from "@/lib/utils";
+import { checkHealth } from "@/lib/api";
 
 export interface UploadSampleModalProps {
   open: boolean;
@@ -23,9 +24,18 @@ export interface UploadSampleModalProps {
 }
 
 export function UploadSampleModal({ open, onOpenChange }: UploadSampleModalProps) {
-  const { mode } = useAuth();
+  const { mode, logout } = useAuth();
   const navigate = useNavigate();
   const workflow = useInvoiceExtraction(open);
+  const [liveCapability, setLiveCapability] = React.useState<boolean | null>(null);
+  React.useEffect(() => {
+    if (!open) return;
+    let active = true;
+    void checkHealth().then((health) => {
+      if (active) setLiveCapability(typeof health.live_extraction_enabled === "boolean" ? health.live_extraction_enabled : null);
+    }).catch(() => { if (active) setLiveCapability(null); });
+    return () => { active = false; };
+  }, [open]);
 
   const activeSample = React.useMemo(
     () =>
@@ -41,6 +51,7 @@ export function UploadSampleModal({ open, onOpenChange }: UploadSampleModalProps
         return;
       }
       if (!nextOpen) {
+        setLiveCapability(null);
         workflow.resetWorkflow();
       }
       onOpenChange(nextOpen);
@@ -59,6 +70,7 @@ export function UploadSampleModal({ open, onOpenChange }: UploadSampleModalProps
 
   const handleCloseImmediate = React.useCallback(() => {
     if (workflow.isBusy) return;
+    setLiveCapability(null);
     workflow.resetWorkflow();
     onOpenChange(false);
   }, [onOpenChange, workflow]);
@@ -95,7 +107,7 @@ export function UploadSampleModal({ open, onOpenChange }: UploadSampleModalProps
               </Badge>
             </div>
             <DialogDescription>
-              {mode === "user"
+              {mode === "user" && liveCapability === true
                 ? "Upload a single PDF, PNG, or JPEG invoice (max 5 MB, max 5 pages) for schema-locked Gemini extraction and deterministic accounting validation."
                 : "Inspect local file format validation or replay a synthetic demo invoice into your browser session without calling Google Gemini."}
             </DialogDescription>
@@ -116,6 +128,16 @@ export function UploadSampleModal({ open, onOpenChange }: UploadSampleModalProps
         {isSelectionView ? (
           <div className="grid grid-cols-1 gap-5 md:grid-cols-12">
             <div className="md:col-span-6">
+              {mode === "user" && liveCapability !== true ? (
+                <div className="space-y-3">
+                <p role="status" className="rounded-[var(--radius-sm)] border border-border-default bg-bg-muted p-4 text-sm text-text-secondary">
+                  {liveCapability === false
+                    ? "Live AI extraction is intentionally disabled in this hosted portfolio. Choose a synthetic sample to explore extraction and review without Gemini processing."
+                    : "Live extraction availability could not be confirmed. Synthetic samples remain available without Gemini processing. Close and reopen to check again."}
+                </p>
+                <Button onClick={() => void logout().then(() => workflow.resetWorkflow())}>Sign out and try synthetic samples</Button>
+                </div>
+              ) : (
               <FileDropzoneCard
                 mode={mode}
                 selectedFile={workflow.selectedFile}
@@ -127,9 +149,13 @@ export function UploadSampleModal({ open, onOpenChange }: UploadSampleModalProps
                 onSubmitLiveUpload={() => void workflow.submitLiveUpload()}
                 onCloseModal={handleCloseImmediate}
               />
+              )}
             </div>
 
             <div className="md:col-span-6">
+              {mode === "user" && liveCapability !== true ? (
+                <p className="text-sm text-text-secondary">Synthetic samples replay documented invoice fixtures in the public demo. Changes stay in your browser session and do not create private invoices.</p>
+              ) : (
               <DemoSampleFixtureList
                 mode={mode}
                 samples={workflow.demoSamples}
@@ -140,6 +166,7 @@ export function UploadSampleModal({ open, onOpenChange }: UploadSampleModalProps
                 onRetrySamples={workflow.loadDemoSamples}
                 onSelectSample={(sampleKey) => void workflow.submitDemoSample(sampleKey)}
               />
+              )}
             </div>
           </div>
         ) : (

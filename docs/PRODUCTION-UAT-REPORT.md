@@ -1,0 +1,73 @@
+# Step 10.5 Production User Acceptance Testing
+
+Step 10.5A has a local candidate for capability-aware intake and a longer dashboard wake window. See [the remediation report](UAT-REMEDIATION-REPORT.md). Historical production results below remain evidence for the deployed approved revision. Candidate deployment and production synthetic record verification require separate authorization.
+
+**2026-12-12 · NO-GO for Step 10.6.** Production demo and core authentication passed. The private upload interface offered live extraction and treated the deliberately disabled response as a Gemini outage or configuration problem. The 42.922-second delay test also showed that a first visitor may have to retry manually after about 15 seconds. Private invoice lifecycle acceptance and direct comparison to the approved Figma canvas remain blocked.
+
+| Test target | Evidence |
+|---|---|
+| Pages | [Production frontend](https://invoiceflow-b6x.pages.dev) and same-origin API observed independently |
+| Render | [Production health](https://invoiceflow-api-k49h.onrender.com/api/v1/health) and Step 10.4C idle measurement. The owner confirmed approved `927bdce`, Python `3.12.13`, Singapore Free, the approved single-worker start command and `LIVE_EXTRACTION_ENABLED=false`. Provider logs and dashboard were outside the available evidence. |
+| Release | `release/portfolio-v1` at approved `927bdce62e042ad35e3340ad65de2d4f66445886` per the [production integration report](PRODUCTION-INTEGRATION-REPORT.md). The local HEAD delta from that SHA only includes documentation. |
+| Test browser | Headless Google Chrome `159.0.8154.58` via Playwright, fresh public and authenticated contexts, desktop and responsive viewports below. Mobile coverage used viewport emulation. |
+| Design evidence | [Figma handoff](FIGMA-HANDOFF.md), [frontend spec](FRONTEND_SPEC.md) and deployed captures. The Figma connector could not open the approved file. |
+| Prior evidence | [Render deployment report](RENDER-DEPLOYMENT-REPORT.md), [production integration report](PRODUCTION-INTEGRATION-REPORT.md), [integration test report](INTEGRATION-TEST-REPORT.md) and [testing guide](TESTING.md). |
+
+## Public demo
+
+| ID | Scenario and expected result | Actual result and evidence | Status | Severity | Browser and viewport |
+|---|---|---|---|---|---|
+| PUB-01 | Homepage opens the branded public demo and the sign-in page links back to it | `/` opened Accounts Payable Overview directly, matching S-01. Continue in Public Demo returned from sign-in to `/`. Dashboard and Upload / Try Sample were available without an account. | PASS | — | Chrome 1440 × 900 |
+| PUB-02 | Dashboard balances, counts and charts reflect synthetic data | 8 invoices, 3 pending, 4 approved, 2 flagged, USD 14,690 approved spend and two Recharts charts. | PASS | — | Chrome 1440 × 900 |
+| PUB-03 | History supports search, no-match state, status filter, sorting and paging | Search found the invoice and showed an empty result for a non-match. Approved filter selectable. Total header toggled descending and ascending. Next correctly disabled for the eight-record UI fixture. API returned two sorted approved pages with `page_size=2`. Browser multi-page behavior remains outside this fixture. | PASS | — | Chrome 1440 × 900 and same-origin API |
+| PUB-04 | Review loads itemized fields, totals, PDF and validation | Clean USD sample opened review with PDF canvas and USD 1,540.00 starting total. Changing total to 999.00 ran deterministic validation and blocked approval. Restoring the original total allowed approval. | PASS | — | Chrome 1440 × 900 |
+| PUB-05 | Sample edits and approvals remain browser-local, audit and CSV reflect the sandbox | Approved the sample and saw the audit screen reflect approval. CSV downloaded. A separate browser context could not open the sandbox invoice. Shared invoice listing response matched before and after. | PASS | — | Chrome 1440 × 900, independent browser context and same-origin API |
+| PUB-06 | Natural public use has no unexpected console or network failures | Targeted run visited dashboard, sample review, audit, invoices, CSV and login with zero page exceptions, console errors or unexpected HTTP failures. An earlier standalone request timed out after 30 seconds without an established idle baseline. Controlled failure responses are reported separately. | PASS | — | Chrome 1440 × 900 |
+
+## Authenticated workspace and extraction
+
+| ID | Scenario and expected result | Actual result and evidence | Status | Severity | Browser and viewport |
+|---|---|---|---|---|---|
+| AUTH-01 | Existing synthetic account signs in, enters the private workspace and sees profile | Login 200, private workspace visible, profile Full Name matched the existing synthetic account. Private CSV endpoint returned 200 `text/csv`. Private invoice data and populated export were unavailable in the empty ledger. | PASS | — | Chrome desktop and same-origin API |
+| AUTH-02 | Refresh restores the session, protects cookies and rejects invalid CSRF | Two `Set-Cookie` headers. Refresh was host-only, Secure, HttpOnly, Lax, path `/api/v1/auth`. CSRF was Secure, readable, Lax, path `/`. Valid refresh 200 rotated the token, browser reload restored workspace, foreign Origin and invalid CSRF returned 403. Cookie-only private ledger returned 401. | PASS | — | Chrome desktop and same-origin API |
+| AUTH-03 | Logout revokes tokens and protects profile | Logout-all 200 cleared both cookies. Old bearer and subsequent refresh returned 401. Profile redirected to `/login`. Zero uncaught authenticated page errors on the lifecycle run. | PASS | — | Chrome desktop and same-origin API |
+| AUTH-04 | Private invoice creation, edit, validation, approval, rejection and audit on persisted records | Production private ledger had zero invoices. The disabled live path is the supported intake mechanism, so there was no private record to exercise. No persistent invoice test writes were authorized or performed. | BLOCKED | — | Chrome desktop and same-origin API |
+| AUTH-05 | Recovery unavailable with honest UI feedback | Synthetic unregistered address returned 503 `PASSWORD_RECOVERY_UNAVAILABLE`. Browser said recovery email is unavailable and offered the public demo. No inbox-success state appeared. | PASS | — | Chrome 1440 × 900 |
+| AUTH-06 | A session that can no longer refresh cannot open a protected route | A browser-intercepted refresh 401 redirected `/settings/profile` to `/login`. Production revocation provided independent real-session evidence in AUTH-03. Natural expiration by waiting out the production token lifetime was outside this run. | PASS for controlled expiry handling | — | Chrome 1440 × 900 |
+| AI-01 | Portfolio stays live-AI-off while deterministic samples work | Owner-confirmed flag `false`, current same-origin health `gemini_configured=false`, public deterministic extraction and validation worked. Zero Gemini requests. | PASS | — | Chrome 1440 × 900 and same-origin health |
+| AI-02 | Private UI explains deliberately disabled extraction | Authenticated UI still exposed Run Live Extraction. A request for the synthetic fixture was intercepted before reaching Render and answered with 503 `LIVE_EXTRACTION_DISABLED`. The deployed client displayed “Google Gemini extraction service is unavailable or not configured on the server right now.” The approved hook maps this response to a generic 503. The form remained in an error state with no extraction result. | FAIL | Medium, user-facing policy mismatch | Chrome 1440 × 900, controlled response |
+| AI-03 | Live upload rejects unsupported files and oversize inputs before provider execution | `.txt` returned 415 `UNSUPPORTED_MEDIA_TYPE` and a synthetic 5.4 MB payload returned 413 `PAYLOAD_TOO_LARGE`. Public sample was a bundled synthetic PDF. No valid live extraction upload was sent to Render. | PASS | — | Chrome desktop session and same-origin API |
+
+## Responsive and accessibility
+
+| ID | Browser and viewport | Expected result | Actual result | Status | Severity |
+|---|---|---|---|---|---|
+| UI-01 | Chrome 1920 × 1080 | Dashboard, invoice list and PDF review fit layout | No root horizontal overflow. Desktop review canvas visible. | PASS | — |
+| UI-02 | Chrome 1440 × 900 | Same | No root horizontal overflow. Desktop review canvas visible. | PASS | — |
+| UI-03 | Chrome 1366 × 768 | Same | No root horizontal overflow. Desktop review canvas visible. | PASS | — |
+| UI-04 | Chrome 1024 × 768 | Same | No root horizontal overflow. Review canvas visible. | PASS | — |
+| UI-05 | Chrome 768 × 1024 | Tablet layout with collapsible PDF | Review Fields initially active. Expand Document exposed the PDF with no root horizontal overflow. Dashboard and list captured. | PASS | — |
+| UI-06 | Chrome 390 × 844 | Mobile overview, cards and tabbed review | Mobile invoice cards and Fields/Document tabs. Document tab showed PDF with no root horizontal overflow. | PASS | — |
+| UI-07 | Chrome 360 × 800 | Same on narrow mobile | Dashboard and list captured. Review Document tab exposed PDF with no root horizontal overflow. | PASS | — |
+| UI-08 | Chrome desktop, tablet and mobile | Compare live layouts with approved design | Compared structure, Inter typography, dashboard cards/charts, invoice cards and responsive review controls against documented S-01, S-02, S-04 and responsive references. Connector access prevented direct visual comparison to the approved frame canvas. | BLOCKED | — |
+| A11Y-01 | Chrome 1440 × 900 and 390 × 844 | Keyboard navigation, labels, focus and validation | Tab reached the labelled sign-in fields. Focus changed the email border to cobalt and displayed a 3px outline shadow. Submitting blank form showed both validation messages. Enter opened the sample dialog, focus moved inside and Escape returned focus to the trigger. | PASS | — |
+| A11Y-02 | Chrome 390 × 844 | Readable contrast and usable touch controls | Sampled login heading contrast 17.85:1. Navigation trigger measured 36 × 36 CSS pixels. This was spot coverage of contrast and targets. Screen readers, physical devices and full dialog focus trapping were outside this run. | PASS | — |
+
+## Cold-start experience and integrity
+
+| ID | Expected result | Actual result and evidence | Status | Severity | Surface |
+|---|---|---|---|---|---|
+| RES-01 | Slow or unavailable backend shows status and allows recovery | Held the dashboard response for 42,922 ms in Chrome, based on the genuine Step 10.4C measurement, and supplied a controlled 503. Waking backend notice appeared. The app moved to a retryable error at about 15.3 seconds, before the simulated wake completed. Retry restored the chart when normal service was available. | PASS for graceful recovery | Medium limitation, initial visit can require manual retry | Chrome 1440 × 900 |
+| DB-01 | Approved schema and production records remain intact | Explicit read-only Neon query over the pooled connection. Head `0003_user_auth_workspaces`, TLS to the pooler true, required channel binding, 6 demo vendors, 8 demo invoices, 14 line items, 22 demo audit events, 0 private invoices, 0 stored originals, 1 existing synthetic user. No migration, seed or financial writes. | PASS | — | Neon SQL and public API before/after comparison |
+| DB-02 | Temporary sessions revoked and local config preserved | Read-only query found 0 active refresh sessions and 0 unused reset tokens. Authorized password resets and revocation affected the single synthetic account and left normal authentication audit records. Development `.env` matched the saved SHA-256 fingerprint. Both env files are ignored and untracked. | PASS | — | Neon SQL, Git and local fingerprint |
+| SEC-01 | Assets and browser evidence contain no production credentials | 35 deployed HTML/JS/CSS responses compared with known configured secret values and database passwords. Zero matches and zero fetch failures. Browser evidence retained only status, cookie attributes and synthetic visuals. | PASS | — | Pages HTTPS and sanitized Chrome evidence |
+
+The TLS check concerns the inspected psycopg client connection to the Neon pooler. `pg_stat_ssl` on that pooled session reported `false` for the downstream server session. No claim is made about encryption beyond the client-to-pooler hop based on that query. Approved backend deploy details and the remote live-extraction toggle remain owner-attested as documented above.
+
+## Evidence and disposition
+
+- [Screenshot directory](qa/step10.5) contains 29 sanitized captures covering the dashboard, invoice list and review at all seven sizes, narrow review Fields views, blank-form validation, unavailable recovery and controlled loading/extraction errors. No authenticated production network dumps, passwords, cookies or tokens are included.
+- Test commands used workspace-ignored runners. `node .integration/uat105.cjs`, `node .integration/uat105-mobile.cjs`, `node .integration/uat105-a11y.cjs`, `node .integration/uat105-final.cjs`, the targeted slow and extra Chrome runs, `backend/.venv/Scripts/python.exe .integration/uat105-run-auth.py`, the authorized profile follow-up and the read-only `.integration/uat105-integrity.py` and `.integration/uat105-assets.py` checks. Initial viewport and focus assertions were corrected and rerun. Only the controlled failure runs intentionally induced error responses.
+- Application behavior and deployment settings were preserved. No code fixes, cloud resource changes, Gemini calls, commits, pushes or Step 10.6 work occurred.
+- `git diff --check` and the equivalent no-index check of the untracked UAT report found no whitespace errors. The three existing rollout documents were updated. The Step 10.4 integration and Render reports were kept as evidence.
+- **NO-GO for Step 10.6.** Resolve or explicitly accept the extraction messaging mismatch and cold-start retry limitation. Complete direct Figma comparison when access is available and agree on a separate, non-production acceptance route or an explicit scope exception for private invoice lifecycle coverage while production extraction remains off.

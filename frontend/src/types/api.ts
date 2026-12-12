@@ -26,6 +26,7 @@ export interface HealthResponse {
   database: "ok" | "unavailable";
   demo_seeded: boolean;
   gemini_configured: boolean;
+  live_extraction_enabled?: boolean;
   timestamp: string;
 }
 

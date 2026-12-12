@@ -1,6 +1,8 @@
 # API Contract — InvoiceFlow AI
 
 **Base Path:** `/api/v1`  
+
+Step 10.5A candidate adds `live_extraction_enabled` to the health response. This boolean reports backend policy independently of provider readiness. Clients must keep live intake unavailable when it is false, absent, malformed or unavailable. `gemini_configured` retains its readiness meaning. No provider credentials are returned.
 **Content Type:** `application/json` (except file upload `multipart/form-data`, document preview binary stream, and CSV export `text/csv`)  
 **Monetary Serialization:** 2-decimal strings (e.g., `"1250.00"`); quantities/unit prices up to 4 decimals as strings (e.g., `"2.5000"`, `"49.9500"`). Dates use ISO 8601 `YYYY-MM-DD`; timestamps use UTC ISO 8601 (`Z`).
 

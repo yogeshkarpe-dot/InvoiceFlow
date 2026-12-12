@@ -12,4 +12,5 @@ class HealthResponse(BaseModel):
     database_issue: str | None = None
     demo_seeded: bool
     gemini_configured: bool
+    live_extraction_enabled: bool = False
     timestamp: datetime

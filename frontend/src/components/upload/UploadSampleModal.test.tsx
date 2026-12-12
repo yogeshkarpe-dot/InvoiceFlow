@@ -1,4 +1,5 @@
 import * as React from "react";
+import * as api from "@/lib/api";
 import {
   act,
   fireEvent,
@@ -8,7 +9,7 @@ import {
   within,
 } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ToastProvider } from "@/components/ui/toast";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -151,7 +152,7 @@ function RouteProbe() {
   );
 }
 
-function renderModalHarness({
+async function renderModalHarness({
   initialOpen = true,
   authenticated = false,
 }: {
@@ -176,7 +177,7 @@ function renderModalHarness({
     );
   }
 
-  return render(
+  return act(async () => render(
     <TooltipProvider>
       <ToastProvider>
         <AuthProvider skipInitialRefresh={!authenticated}>
@@ -190,10 +191,24 @@ function renderModalHarness({
         </AuthProvider>
       </ToastProvider>
     </TooltipProvider>,
-  );
+  ));
 }
 
 describe("UploadSampleModal (S-03 & S-03b)", () => {
+  beforeEach(() => {
+    vi.spyOn(api, "checkHealth").mockResolvedValue({ status: "ok", database: "ok", demo_seeded: true, gemini_configured: true, live_extraction_enabled: true, timestamp: new Date().toISOString() });
+  });
+  it.each([false, undefined])("fails closed for capability %s", async capability => {
+    vi.mocked(api.checkHealth).mockResolvedValue({ status: "ok", database: "ok", demo_seeded: true, gemini_configured: false, live_extraction_enabled: capability, timestamp: new Date().toISOString() });
+    await renderModalHarness({authenticated:true});
+    expect(screen.queryByRole("button", {name:/Run Live Extraction/})).not.toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent(capability === false ? "intentionally disabled" : "could not be confirmed");
+  });
+  it("fails closed for unavailable capability", async () => {
+    vi.mocked(api.checkHealth).mockRejectedValue(new Error("unavailable"));
+    await renderModalHarness({authenticated:true});
+    expect(screen.queryByRole("button", {name:/Run Live Extraction/})).not.toBeInTheDocument();
+  });
   afterEach(() => {
     URL.createObjectURL = ORIGINAL_CREATE_OBJECT_URL;
     URL.revokeObjectURL = ORIGINAL_REVOKE_OBJECT_URL;
@@ -227,7 +242,7 @@ describe("UploadSampleModal (S-03 & S-03b)", () => {
       },
     );
 
-    renderModalHarness({ authenticated: true });
+    await renderModalHarness({ authenticated: true });
     await waitFor(() => {
       expect(screen.getByText("Private Workspace")).toBeInTheDocument();
     });
@@ -300,7 +315,7 @@ describe("UploadSampleModal (S-03 & S-03b)", () => {
     URL.createObjectURL = createMock;
     URL.revokeObjectURL = revokeMock;
 
-    renderModalHarness({ authenticated: true });
+    await renderModalHarness({ authenticated: true });
     await waitFor(() => {
       expect(screen.getByText("Private Workspace")).toBeInTheDocument();
     });
@@ -370,7 +385,7 @@ describe("UploadSampleModal (S-03 & S-03b)", () => {
       });
     });
 
-    renderModalHarness({ authenticated: true });
+    await renderModalHarness({ authenticated: true });
     await waitFor(() => {
       expect(screen.getByText("Private Workspace")).toBeInTheDocument();
     });
@@ -429,7 +444,7 @@ describe("UploadSampleModal (S-03 & S-03b)", () => {
       }),
     );
 
-    renderModalHarness({ authenticated: true });
+    await renderModalHarness({ authenticated: true });
     await waitFor(() => {
       expect(screen.getByText("Private Workspace")).toBeInTheDocument();
     });
@@ -498,7 +513,7 @@ describe("UploadSampleModal (S-03 & S-03b)", () => {
   ])("handles $label cleanly with accurate guidance and retry policy", async ({ err, expectCode, expectRetry }) => {
     const uploadSpy = vi.spyOn(invoicesApi, "uploadInvoice").mockRejectedValueOnce(err);
 
-    renderModalHarness({ authenticated: true });
+    await renderModalHarness({ authenticated: true });
     await waitFor(() => {
       expect(screen.getByText("Private Workspace")).toBeInTheDocument();
     });
@@ -549,7 +564,7 @@ describe("UploadSampleModal (S-03 & S-03b)", () => {
       pagination: { page: 1, page_size: 10, total_items: 1, total_pages: 1 },
     });
 
-    renderModalHarness({ authenticated: true });
+    await renderModalHarness({ authenticated: true });
     await waitFor(() => {
       expect(screen.getByText("Private Workspace")).toBeInTheDocument();
     });
@@ -580,7 +595,7 @@ describe("UploadSampleModal (S-03 & S-03b)", () => {
       pagination: { page: 1, page_size: 10, total_items: 0, total_pages: 1 },
     });
 
-    renderModalHarness({ authenticated: true });
+    await renderModalHarness({ authenticated: true });
     await waitFor(() => {
       expect(screen.getByText("Private Workspace")).toBeInTheDocument();
     });
@@ -602,7 +617,7 @@ describe("UploadSampleModal (S-03 & S-03b)", () => {
     );
     vi.spyOn(authApi, "logoutSession").mockResolvedValue({ ok: true, message: "Signed out" });
 
-    renderModalHarness({ authenticated: true });
+    await renderModalHarness({ authenticated: true });
     await waitFor(() => {
       expect(screen.getByText("Private Workspace")).toBeInTheDocument();
     });
@@ -654,7 +669,7 @@ describe("UploadSampleModal (S-03 & S-03b)", () => {
         }),
       );
 
-    renderModalHarness({ authenticated: false });
+    await renderModalHarness({ authenticated: false });
 
     // Failed demo sample list does not spin endlessly; clicking Retry loads list cleanly
     await screen.findByText("Sample library unavailable");
