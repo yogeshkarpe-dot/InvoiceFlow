@@ -234,7 +234,7 @@ function renderWorkbench(
   );
 }
 
-describe("Step 7.7 — Invoice Review Workbench (S-04 / R-01 / R-02)", () => {
+describe("Step 7.7 — Invoice review (S-04 / R-01 / R-02)", () => {
   afterEach(() => {
     URL.createObjectURL = ORIGINAL_CREATE_OBJECT_URL;
     URL.revokeObjectURL = ORIGINAL_REVOKE_OBJECT_URL;
@@ -303,18 +303,18 @@ describe("Step 7.7 — Invoice Review Workbench (S-04 / R-01 / R-02)", () => {
     expect(screen.getByLabelText(/^Tax Amount/)).toHaveValue("");
     expect(screen.getByLabelText(/^Tax Amount/)).toHaveAttribute(
       "placeholder",
-      "Not detected (null)",
+      "Not provided",
     );
     expect(screen.getByLabelText(/^Discount Amount/)).toHaveValue("0.00");
     expect(screen.getByLabelText(/^Grand Total/)).toHaveValue("1390.00");
-    expect(screen.getByText("AI Confidence: 94.0%")).toBeInTheDocument();
+    expect(screen.queryByText(/AI Confidence:/)).not.toBeInTheDocument();
 
     // Blocking, warning, and duplicate alerts render backend details safely
     expect(screen.getByTestId("blocking-validation-alert")).toHaveTextContent(
-      "TOTAL_MISMATCH",
+      "Invoice total does not match",
     );
     expect(screen.getByTestId("warning-validation-alert")).toHaveTextContent(
-      "DUE_BEFORE_INVOICE_DATE",
+      "The due date is before the invoice date",
     );
     expect(screen.getByTestId("duplicate-detection-alert")).toHaveTextContent(
       "INV-2026-883",
@@ -348,12 +348,12 @@ describe("Step 7.7 — Invoice Review Workbench (S-04 / R-01 / R-02)", () => {
     renderWorkbench(["/invoices/inv-hist-501"], true);
 
     await screen.findByText("Unable to display source document");
-    expect(screen.getByText("AI Confidence: Unavailable")).toBeInTheDocument();
+    expect(screen.queryByText(/AI Confidence:/)).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Retry Document" }));
-    await screen.findByText(/Original Document Not Stored on Server/i);
+    await screen.findByText(/Original file unavailable/i);
     expect(docSpy).toHaveBeenCalledTimes(2);
-    expect(screen.getByTestId("document-sha256")).toHaveTextContent("f".repeat(64));
+    expect(screen.queryByTestId("document-sha256")).not.toBeInTheDocument();
 
     // Attach local PNG file client-side only
     const pngFile = new File([new Uint8Array([1, 2, 3])], "scan.png", {
@@ -365,12 +365,12 @@ describe("Step 7.7 — Invoice Review Workbench (S-04 / R-01 / R-02)", () => {
     );
     await screen.findByAltText("Invoice source preview: scan.png");
     expect(
-      screen.getByText("Local file reference (browser memory only)"),
+      screen.getByText("Local reference only - not uploaded"),
     ).toBeInTheDocument();
 
     // Detach local reference revokes its ObjectURL and returns to privacy card
     fireEvent.click(screen.getByRole("button", { name: "Clear Reference" }));
-    await screen.findByText(/Original Document Not Stored on Server/i);
+    await screen.findByText(/Original file unavailable/i);
     expect(revokeMock).toHaveBeenCalledWith("blob:invoiceflow/local-png");
 
     // Corrupted PDF attaches cleanly and shows safe render error
@@ -405,7 +405,7 @@ describe("Step 7.7 — Invoice Review Workbench (S-04 / R-01 / R-02)", () => {
           event_type: "invoice.updated",
           actor_type: "user",
           actor_label: "Elena Reviewer",
-          summary: "Updated 2 invoice field(s).",
+          summary: "Invoice details updated.",
           metadata_json: {
             changed_fields: {
               total_amount: { before: "1390.00", after: "1300.00" },
@@ -482,10 +482,10 @@ describe("Step 7.7 — Invoice Review Workbench (S-04 / R-01 / R-02)", () => {
     // Inspect Audit Trail and Raw JSON tabs cleanly
     fireEvent.click(screen.getByRole("tab", { name: /Audit Trail \(1\)/i }));
     expect(screen.getByTestId("invoice-audit-trail")).toHaveTextContent(
-      "Updated 2 invoice field(s).",
+      "Invoice details updated.",
     );
 
-    fireEvent.click(screen.getByRole("tab", { name: "Raw AI JSON" }));
+    fireEvent.click(screen.getByText("Technical extraction details", { selector: "summary" }));
     expect(screen.getByTestId("invoice-raw-json")).toHaveTextContent(
       "gemini-2.5-flash",
     );
@@ -516,7 +516,7 @@ describe("Step 7.7 — Invoice Review Workbench (S-04 / R-01 / R-02)", () => {
     const leaveDialog = await screen.findByRole("dialog");
     expect(within(leaveDialog).getByText("Leave without saving changes?")).toBeInTheDocument();
 
-    fireEvent.click(within(leaveDialog).getByRole("button", { name: "Stay on Workbench" }));
+    fireEvent.click(within(leaveDialog).getByRole("button", { name: "Keep editing" }));
     expect(screen.getByTestId("route-location")).toHaveTextContent("/invoices/inv-apex-1");
     expect(vendorInput).toHaveValue("Apex Freight Amended LLC");
 
@@ -615,6 +615,9 @@ describe("Step 7.7 — Invoice Review Workbench (S-04 / R-01 / R-02)", () => {
     fireEvent.click(screen.getByRole("button", { name: "Save Changes" }));
 
     await screen.findByTestId("concurrency-conflict-alert");
+    expect(screen.getByTestId("concurrency-conflict-alert")).toHaveTextContent("This invoice has changed");
+    expect(screen.getByTestId("concurrency-conflict-alert")).toHaveTextContent("Load the latest version while keeping your edits");
+    expect(screen.getByTestId("concurrency-conflict-alert")).not.toHaveTextContent("STALE_UPDATE");
     expect(screen.getByLabelText(/^Grand Total/)).toHaveValue("1300.00");
 
     fireEvent.click(
@@ -636,7 +639,7 @@ describe("Step 7.7 — Invoice Review Workbench (S-04 / R-01 / R-02)", () => {
     );
   });
 
-  it("20: keeps Public Demo corrections strictly inside DemoSandbox sessionStorage via /demo/validate-sandbox", async () => {
+  it("20: keeps Demo mode corrections strictly inside DemoSandbox sessionStorage via /demo/validate-sandbox", async () => {
     const demoDetail = makeInvoiceDetail({
       id: "demo-apex-1",
       is_demo: true,
@@ -661,8 +664,8 @@ describe("Step 7.7 — Invoice Review Workbench (S-04 / R-01 / R-02)", () => {
 
     renderWorkbench(["/invoices/demo-apex-1"], false);
 
-    // Wait for Synthetic Facsimile fallback (GAP-08)
-    await screen.findByText("Synthetic Facsimile");
+    // Wait for Sample document fallback (GAP-08)
+    await screen.findByText("Sample document");
     expect(getSpy).toHaveBeenCalledWith("demo", "demo-apex-1", expect.any(Object));
 
     fireEvent.change(screen.getByLabelText(/^Grand Total/), {

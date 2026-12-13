@@ -115,6 +115,7 @@ export function ExportCsvDialog({
     try {
       const baseQuery = toInvoiceListQuery(filters);
       const exportQuery = {
+        flagged: baseQuery.flagged,
         q: baseQuery.q,
         status: baseQuery.status,
         validation_status: baseQuery.validation_status,
@@ -228,7 +229,7 @@ export function ExportCsvDialog({
       <DialogContent className="max-w-[460px]">
         <DialogHeader>
           <DialogTitle className="text-[18px] font-semibold tracking-[-0.015em] text-text-primary">
-            Export Filtered Ledger to CSV
+            Export invoices
           </DialogTitle>
           <DialogDescription>
             Applies current filters ({matchingCount} matching invoice
@@ -241,14 +242,14 @@ export function ExportCsvDialog({
         <div className="rounded-[var(--radius-sm)] border border-border-default bg-bg-subtle px-3 py-2.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-[11px] font-semibold uppercase tracking-[0.04em] text-text-muted">
-              Active Export Scope
+              Included invoices
             </span>
             <Badge
               variant={mode === "demo" ? "info" : "outline"}
               shape="square"
               className="text-[11px]"
             >
-              {mode === "demo" ? "Demo Sandbox CSV" : "Private Workspace Stream"}
+              {mode === "demo" ? "Demo invoices" : "Your invoices"}
             </Badge>
           </div>
           {filterChips.length > 0 ? (
@@ -266,12 +267,16 @@ export function ExportCsvDialog({
             </div>
           ) : (
             <p className="mt-1 text-[12px] text-text-secondary">
-              All workspace invoices matching default ledger order.
+              All invoices in the current list order.
             </p>
           )}
         </div>
 
         {/* Mode selection cards matching Figma M-04 */}
+        <p className="text-[12px] leading-[18px] text-text-secondary">
+          Extraction scores in the summary file are unverified estimates; sample scores are preset.
+          They are not measured accuracy. Review invoice amounts before using the export.
+        </p>
         <div role="radiogroup" aria-label="CSV export layout" className="space-y-2.5">
           {EXPORT_MODES.map((option) => {
             const selected = exportMode === option.value;

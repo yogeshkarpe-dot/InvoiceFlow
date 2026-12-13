@@ -7,6 +7,7 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { formatCurrency } from "@/lib/decimal";
 import { formatIsoDateDisplay } from "@/lib/demoSandboxDashboard";
 import { cn } from "@/lib/utils";
+import { buildQueryString } from "@/lib/api";
 import type { AttentionInvoiceItem } from "@/types/api";
 
 function describeAttentionCondition(item: AttentionInvoiceItem): {
@@ -27,7 +28,7 @@ function describeAttentionCondition(item: AttentionInvoiceItem): {
   }
   if (item.validation_status === "failed") {
     return {
-      summary: "Deterministic math or required-field validation failed",
+      summary: "Review the highlighted amount or missing information",
       isUrgent: true,
     };
   }
@@ -44,7 +45,7 @@ function describeAttentionCondition(item: AttentionInvoiceItem): {
     };
   }
   return {
-    summary: `Passed deterministic math · Ready for human review (${formatIsoDateDisplay(item.invoice_date)})`,
+    summary: `Checks passed · Ready for human review (${formatIsoDateDisplay(item.invoice_date)})`,
     isUrgent: false,
   };
 }
@@ -53,6 +54,8 @@ export interface AttentionQueueCardProps {
   items: AttentionInvoiceItem[];
   needsReviewCount: number;
   activeCurrency: string;
+  dateFrom?: string | null;
+  dateTo?: string | null;
 }
 
 /**
@@ -63,16 +66,18 @@ export function AttentionQueueCard({
   items,
   needsReviewCount,
   activeCurrency,
+  dateFrom,
+  dateTo,
 }: AttentionQueueCardProps) {
   return (
     <Card>
       <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 pb-3">
         <CardTitle as="h2">
-          Needs Attention Queue ({needsReviewCount} Pending Review)
+          Review next ({needsReviewCount} pending)
         </CardTitle>
         <Button asChild variant="ghost" size="sm" className="text-text-secondary hover:text-text-primary">
-          <Link to="/invoices?status=needs_review">
-            <span>View All Invoices</span>
+          <Link to={"/invoices" + buildQueryString({status:"needs_review",date_from:dateFrom || undefined,date_to:dateTo || undefined})}>
+            <span>View pending invoices</span>
             <ArrowRight className="size-3.5" aria-hidden="true" />
           </Link>
         </Button>

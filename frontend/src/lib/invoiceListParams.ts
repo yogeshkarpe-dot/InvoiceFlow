@@ -19,15 +19,15 @@ export const INVOICE_STATUS_OPTIONS: Array<{ value: InvoiceStatus; label: string
 ];
 
 export const VALIDATION_STATUS_OPTIONS: Array<{ value: ValidationStatus; label: string }> = [
-  { value: "passed", label: "Math Passed" },
+  { value: "passed", label: "Checks passed" },
   { value: "warning", label: "Warning" },
-  { value: "failed", label: "Math Error" },
+  { value: "failed", label: "Needs correction" },
   { value: "pending", label: "Pending Check" },
 ];
 
 export const DUPLICATE_STATUS_OPTIONS: Array<{ value: DuplicateStatus; label: string }> = [
   { value: "none", label: "No Duplicate" },
-  { value: "potential_duplicate", label: "Near Duplicate" },
+  { value: "potential_duplicate", label: "Possible duplicate" },
 ];
 
 export const CURRENCY_FILTER_OPTIONS = ["USD", "EUR", "GBP", "CAD", "AUD", "INR"] as const;
@@ -51,6 +51,7 @@ const ISO_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const ISO_CURRENCY_PATTERN = /^[A-Z]{3}$/;
 
 export interface InvoiceFilterState {
+  flagged?: boolean;
   q: string;
   status: InvoiceStatus | "";
   validation_status: ValidationStatus | "";
@@ -85,6 +86,7 @@ export const DEFAULT_INVOICE_FILTER_STATE: InvoiceFilterState = {
 export interface ActiveFilterChip {
   key: keyof Pick<
     InvoiceFilterState,
+    | "flagged"
     | "q"
     | "status"
     | "validation_status"
@@ -136,6 +138,7 @@ export function parseInvoiceListParams(searchParams: URLSearchParams): InvoiceFi
   const maxScaled = maxRaw ? tryParseScaledDecimal(maxRaw, 2) : null;
 
   return {
+    flagged: searchParams.get("flagged") === "true",
     q: qRaw.slice(0, 120),
     status: ALLOWED_STATUSES.has(statusRaw) ? (statusRaw as InvoiceStatus) : "",
     validation_status: ALLOWED_VALIDATIONS.has(valRaw) ? (valRaw as ValidationStatus) : "",
@@ -157,6 +160,7 @@ export function parseInvoiceListParams(searchParams: URLSearchParams): InvoiceFi
 
 export function serializeInvoiceListParams(state: InvoiceFilterState): URLSearchParams {
   const params = new URLSearchParams();
+  if (state.flagged) params.set("flagged", "true");
   const trimmedQ = state.q.trim();
   if (trimmedQ) params.set("q", trimmedQ);
   if (state.status) params.set("status", state.status);
@@ -176,6 +180,7 @@ export function serializeInvoiceListParams(state: InvoiceFilterState): URLSearch
 
 export function toInvoiceListQuery(state: InvoiceFilterState): InvoiceListQuery {
   return {
+    flagged: state.flagged || undefined,
     q: state.q.trim() || undefined,
     status: state.status || undefined,
     validation_status: state.validation_status || undefined,
@@ -194,7 +199,7 @@ export function toInvoiceListQuery(state: InvoiceFilterState): InvoiceListQuery 
 
 export function hasActiveInvoiceFilters(state: InvoiceFilterState): boolean {
   return Boolean(
-    state.q.trim() ||
+    state.flagged || state.q.trim() ||
       state.status ||
       state.validation_status ||
       state.duplicate_status ||
@@ -215,6 +220,7 @@ export function getInvoiceFilterValidationError(state: InvoiceFilterState): stri
 
 export function getActiveFilterChips(state: InvoiceFilterState): ActiveFilterChip[] {
   const chips: ActiveFilterChip[] = [];
+  if (state.flagged) chips.push({ key: "flagged", label: "Needs attention" });
   if (state.q.trim()) {
     chips.push({ key: "q", label: `Search: "${state.q.trim()}"` });
   }

@@ -73,7 +73,7 @@ export function AccountUserMenu({ user }: AccountUserMenuProps) {
         <DropdownMenuSeparator />
         <DropdownMenuItem onSelect={() => navigate("/settings/profile")}>
           <UserCog aria-hidden="true" />
-          <span>Profile &amp; Security</span>
+          <span>Account settings</span>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem destructive onSelect={() => void handleLogout(false)}>

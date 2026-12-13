@@ -49,7 +49,7 @@ export function MobileBottomNav({ onOpenUploadPlaceholder }: MobileBottomNavProp
         className="flex flex-col items-center justify-center gap-0.5 text-[11px] leading-[14px] font-medium text-text-secondary transition-colors hover:text-brand-primary focus-visible:outline-none focus-visible:shadow-[var(--shadow-focus-cobalt)] cursor-pointer"
       >
         <Upload className="size-4" aria-hidden="true" />
-        <span>Upload</span>
+        <span>Invoice options</span>
       </button>
 
       <NavLink
@@ -62,7 +62,7 @@ export function MobileBottomNav({ onOpenUploadPlaceholder }: MobileBottomNavProp
         }
       >
         <Clock className="size-4" aria-hidden="true" />
-        <span>Audit</span>
+        <span>Activity</span>
       </NavLink>
     </nav>
   );

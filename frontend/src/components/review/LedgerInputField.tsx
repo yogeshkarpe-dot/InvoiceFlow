@@ -1,3 +1,4 @@
+import { validationMessage } from "@/lib/productMessages";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -36,7 +37,7 @@ export function LedgerInputField({
   maxLength,
   clientError,
   backendIssues = [],
-  nullCaption = "Null from extraction (preserved, not 0.00)",
+  nullCaption = "Not provided",
   placeholder,
 }: LedgerInputFieldProps) {
   const isEmptyNullState = value.trim().length === 0;
@@ -48,7 +49,7 @@ export function LedgerInputField({
   const describedById = `${id}-hint`;
 
   const resolvedPlaceholder =
-    placeholder ?? (isEmptyNullState ? "Not detected (null)" : undefined);
+    placeholder ?? (isEmptyNullState ? "Not provided" : undefined);
 
   const sharedInputClass = cn(
     mono && "font-mono-tabular",
@@ -128,9 +129,9 @@ export function LedgerInputField({
                   : "text-status-warning-fg",
               )}
             >
-              <span className="font-mono-tabular font-semibold">{issue.code}:</span>{" "}
-              {issue.expected ? `Expected ${issue.expected} — ` : ""}
-              {issue.message}
+
+
+              {validationMessage(issue)}
             </p>
           ))}
 

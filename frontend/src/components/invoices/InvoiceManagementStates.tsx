@@ -1,3 +1,4 @@
+import { ProcessingAvailability } from "@/components/upload/ProcessingAvailability";
 import { RotateCcw, UploadCloud } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -90,18 +91,18 @@ export function InvoiceEmptyResults({
       title={
         mode === "user"
           ? "No invoices in your private workspace yet"
-          : "No synthetic demo invoices available"
+          : "No sample invoices available"
       }
       description={
         mode === "user"
-          ? "Upload your first PDF or image invoice to populate your private ledger with structured Gemini extraction, validation alerts, and audit history."
-          : "All synthetic sandbox records have been cleared or removed. Reset the Public Demo sandbox to restore the initial dataset."
+          ? <ProcessingAvailability />
+          : "Your demo changes removed these invoices. Reset the demo to restore the samples."
       }
       action={
         onOpenUpload ? (
           <Button type="button" variant="default" onClick={onOpenUpload}>
             <UploadCloud className="size-4" aria-hidden="true" />
-            <span>{mode === "user" ? "Upload Invoice" : "Try Sample Invoice"}</span>
+            <span>{mode === "user" ? "View invoice options" : "Try a sample invoice"}</span>
           </Button>
         ) : undefined
       }

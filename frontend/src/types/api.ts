@@ -27,6 +27,7 @@ export interface HealthResponse {
   demo_seeded: boolean;
   gemini_configured: boolean;
   live_extraction_enabled?: boolean;
+  password_recovery_available?: boolean;
   timestamp: string;
 }
 
@@ -281,6 +282,7 @@ export interface InvoiceListResponse {
 }
 
 export interface InvoiceListQuery {
+  flagged?: boolean;
   q?: string;
   status?: InvoiceStatus;
   validation_status?: ValidationStatus;

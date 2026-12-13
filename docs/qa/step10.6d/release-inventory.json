@@ -1,0 +1,2323 @@
+{
+  "base_head": "c188705fbfe641f01b1b455d24589c25a5609409",
+  "current_branch": "main",
+  "staged_paths": [],
+  "deployed_application": "bfe43db4c94c4984b3a6cd29d1f300caef173ed5",
+  "proposal_only": true,
+  "entries": [
+    {
+      "path": "backend/app/api/routes/demo.py",
+      "category": "Application code",
+      "include": true,
+      "sha256": "1ba02ca8f9a95562d5b126bc81d733058581a3472382058025073a587bcd0ca0"
+    },
+    {
+      "path": "backend/app/api/routes/health.py",
+      "category": "Application code",
+      "include": true,
+      "sha256": "da26d2cb80f4f63cadf438d0de4adf12c07b5fcf856ea7f25e7c11380d15c18c"
+    },
+    {
+      "path": "backend/app/api/routes/invoices.py",
+      "category": "Application code",
+      "include": true,
+      "sha256": "fac719c8ded1150d50d69171c855fc92af5d09a61ca9846982fadd28671574c5"
+    },
+    {
+      "path": "backend/app/schemas/health.py",
+      "category": "Application code",
+      "include": true,
+      "sha256": "63a71445b8a40f42e31e58a46d3fcd11302eed5d2faab46f4f716369e24a9460"
+    },
+    {
+      "path": "backend/app/services/invoice_workflow.py",
+      "category": "Application code",
+      "include": true,
+      "sha256": "d71ecf7683bffe190ce8df6956e48c6e94112e9dfed6a5723b5956d023094185"
+    },
+    {
+      "path": "backend/tests/test_product_content_pg.py",
+      "category": "Automated tests",
+      "include": true,
+      "sha256": "d4dac32b94c6a67c268652e902e595446c8ed47491bfdfd079e119490cdf96f7"
+    },
+    {
+      "path": "docs/API_CONTRACT.md",
+      "category": "Developer documentation",
+      "include": true,
+      "sha256": "3eb2f7115d5d0293cc4e35b04a76bbb9088815c4e80ac31acc14ef3f1ccaae92"
+    },
+    {
+      "path": "docs/DEPLOYMENT-CHECKLIST.md",
+      "category": "Release documentation",
+      "include": true,
+      "sha256": "e2d51ca353fb7e05140a2f90c0ac2f17175cdb0cb33918f6b247b463c9f4bc7d"
+    },
+    {
+      "path": "docs/PRODUCT-CONTENT-REMEDIATION-REPORT.md",
+      "category": "Release documentation",
+      "include": true,
+      "sha256": "487b15f1a36e050d8c016c7092f84b5b9372242c152c2b785f45a5e8a3fdd02e"
+    },
+    {
+      "path": "docs/PRODUCT-MATURITY-AUDIT.md",
+      "category": "Release documentation",
+      "include": true,
+      "sha256": "569ed4de4a7a73bdf3690ef2257eae5d088ea87a9a4bf93ede58b7d35a0cc4ae"
+    },
+    {
+      "path": "docs/PRODUCT-RELEASE-CANDIDATE-REPORT.md",
+      "category": "Release documentation",
+      "include": true,
+      "sha256": "306936fee51e04a8af452945559af5ffb6262a87a361cd2f0b806ef28fca347a"
+    },
+    {
+      "path": "docs/PRODUCT-REMEDIATION-PLAN.md",
+      "category": "Release documentation",
+      "include": true,
+      "sha256": "319e1c44a94d2139bf004f9ca7d0d22ff56521881693d80d8e6e363e06ac2c76"
+    },
+    {
+      "path": "docs/PRODUCT-UX-REMEDIATION-REPORT.md",
+      "category": "Release documentation",
+      "include": true,
+      "sha256": "29f6169eb1a2b0718e4a3205447efe8ff9ddf7799c315060100df229a42a4fa3"
+    },
+    {
+      "path": "docs/PRODUCT-UX-STANDARDS.md",
+      "category": "Developer documentation",
+      "include": true,
+      "sha256": "5335e66c2b9517d8d2f78a17e24299159b870f9e4ef3bcd23de9cde2453a68cb"
+    },
+    {
+      "path": "docs/PRODUCTION-UAT-REPORT.md",
+      "category": "Release documentation",
+      "include": true,
+      "sha256": "ed8677615b436bebec2d8568f806855dfb35b2383790de3884cac1fcf09086cc"
+    },
+    {
+      "path": "docs/PROJECT-HANDOVER.md",
+      "category": "Release documentation",
+      "include": true,
+      "sha256": "0364359211bbc88339a47b51a00596da578f83a6c8c74da52ae858f9cac537af"
+    },
+    {
+      "path": "docs/TASKS.md",
+      "category": "Release documentation",
+      "include": true,
+      "sha256": "ac9cdf6f279799d66a42ec278cff1e6421aba911a40ee73347058787a5dc7f03"
+    },
+    {
+      "path": "docs/UX-CONTENT-AUDIT.md",
+      "category": "Release documentation",
+      "include": true,
+      "sha256": "9b2df75593aa4feb37ff64c24a831a74cc4f70c6664649973523f9a37f636f34"
+    },
+    {
+      "path": "docs/qa/step10.6a/activity.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "914db7905291bc182e2b0384950daf73fe65ae191ddfeda1664b15e33012d844"
+    },
+    {
+      "path": "docs/qa/step10.6a/approval.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "f2f0f296b61da4e76562dc0f2391030e04d816314429365ee29f506c68635d88"
+    },
+    {
+      "path": "docs/qa/step10.6a/audit-validation.json",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "091ff45e8fa2aa2abe497da6dd35b0b71c28c3680c2b1ce4c4a72cc58b6adad3"
+    },
+    {
+      "path": "docs/qa/step10.6a/content-inventory.json",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "7b61246663dba5fec5a99f34af361b8ed895544982cdef1411ab0c37fad7f097"
+    },
+    {
+      "path": "docs/qa/step10.6a/controlled-error.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "1622c6be91d744451470c41d9dcaca9c7597de2254e7306cac574787dbb14393"
+    },
+    {
+      "path": "docs/qa/step10.6a/controlled-loading.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "4279ff96272fa6fce8f6e3fe8356a0b3766dda7bb33e31df00722d5a8b2b857a"
+    },
+    {
+      "path": "docs/qa/step10.6a/coverage-extra.json",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "d3737117c01bdb6ab7352945505862d4c09b1ad518dd21e337f89dc9135ee9ca"
+    },
+    {
+      "path": "docs/qa/step10.6a/coverage.json",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "8d9b20534afaa8865a4ae6408ff6bc1960e62b36ec91e950a567f00229ef7edd"
+    },
+    {
+      "path": "docs/qa/step10.6a/csv.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "c95e2adbfdcf01fcc6206939c44e08d0782271f9bc8c6db39dcfddd52837a2fe"
+    },
+    {
+      "path": "docs/qa/step10.6a/dashboard.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "8f72c57a96fb1880618a56a20863c7e9de220469c78dd765dfa5f74b2573f3af"
+    },
+    {
+      "path": "docs/qa/step10.6a/demo-sample-selection.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "3363536f8ee72fc29ea60b4fdcf09ffbb87008a794c078596c9da29396f9ea44"
+    },
+    {
+      "path": "docs/qa/step10.6a/duplicate-review.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "0acfc3cae080f25477c5ad223df149a720028bb98abaa27ebc4a7f853ec1cb95"
+    },
+    {
+      "path": "docs/qa/step10.6a/empty-search.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "28412da853a0fd55718c62b5f6e6eb12b51a9c41a7c2cf204cd81e4ffed7bb2d"
+    },
+    {
+      "path": "docs/qa/step10.6a/enabled-upload.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "7dbf918728ac5f1e75ee1a5d1904ce4d5c88bbbea08fe5e1b0d1416028343f61"
+    },
+    {
+      "path": "docs/qa/step10.6a/extraction-progress.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "eea987f7c2f545964558f901fe474b7d09a1057b1fd8c30b4ac155725e7a885c"
+    },
+    {
+      "path": "docs/qa/step10.6a/filters.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "d099aa86cf0cc4cc1e8d88595387d83200f1b7e26b4b6ffad2e9283fb6665c05"
+    },
+    {
+      "path": "docs/qa/step10.6a/financial-discrepancy.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "059b1a03e01dab0d179bfe974dad42da55f858d1620ff7b9bfa293d6d3bf579d"
+    },
+    {
+      "path": "docs/qa/step10.6a/invoices.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "f4aa5bc39d33bb7d15224d1d31050ed2155850ae1fed599283bf3439aabf0f7e"
+    },
+    {
+      "path": "docs/qa/step10.6a/issues.json",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "02223f65e25b47d844e7d5e619e6b64f26df7941ee9e3762a9ca135da5509f39"
+    },
+    {
+      "path": "docs/qa/step10.6a/login-validation.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "836894babf4ca20922b6f9d195a374f47ad01eb970d5e099abd2e733137e60ee"
+    },
+    {
+      "path": "docs/qa/step10.6a/login.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "1d2ce8a79b0da5b3d9be789ec504511f91fdd9f411da2ea79a27d441ff2f7263"
+    },
+    {
+      "path": "docs/qa/step10.6a/mobile-dashboard.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "182922f2756430255d7acc7959c6e3bbb3937f299a0fb7e07fbc117ef2be08b8"
+    },
+    {
+      "path": "docs/qa/step10.6a/mobile-invoices.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "45e6933d2efbebf366870ab932cb19a29ad9f08ce23e3cfe81403c01f023a3b5"
+    },
+    {
+      "path": "docs/qa/step10.6a/mobile-navigation.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "6a9abd30d5308a5950c09542fa09ff1c4b920168dc2af032fb5f599d02fe18a2"
+    },
+    {
+      "path": "docs/qa/step10.6a/mobile-review.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "2812482b317c038c8ac2bc87cc04d0f5d9988ab7ac3b5a11a88a31daa861bfa4"
+    },
+    {
+      "path": "docs/qa/step10.6a/not-found.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "961685b86d73f29ad9804b7c96256ca211356cab369216863a3fe25eda204de2"
+    },
+    {
+      "path": "docs/qa/step10.6a/private-empty.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "0591c28072683f7e15d1b50e8eeed9a5ed6d31443c058610ec3c846fa0e4af87"
+    },
+    {
+      "path": "docs/qa/step10.6a/private-extraction-result.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "65f21fbd53354d4a83825f2f6da05afb4f2436280848f9bac07db8cd78f76f11"
+    },
+    {
+      "path": "docs/qa/step10.6a/private-mismatch-review.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "3f94cee9eff319d9936b3c9c573d28bfb880442dfd614f2d34824f0693440962"
+    },
+    {
+      "path": "docs/qa/step10.6a/production-login.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "1d2ce8a79b0da5b3d9be789ec504511f91fdd9f411da2ea79a27d441ff2f7263"
+    },
+    {
+      "path": "docs/qa/step10.6a/production-sample-selection.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "65f869529d1f38e87c57ab8dc2da838ff9a62d50f3f1bbe48f05f1bd1cef7848"
+    },
+    {
+      "path": "docs/qa/step10.6a/profile.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "939e8e00aa68f63fdcbf85870c74ae0bc61ce92d849685116c367d37be13e0e5"
+    },
+    {
+      "path": "docs/qa/step10.6a/recovery.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "57646c3572bfd1faa478a33872c9c1df4c9874107b57575b68b8f59fc1170d5d"
+    },
+    {
+      "path": "docs/qa/step10.6a/registration.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "825dad2676a66c4db6b4e5d00e7e967c5c5289a5eca8edd6f836c23f165b227e"
+    },
+    {
+      "path": "docs/qa/step10.6a/rejection-confirmation.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "a7afdcace49076d1113f936ac1b4a2ce5310ada7436b06879320124c4103ae08"
+    },
+    {
+      "path": "docs/qa/step10.6a/reset-demo.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "cdcb6f1f2bed1c951ff37b29c1719ca975f401baa5e83b2bc556c5f3f8faf43e"
+    },
+    {
+      "path": "docs/qa/step10.6a/reset-invalid.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "92074e049130ff6d132be38c3d8894d3be3902c382f96eb06816439a5b61490a"
+    },
+    {
+      "path": "docs/qa/step10.6a/reset-ready.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "4b07c939deb9bf4d8934d8a513a8fdfc0d32b839efc3f5cede402d85908183c0"
+    },
+    {
+      "path": "docs/qa/step10.6a/review-fields.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "d1176fb57431915ff1e045327d96ec5c414ba4cef0e553db915b4f11cc6a302f"
+    },
+    {
+      "path": "docs/qa/step10.6a/review-history.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "8a77c31491ff87a3c4e5dc4b64ec72213785696f30554094df1b9e6e37439dc8"
+    },
+    {
+      "path": "docs/qa/step10.6a/review-json.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "a2abe2564edc1fc519caae3e2bf9699676b3bf8749f587faf506798ee2b188be"
+    },
+    {
+      "path": "docs/qa/step10.6a/sample-result.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "eb4ef7e3950b197bb82487a4aed20cec1291650156d58bbc344b39df7554f90e"
+    },
+    {
+      "path": "docs/qa/step10.6a/source-evidence.json",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "61f353abdd20838160d2c9d2a9b22aa6bb04a70b1067e2076578019163a968d1"
+    },
+    {
+      "path": "docs/qa/step10.6a/tab-keyboard.json",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "741a56c94dbbf44b9b0346b7cbcb432165f278b6ab25aa822d357e53ffcf7025"
+    },
+    {
+      "path": "docs/qa/step10.6b/activity.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "ecaab3a008fe0bbbba55358597926a44bd8d36e8f7ca1c7e9e9d8311ae810aad"
+    },
+    {
+      "path": "docs/qa/step10.6b/approval.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "609491f86acdf21f10f15b438efcaabb0651b57299de362f248abd5d8c983438"
+    },
+    {
+      "path": "docs/qa/step10.6b/attention-destination.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "e59dd2579945bc7f4cebdfd710313091e2685ed9914c260cef84cf75cfda07fa"
+    },
+    {
+      "path": "docs/qa/step10.6b/capability-failed.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "b524a8716841729f6d0394954a7027e0bb48d9f1d173808df1ba6a5c853f4271"
+    },
+    {
+      "path": "docs/qa/step10.6b/capability-invalid.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "b524a8716841729f6d0394954a7027e0bb48d9f1d173808df1ba6a5c853f4271"
+    },
+    {
+      "path": "docs/qa/step10.6b/changed-files.json",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "14c70ecba1de57531712131b38f4863a23eed4fc51571f44dc59f1d9d6e02bf2"
+    },
+    {
+      "path": "docs/qa/step10.6b/changed-files.md",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "9393fcb8974e7bbe344fa3c29d448c14b979d794acd266476c0a2f2c9692ac71"
+    },
+    {
+      "path": "docs/qa/step10.6b/content-dispositions.json",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "69d4dd29e1a5f7ada682a0297ac83a66ee2682b9093a924525d0163c7fa91757"
+    },
+    {
+      "path": "docs/qa/step10.6b/content-dispositions.md",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "4391f2668bae54b763abd1df2e948f579a60f63e7fb3c1d9e445ce1f1477817a"
+    },
+    {
+      "path": "docs/qa/step10.6b/controlled-error.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "d503fad49c609c1b2157f4764f97d54bb7089ef9decf356f14cd32e03d079c69"
+    },
+    {
+      "path": "docs/qa/step10.6b/controlled-loading.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "5f21ca96225f1e92483ab3998cc866b29451291e1326bf82f43fb40697edfa7c"
+    },
+    {
+      "path": "docs/qa/step10.6b/coverage-extra.json",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "d3737117c01bdb6ab7352945505862d4c09b1ad518dd21e337f89dc9135ee9ca"
+    },
+    {
+      "path": "docs/qa/step10.6b/coverage.json",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "e499aba69facf78e54bfe6e5cf3c32dd3b70ec100df2e4b95a99858177ec06f5"
+    },
+    {
+      "path": "docs/qa/step10.6b/csv.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "1dcc06091d176f789e1bd5cc92df204c437876712f7a08279344927f8a373ab9"
+    },
+    {
+      "path": "docs/qa/step10.6b/dashboard.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "1a22fb35c8983c983d971d190a9f19d58a761dfc9a5bbabc073bc4206f1d5a43"
+    },
+    {
+      "path": "docs/qa/step10.6b/demo-sample-selection.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "005818b024b3f6f83e0e94eb07036709dadc6b6c7e00ae79ca01f037e33ed06c"
+    },
+    {
+      "path": "docs/qa/step10.6b/disabled-forgot-password.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "ac4748bee51add471c4f63a93ca4c7ffa4c6a18bf96538d467f3ffc3bfd223bd"
+    },
+    {
+      "path": "docs/qa/step10.6b/disabled-login.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "a2ed99481b68d798f0730679d94021b5b07ac757eeb85bc6d41a25bd17854dc4"
+    },
+    {
+      "path": "docs/qa/step10.6b/disabled-register.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "3e071853adcfaf77b47b3884955cf4ab07939bf2bca83a1788a466b0a8d8355c"
+    },
+    {
+      "path": "docs/qa/step10.6b/documentation-links.json",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "05a2a32416d7fcc7bfe6808de7ebf1acbc4034776c7206fda220655d3d5f761e"
+    },
+    {
+      "path": "docs/qa/step10.6b/duplicate-review.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "a67bf52fd0e496679c74e919796d22d7602bf4ed71a06d6508c24a9c97458f7c"
+    },
+    {
+      "path": "docs/qa/step10.6b/empty-search.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "2b365eaaabaaeb93df2efee26413f3dba5795e2d321955111a05daca0e5e5c6b"
+    },
+    {
+      "path": "docs/qa/step10.6b/enabled-upload.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "40cc8ceb3468db10f5b8228765b31b41f3e2be42cd3ce4b4666c5c892194861d"
+    },
+    {
+      "path": "docs/qa/step10.6b/extraction-progress.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "e1d4d0e55ff1e4856c7b63a1a33daac381be9786fef4c582fbe85f48b302c8bf"
+    },
+    {
+      "path": "docs/qa/step10.6b/filters.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "eb1870f23485f3940cd42a921f6639277405899fe446b89ed441d33f6554437a"
+    },
+    {
+      "path": "docs/qa/step10.6b/financial-discrepancy.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "7e351743fca47f668d6b653dc836498bdb05705c2dcd023c622059cfd082f0ca"
+    },
+    {
+      "path": "docs/qa/step10.6b/finding-status.json",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "f81d1f38addad9bf57fba3f8f43281f4cf25f22fac9a8f93d75f6ad0bf63bd11"
+    },
+    {
+      "path": "docs/qa/step10.6b/finding-status.md",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "3d9a1e7a277a37935d02fb2c4cfd803fe62904b79ba5e4259cf4856816a05715"
+    },
+    {
+      "path": "docs/qa/step10.6b/invoices.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "9eaad35a59d22d2e2359e6cbd99bdb18a9cae2e1cae3e662f1c96c30e9caa684"
+    },
+    {
+      "path": "docs/qa/step10.6b/local-session-cleanup.json",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "59961225d482cfb3f7b985546b7d0ede6587e59f1d6186554496ae59f1e1b51a"
+    },
+    {
+      "path": "docs/qa/step10.6b/login-validation.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "9253fe3c78b404bf4190dd28d13bd7f1bd0c3b781c6d640e8c9c9925416dbac4"
+    },
+    {
+      "path": "docs/qa/step10.6b/login.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "ffe8b8e592d8d3c67784b1db61ba5f5cce431dc6d8af45db309b8ef689ef754a"
+    },
+    {
+      "path": "docs/qa/step10.6b/matrix-private-rerun.json",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "b754d53f53d57364dbb9aa60382b07817de0d9ed4252a8e261535672a3976fcb"
+    },
+    {
+      "path": "docs/qa/step10.6b/matrix.json",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "f1bd4ebe3a42ba12f98cc20649b3918b9b6285f24d6f13d6637c9b0f0042e0bf"
+    },
+    {
+      "path": "docs/qa/step10.6b/mobile-activity.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "9247046939f50bbaef330f58ae3b1cb60279337468ffe1fe85655a530746168e"
+    },
+    {
+      "path": "docs/qa/step10.6b/mobile-dashboard.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "fe01c9bf39fef262128f7d0cf460a0183faac594f871334a451af3682ffb12a8"
+    },
+    {
+      "path": "docs/qa/step10.6b/mobile-invoices.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "aec162e1719fc33d1a3a000b0a5b52bb93fb99759adf46a3d0fa365a0afed789"
+    },
+    {
+      "path": "docs/qa/step10.6b/mobile-navigation.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "975169d726c8c50055aca404337be7c39774e89275a010b4a0b08d15e190b5bb"
+    },
+    {
+      "path": "docs/qa/step10.6b/mobile-review.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "982d78aae6f9a67057dbd4432bc65cc534975c4ba931a08aad0baa6d5beefcbf"
+    },
+    {
+      "path": "docs/qa/step10.6b/not-found.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "1069e6cc516b6ba09c6972c05e20e4d8d4d6e2cc1c37913b7de5d1854bb259ad"
+    },
+    {
+      "path": "docs/qa/step10.6b/private-disabled-add.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "b557ffe6d541e989e0a297b953059c97809c7ea7c6b4281e8f1c576a068da754"
+    },
+    {
+      "path": "docs/qa/step10.6b/private-disabled-empty.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "5ad734a647963f8a78b550a4eab7ba488749f5590518f23c198859963817913e"
+    },
+    {
+      "path": "docs/qa/step10.6b/private-empty.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "c5045c9305da6221a0624870b73654b0147fc2338dcb6b6fb37d4820b11b83db"
+    },
+    {
+      "path": "docs/qa/step10.6b/private-extraction-result.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "380c7f1d63e7c755aea18accde602cdd2d420b4b531f9334bcd503674c4af061"
+    },
+    {
+      "path": "docs/qa/step10.6b/private-mismatch-review.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "049ba25781948ef25576445e90d2377051aba3c40747e6256de03ac39466e038"
+    },
+    {
+      "path": "docs/qa/step10.6b/private-privacy-reference.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "1782bb57368509e08c1707ffa57cd8a9520500be089cc90558a98c52d03e5cb5"
+    },
+    {
+      "path": "docs/qa/step10.6b/profile.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "4b27f379ebe844dd38febca5dc42f402934324f5433339261e137ee3caede796"
+    },
+    {
+      "path": "docs/qa/step10.6b/recovery.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "8f1e68a3c591b4cb8cad3a9face5db25a2bfdb1eae48df0fcbd4df4d7548c4cc"
+    },
+    {
+      "path": "docs/qa/step10.6b/registration.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "956a7121a06bd5df973217c21491d99f986b4fa82118299d1731ab3e9dad9275"
+    },
+    {
+      "path": "docs/qa/step10.6b/rejection-confirmation.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "76bf4cb58af1885f555bac60a8354c3b968bd34665d52c355316d67b0b82e468"
+    },
+    {
+      "path": "docs/qa/step10.6b/rejection.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "a77905e827a0da9cc7f17105256a42494f293e6efb2de5297ed6a88f8a85a8ea"
+    },
+    {
+      "path": "docs/qa/step10.6b/rendered-activity.json",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "6062f2cbbf43c0eb77b39ed88796d7b8e75f0fa67beb91e9b73caa5874d2e013"
+    },
+    {
+      "path": "docs/qa/step10.6b/reset-demo.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "6b00c893c97391407c2fff01a6308810ce15815a17cf0c7454c3b52681ad9d75"
+    },
+    {
+      "path": "docs/qa/step10.6b/reset-invalid.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "2a23c391d51d0f99c159915888a800d23168a969f8eb1a0ebdd77b23ee4bdd12"
+    },
+    {
+      "path": "docs/qa/step10.6b/reset-ready.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "020e5af235e3c10be38f5201cb7d749c4517acc8c151758e188af5b4b0338ad7"
+    },
+    {
+      "path": "docs/qa/step10.6b/review-fields.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "90c92146b2f699d84a7261602d1ae3a3c68dcb1347244d8b31dcefbbb2222c2a"
+    },
+    {
+      "path": "docs/qa/step10.6b/review-history.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "53bb29f6fabaa0b4e87caf5ac00ae1262f890eb2d26c2c7f59bf631906fab9c6"
+    },
+    {
+      "path": "docs/qa/step10.6b/review-json.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "b6a1985d2267e51e10c25f11c13327ff921a6b657eb056ba228f9d87e592a7fe"
+    },
+    {
+      "path": "docs/qa/step10.6b/sample-result.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "7cdb9598d4c69cd258fbacc7a3f6798a16c1fc90bcf9a412e4ac03b6ae1400cd"
+    },
+    {
+      "path": "docs/qa/step10.6b/secret-scan.json",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "3dafc2864716334a100bad6b8a470c68bb9ae83200a8aabbeec5a4e9b1edfcee"
+    },
+    {
+      "path": "docs/qa/step10.6b/source-sweep.json",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "0cb9f2c161649591a453f42055e56f1aee54e77aaa8113a39417d26ad71754dd"
+    },
+    {
+      "path": "docs/qa/step10.6b/verification.json",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "db0e10baef0248afb0f281dd85aca73935d58a2ed8d2215cb74fb39b470cbb0d"
+    },
+    {
+      "path": "docs/qa/step10.6c/activity.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "a79f866ffaf7ec6cfc01d8884b979cf29d178b5e313958729c742c59fab7b760"
+    },
+    {
+      "path": "docs/qa/step10.6c/approval.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "bae16df29bfa33cfa54b00d56d3938c4ca139434b7714427ebdaf8696b1a336a"
+    },
+    {
+      "path": "docs/qa/step10.6c/attention-destination.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "ff96fdaa188797c5bdd4653c95fbcad1c19ca129f9d67ff4bfa4a8dcd778b7ad"
+    },
+    {
+      "path": "docs/qa/step10.6c/baseline.json",
+      "category": "Excluded local or generated artifact",
+      "include": false,
+      "reason": "Intermediate investigation hash snapshot; not required release evidence. Preserve locally and do not stage."
+    },
+    {
+      "path": "docs/qa/step10.6c/capability-failed.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "eb5d5bcb27958ea0d599624c1991897de07ca14417dab59c38e96872e88b287d"
+    },
+    {
+      "path": "docs/qa/step10.6c/capability-invalid.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "eb5d5bcb27958ea0d599624c1991897de07ca14417dab59c38e96872e88b287d"
+    },
+    {
+      "path": "docs/qa/step10.6c/changed-files.json",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "f51b98c6b7e41f537e21a14def08ead6c59a0a7d45be556e41b9d96cdbdf38cb"
+    },
+    {
+      "path": "docs/qa/step10.6c/changed-files.md",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "a7abd2b6c488be5700c2a9b5db589bf158b41f866f025c98241a73beb61783a3"
+    },
+    {
+      "path": "docs/qa/step10.6c/cold-start-43s-loading.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "1e87ce35735e74be545d8302827d62f3b77155d9160f68a734c1fc1483ea977b"
+    },
+    {
+      "path": "docs/qa/step10.6c/cold-start-43s-recovered.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "4755743094ebc5db4124da2ee5f8a6c9decc7300d2115cd4f38656b8a20aadfe"
+    },
+    {
+      "path": "docs/qa/step10.6c/controlled-error.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "53f66ab50666cc610955cb3511ce5d09c8bc78fd1ea4478fc4683799b40c0d9b"
+    },
+    {
+      "path": "docs/qa/step10.6c/controlled-loading.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "6a3630603bed73d2255c7e02fedb19ae4a20f86f125039bb749cc2aa2a7df8a5"
+    },
+    {
+      "path": "docs/qa/step10.6c/coverage-extra.json",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "d3737117c01bdb6ab7352945505862d4c09b1ad518dd21e337f89dc9135ee9ca"
+    },
+    {
+      "path": "docs/qa/step10.6c/coverage.json",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "e499aba69facf78e54bfe6e5cf3c32dd3b70ec100df2e4b95a99858177ec06f5"
+    },
+    {
+      "path": "docs/qa/step10.6c/csv.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "5c378099f384c0a3ef05c984be6fc7aea5081c1c73edf72e71387371c9935618"
+    },
+    {
+      "path": "docs/qa/step10.6c/dashboard.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "7ab877bf8d7555d0e5789ea11f685d82975ab911142f24f4d3986e1f0e1dfe65"
+    },
+    {
+      "path": "docs/qa/step10.6c/demo-sample-selection.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "63c839473a2ca004b7578c3d2ccc6d4a823d887de7366acbaa33ca6e0e145ad1"
+    },
+    {
+      "path": "docs/qa/step10.6c/disabled-forgot-password.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "ac34d8eb602796e44f863148f8bad34a8175cf6a8e15b365286946916b4b04ec"
+    },
+    {
+      "path": "docs/qa/step10.6c/disabled-login.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "403d00a3f20fb2cce28d796c161bb8448f8083b16305e552f19aa0b486903e2c"
+    },
+    {
+      "path": "docs/qa/step10.6c/disabled-register.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "ea2aca9bcdc7a0c2d53a7d9359404ee1aa007ccb27cd4a73850d8ef87a042f6c"
+    },
+    {
+      "path": "docs/qa/step10.6c/duplicate-review.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "5fac51fb815500d7e11fec8e37abfdc7cc6720494364aae2c27f093901031a13"
+    },
+    {
+      "path": "docs/qa/step10.6c/empty-search.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "84b56e8191d9fc385060170e9f1c907489fcd874fb71179e2166a86de4c59c42"
+    },
+    {
+      "path": "docs/qa/step10.6c/enabled-upload.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "ff16f178644fe13c32e7d8972c91dfd85679739a83674c0656a17130741aa072"
+    },
+    {
+      "path": "docs/qa/step10.6c/extraction-progress.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "69aa744ddf93659d8ed782eb73bc74c953d674fd17948812509f1eaee838b645"
+    },
+    {
+      "path": "docs/qa/step10.6c/filters.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "65a616ea5dc12cec5bd6d83eca12068a194938627965a65dfbd0c1ff7d71537c"
+    },
+    {
+      "path": "docs/qa/step10.6c/financial-discrepancy.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "6ce37a35d39c49a0e05232af8f7e2782efa597a95ba5d9f29d96570201ff85a1"
+    },
+    {
+      "path": "docs/qa/step10.6c/finding-status.json",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "cf84b7504194ebca82a29510999c1fcfb018fc9e6a8f4548efe6b606da5216a3"
+    },
+    {
+      "path": "docs/qa/step10.6c/finding-status.md",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "0f65d96120c797c949fe94048f03e80140474a9f92cfdcb98121a3c9234d45a1"
+    },
+    {
+      "path": "docs/qa/step10.6c/interactions.json",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "113ec5b620717a31c4aead224deff37467af9aab4fb55a2dbd1efb4ec896e804"
+    },
+    {
+      "path": "docs/qa/step10.6c/invoices.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "c692fc1a5b5f89baad9bb7028af5923e14c462de1eaead557ea2d3cc10d13abc"
+    },
+    {
+      "path": "docs/qa/step10.6c/keyboard-review-tabs.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "f24f8f086b187ce24703e28db5e506d47df9b0ec5d95de0278e42a3a459137f7"
+    },
+    {
+      "path": "docs/qa/step10.6c/kpi-360-after.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "51da2e4b6d1b15cc745ba2632a4e88b495c8d2d094c1c74c5a13c533a57747bf"
+    },
+    {
+      "path": "docs/qa/step10.6c/kpi-360-before.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "46fcc3575fef167f0f9d1e1e1c13cb3f26da5c3584229271e9dc4b9c6e055d48"
+    },
+    {
+      "path": "docs/qa/step10.6c/kpi-after.json",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "a438c44533de38e26b7f4f1c08b1bd555a94b5fc08af24d6756ed7aa40771ace"
+    },
+    {
+      "path": "docs/qa/step10.6c/kpi-before.json",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "623ae27d97bb902c01be112bf2a5b7a5fbc11a3b386d6263c59a3d0f270a6143"
+    },
+    {
+      "path": "docs/qa/step10.6c/local-session-cleanup.json",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "d13d6b49cf0a2544b10e346efad00bf5f24b2732b2a87fe429599988b4d765c9"
+    },
+    {
+      "path": "docs/qa/step10.6c/login-validation.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "2c1a072ec3db34c8d3845f35affbce1b8149bf1cfd1e5596c09c547befc28c26"
+    },
+    {
+      "path": "docs/qa/step10.6c/login.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "38e4dd71cb23988c18831cff4a4a95c6ee94451efdf1d6b262e21dd41ff5162f"
+    },
+    {
+      "path": "docs/qa/step10.6c/matrix.json",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "f1bd4ebe3a42ba12f98cc20649b3918b9b6285f24d6f13d6637c9b0f0042e0bf"
+    },
+    {
+      "path": "docs/qa/step10.6c/mobile-dashboard.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "d3becaa034b1f31bf00aace4e35f047767772de7267d80146aaf64e39bb42db2"
+    },
+    {
+      "path": "docs/qa/step10.6c/mobile-invoices.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "e0e4586904f5ce707d61392cf20f860d262f70ce438cb50efe2e751980d6d52d"
+    },
+    {
+      "path": "docs/qa/step10.6c/mobile-navigation.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "1d9c875141900a07321fd58b0e62556f5c0271836a4bda3bc9ec6f3701769cac"
+    },
+    {
+      "path": "docs/qa/step10.6c/mobile-review.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "466e56bdd6aadeffe90a44d6a223fdf9ded9c9d199e70a8f4fe3fa114f43f880"
+    },
+    {
+      "path": "docs/qa/step10.6c/not-found.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "1069e6cc516b6ba09c6972c05e20e4d8d4d6e2cc1c37913b7de5d1854bb259ad"
+    },
+    {
+      "path": "docs/qa/step10.6c/private-disabled-add.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "ffd32e7891c5a1b823764899a26db93bfabaf60e8c9be43bf1f625de0336b5ff"
+    },
+    {
+      "path": "docs/qa/step10.6c/private-disabled-empty.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "2208b1027ad1b04daa8af34f5c01bdb3c51ff399679174645b59abf3d24a62c9"
+    },
+    {
+      "path": "docs/qa/step10.6c/private-empty.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "bda8e0374f99855b6fdf71ea9e6adb8a6d33cabb32c4d5dcd2cebbe6979c69e4"
+    },
+    {
+      "path": "docs/qa/step10.6c/private-extraction-result.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "6fe993dc4e6a1366f841d6bbbd6df4cf65f382f4d265d445afa6deffc853a02c"
+    },
+    {
+      "path": "docs/qa/step10.6c/private-mismatch-review.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "62a3fa5905387f110211bb2e57b45afe79a294886fa69e7ea5993ce5281d54bb"
+    },
+    {
+      "path": "docs/qa/step10.6c/private-privacy-reference.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "92e39d56cf6af8b211dd074a6a4799803d3567d295933993b913a954668ee0a7"
+    },
+    {
+      "path": "docs/qa/step10.6c/profile.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "43b6771a9a420226fd3e24d367c50034e7a63b123c7bd4b722bbdeb7f2ea6829"
+    },
+    {
+      "path": "docs/qa/step10.6c/recovery.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "3cb9830fef4a0c84f627e6b653df213ba88c9b2a502a10d2265f5ec1c0ad88c7"
+    },
+    {
+      "path": "docs/qa/step10.6c/registration.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "d1919ee2d4701ce5471d2dca1987b0d1d3eed13e2e660c44340fdbed521bb7de"
+    },
+    {
+      "path": "docs/qa/step10.6c/rejection-confirmation.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "8a90d99a2484e9c4ed7023d1ea5065ce5efb63da6d6da3f385f94586ac6adbc5"
+    },
+    {
+      "path": "docs/qa/step10.6c/rejection.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "5b85ecd7b5abc201c049a53bc3a57e653a14d4d488be19b955bf537cb5054f36"
+    },
+    {
+      "path": "docs/qa/step10.6c/reset-demo.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "e9cff752299f0d09693d5992eb65441e45e4590af8c3595f2711fece05b2a60b"
+    },
+    {
+      "path": "docs/qa/step10.6c/reset-invalid.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "7d4a3e2c78f919420d5d32887a323f4e08c75d9a0d475509f796d9a70bc4c488"
+    },
+    {
+      "path": "docs/qa/step10.6c/reset-ready.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "6675a8871152e662d1224896033fc81303e850dc69532dc1e835b8c632eb6adc"
+    },
+    {
+      "path": "docs/qa/step10.6c/review-fields.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "24e16611d5bc0a6a259a38ca4594e45e986f2370393a666725d815181b756f47"
+    },
+    {
+      "path": "docs/qa/step10.6c/review-history.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "3cb57306c3bde022a91170f3cf282a745fd4179d11a46ee8a35ed426eb308b70"
+    },
+    {
+      "path": "docs/qa/step10.6c/review-json.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "e90c0bebaf9818178f7b574185ddddae676717a496a67791a467a5d3528b6402"
+    },
+    {
+      "path": "docs/qa/step10.6c/sample-result.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "9a7eaf7411b11d1d087fd683099a763a439494236ab14571d9fff76a338012ad"
+    },
+    {
+      "path": "docs/qa/step10.6c/secret-scan.json",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "8a89756c0b7ac787eb5c90065131754a896e6d428f602284772c1280c0ed3960"
+    },
+    {
+      "path": "docs/qa/step10.6c/verification-summary.json",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "8bfd22be4539c501bb9fa848178e884cf5ae0c63870554512f0618cad6a7167f"
+    },
+    {
+      "path": "docs/qa/step10.6c/workspace-switch-cancel.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "db8a6fc82ca532af9d4bf2b40c13d455a82f0dd72fc1c2a6cc4837388047e103"
+    },
+    {
+      "path": "docs/qa/step10.6c/workspace-switch-confirm.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "35f368e4e3451f2ee02f1953ba86536615df1a7aa596bfcbf4c54bd712ca6fab"
+    },
+    {
+      "path": "docs/qa/step10.6c/workspace-unsaved-confirmation.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "1a2e0468598d6e6871537da2dbfcef39b6468d8e80ce3b96dcb65ac11de6e316"
+    },
+    {
+      "path": "docs/qa/step10.6d/activity.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "a79f866ffaf7ec6cfc01d8884b979cf29d178b5e313958729c742c59fab7b760"
+    },
+    {
+      "path": "docs/qa/step10.6d/approval.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "ae3b59b091eb8bec738925f87a5f338f59244c2187ac5434c5a676e9d31fb36a"
+    },
+    {
+      "path": "docs/qa/step10.6d/attention-destination.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "38dd6ee77a1cc994a7e99d40554785e0794b8783f6725bd3f336a4e72fa51d17"
+    },
+    {
+      "path": "docs/qa/step10.6d/capability-failed.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "eb5d5bcb27958ea0d599624c1991897de07ca14417dab59c38e96872e88b287d"
+    },
+    {
+      "path": "docs/qa/step10.6d/capability-invalid.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "eb5d5bcb27958ea0d599624c1991897de07ca14417dab59c38e96872e88b287d"
+    },
+    {
+      "path": "docs/qa/step10.6d/cold-start-43s-loading.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "1e87ce35735e74be545d8302827d62f3b77155d9160f68a734c1fc1483ea977b"
+    },
+    {
+      "path": "docs/qa/step10.6d/cold-start-43s-recovered.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "4755743094ebc5db4124da2ee5f8a6c9decc7300d2115cd4f38656b8a20aadfe"
+    },
+    {
+      "path": "docs/qa/step10.6d/conflict-recovery.json",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "96f661e982532f0da9e12ff663574f98492eca5e75ab2463847b5ddfd9288e45"
+    },
+    {
+      "path": "docs/qa/step10.6d/conflict-recovery.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "97564a914a0edbf5214fc5355b44c3683651eb53658a0ac3dca16667eb96faee"
+    },
+    {
+      "path": "docs/qa/step10.6d/controlled-error.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "53f66ab50666cc610955cb3511ce5d09c8bc78fd1ea4478fc4683799b40c0d9b"
+    },
+    {
+      "path": "docs/qa/step10.6d/controlled-loading.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "1901018c3122ef884805af9226942261421c80112ec2f03cc8e38ba8b89f595f"
+    },
+    {
+      "path": "docs/qa/step10.6d/coverage-extra.json",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "d3737117c01bdb6ab7352945505862d4c09b1ad518dd21e337f89dc9135ee9ca"
+    },
+    {
+      "path": "docs/qa/step10.6d/coverage.json",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "e499aba69facf78e54bfe6e5cf3c32dd3b70ec100df2e4b95a99858177ec06f5"
+    },
+    {
+      "path": "docs/qa/step10.6d/csv.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "aed2441d10e62ff8b223f1c39e5b499fe26bb981d942b0c803bd181ffb70cb83"
+    },
+    {
+      "path": "docs/qa/step10.6d/dashboard.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "7ab877bf8d7555d0e5789ea11f685d82975ab911142f24f4d3986e1f0e1dfe65"
+    },
+    {
+      "path": "docs/qa/step10.6d/demo-sample-selection.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "8afa7c09a53de554ec0fbd40de783ee1a594151baeea3afaecd89f50cd666348"
+    },
+    {
+      "path": "docs/qa/step10.6d/dependency-audit.json",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "dea9d6c88e2281a24d026232bf8029d386d488945ca1e170607e882823efc9fe"
+    },
+    {
+      "path": "docs/qa/step10.6d/disabled-forgot-password.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "ac34d8eb602796e44f863148f8bad34a8175cf6a8e15b365286946916b4b04ec"
+    },
+    {
+      "path": "docs/qa/step10.6d/disabled-login.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "403d00a3f20fb2cce28d796c161bb8448f8083b16305e552f19aa0b486903e2c"
+    },
+    {
+      "path": "docs/qa/step10.6d/disabled-register.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "ea2aca9bcdc7a0c2d53a7d9359404ee1aa007ccb27cd4a73850d8ef87a042f6c"
+    },
+    {
+      "path": "docs/qa/step10.6d/duplicate-review.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "5fac51fb815500d7e11fec8e37abfdc7cc6720494364aae2c27f093901031a13"
+    },
+    {
+      "path": "docs/qa/step10.6d/empty-search.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "84b56e8191d9fc385060170e9f1c907489fcd874fb71179e2166a86de4c59c42"
+    },
+    {
+      "path": "docs/qa/step10.6d/enabled-upload.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "522129d4ba8eb3a4c152fb4a3be855584ec66f6024b5cf5a63eee0774729adac"
+    },
+    {
+      "path": "docs/qa/step10.6d/evidence-links.json",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "79ccaf971c64ff90643620f73659b0a8aa1c3364690d60215fbd0af7ad121b9a"
+    },
+    {
+      "path": "docs/qa/step10.6d/extraction-progress.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "8c44632aabb01d4c654bbce6b68af1b5cfa11147ad24db6ae66500f6cdab0725"
+    },
+    {
+      "path": "docs/qa/step10.6d/filters.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "5b9df3d27da9df28ad612dfcd907925502425046f1c4a5d400a28207e6dc2f78"
+    },
+    {
+      "path": "docs/qa/step10.6d/financial-discrepancy.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "6ce37a35d39c49a0e05232af8f7e2782efa597a95ba5d9f29d96570201ff85a1"
+    },
+    {
+      "path": "docs/qa/step10.6d/finding-status.json",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "c0e4a3da3be8c4795cd2c8f81b817a15ef82a8b5b8e910a395c05f2939185870"
+    },
+    {
+      "path": "docs/qa/step10.6d/finding-status.md",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "77893044ef8846c2c12ea91329ee7e355d7a31b5a8db3bf6223671db5a04d158"
+    },
+    {
+      "path": "docs/qa/step10.6d/interactions.json",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "e8365f3dbd0ed9e375884f3f4fbe1862482ff374ebc4a1b397fb3ec50180d3fe"
+    },
+    {
+      "path": "docs/qa/step10.6d/invoices.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "c692fc1a5b5f89baad9bb7028af5923e14c462de1eaead557ea2d3cc10d13abc"
+    },
+    {
+      "path": "docs/qa/step10.6d/keyboard-review-tabs.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "a1cfa20fbe47a05542313aad8e5f0330e96c54aa7b4e604072f47e8e82960d2d"
+    },
+    {
+      "path": "docs/qa/step10.6d/local-schema.json",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "961980611a9363abc8caab7ea7014dc2dd493b42027522a3de33049d882e7e8a"
+    },
+    {
+      "path": "docs/qa/step10.6d/local-session-cleanup.json",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "a0e1263852b86e3f6e31bb33dbda64fb4def526f64faa8b3471f65007dab091c"
+    },
+    {
+      "path": "docs/qa/step10.6d/login-validation.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "1eb7bb3046d9046593fb160178fe78d9fc9a26f798846448d3775292a6ecc91d"
+    },
+    {
+      "path": "docs/qa/step10.6d/login.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "38e4dd71cb23988c18831cff4a4a95c6ee94451efdf1d6b262e21dd41ff5162f"
+    },
+    {
+      "path": "docs/qa/step10.6d/matrix.json",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "f1bd4ebe3a42ba12f98cc20649b3918b9b6285f24d6f13d6637c9b0f0042e0bf"
+    },
+    {
+      "path": "docs/qa/step10.6d/mobile-dashboard.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "d3becaa034b1f31bf00aace4e35f047767772de7267d80146aaf64e39bb42db2"
+    },
+    {
+      "path": "docs/qa/step10.6d/mobile-invoices.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "e0e4586904f5ce707d61392cf20f860d262f70ce438cb50efe2e751980d6d52d"
+    },
+    {
+      "path": "docs/qa/step10.6d/mobile-navigation.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "c0e890b159ae0db665de8f84bfdaddbe7ba6cdbe6adfaca67434ac1cbc37de2a"
+    },
+    {
+      "path": "docs/qa/step10.6d/mobile-review.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "ab2eb57c9976a53e9779960bf9b1763d60b43c21683db0c16332d198e55fdf10"
+    },
+    {
+      "path": "docs/qa/step10.6d/not-found.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "1069e6cc516b6ba09c6972c05e20e4d8d4d6e2cc1c37913b7de5d1854bb259ad"
+    },
+    {
+      "path": "docs/qa/step10.6d/private-disabled-add.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "30c84ac2edd20e77195731dd21072fb94f7bbaaa1a30249177fefdfa50945207"
+    },
+    {
+      "path": "docs/qa/step10.6d/private-disabled-empty.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "a974566d45e50871959855101ed45c049c96520ae8815764856d445e08d9a944"
+    },
+    {
+      "path": "docs/qa/step10.6d/private-empty.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "077385ac77f713190f16856fd8893aab86b4a70acc0e69877c67c6c62163193f"
+    },
+    {
+      "path": "docs/qa/step10.6d/private-extraction-result.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "9c1644a91966227907982869a209bb35574ad96973a097d567cdd4c3dae7a75c"
+    },
+    {
+      "path": "docs/qa/step10.6d/private-mismatch-review.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "e91c1c9a3c66fc9982cdd06165814dd5f0f71b18ded7687074abf2ce161e9d1e"
+    },
+    {
+      "path": "docs/qa/step10.6d/private-privacy-reference.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "5fd0a2a8ecdb3d5d84044f842f041e6710baf02c757f6420a90e78c4ae74605a"
+    },
+    {
+      "path": "docs/qa/step10.6d/production-readonly.json",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "e4b7f0ac32df1554eafa9d9c31314edd7765206abfc2cb1c889808eb19143678"
+    },
+    {
+      "path": "docs/qa/step10.6d/profile.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "743c8944a569b813a7947ee0049f6d71fbb4a20b7b45633a0ecead245c835fa6"
+    },
+    {
+      "path": "docs/qa/step10.6d/recovery.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "3cb9830fef4a0c84f627e6b653df213ba88c9b2a502a10d2265f5ec1c0ad88c7"
+    },
+    {
+      "path": "docs/qa/step10.6d/registration.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "d1919ee2d4701ce5471d2dca1987b0d1d3eed13e2e660c44340fdbed521bb7de"
+    },
+    {
+      "path": "docs/qa/step10.6d/rejection-confirmation.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "8a90d99a2484e9c4ed7023d1ea5065ce5efb63da6d6da3f385f94586ac6adbc5"
+    },
+    {
+      "path": "docs/qa/step10.6d/rejection.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "86a2af4dc1239b7ed8ace1162d8076c54c4405b46d7193eccc5600d9553b7d15"
+    },
+    {
+      "path": "docs/qa/step10.6d/release-inventory.json",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "Self-describing inventory; not self-hashed"
+    },
+    {
+      "path": "docs/qa/step10.6d/release-inventory.md",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "Self-describing inventory; not self-hashed"
+    },
+    {
+      "path": "docs/qa/step10.6d/reset-demo.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "7ed211badfbcbfbd07648abbbb977233ff114fa3a92029eac83347ceafa8d184"
+    },
+    {
+      "path": "docs/qa/step10.6d/reset-invalid.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "7d4a3e2c78f919420d5d32887a323f4e08c75d9a0d475509f796d9a70bc4c488"
+    },
+    {
+      "path": "docs/qa/step10.6d/reset-ready.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "6675a8871152e662d1224896033fc81303e850dc69532dc1e835b8c632eb6adc"
+    },
+    {
+      "path": "docs/qa/step10.6d/review-fields.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "75cfd5962858309d45e882a7b2e82caffee9426b7082c869135e9dd8a27645e0"
+    },
+    {
+      "path": "docs/qa/step10.6d/review-history.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "8877e14c10abc2f61cab7f132761b4857f007a3621d3b53057b66854caaebb15"
+    },
+    {
+      "path": "docs/qa/step10.6d/review-json.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "67ac3df1bcf1725af6dea61d23f392d7b42862bebac0d0e8910a45b290793748"
+    },
+    {
+      "path": "docs/qa/step10.6d/sample-result.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "59858ddf26c74cc3ef316f2dfcd352790aa2419b0ec4d02d1bca48079ae5dcb9"
+    },
+    {
+      "path": "docs/qa/step10.6d/secret-history-scan.json",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "274a2d2748dd0a89e8a93a2c696f9330f95110923b0a2e440e9ec7dbf9c87e5d"
+    },
+    {
+      "path": "docs/qa/step10.6d/secret-scan.json",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "a4512a943e4e34021d9ad5a4785a50d313f1f8de2d869317a022ab59d657f54c"
+    },
+    {
+      "path": "docs/qa/step10.6d/verification-summary.json",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "b3d24f414430e5532c90048a8cdc23d8a5804b6c0e29a55e6d3dd84d2537de5b"
+    },
+    {
+      "path": "docs/qa/step10.6d/workspace-switch-cancel.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "db8a6fc82ca532af9d4bf2b40c13d455a82f0dd72fc1c2a6cc4837388047e103"
+    },
+    {
+      "path": "docs/qa/step10.6d/workspace-switch-confirm.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "155b05a6a9d9a7f7787149c50dd759d93770daad8f9654283997c92f8c924274"
+    },
+    {
+      "path": "docs/qa/step10.6d/workspace-unsaved-confirmation.png",
+      "category": "Sanitized QA evidence",
+      "include": true,
+      "sha256": "2828593989b9d1b1839efc9b8cfc26e01753691237d0c455103655f730d0db41"
+    },
+    {
+      "path": "frontend/e2e/integration.spec.cjs",
+      "category": "Automated tests",
+      "include": true,
+      "sha256": "d97522f4bf6f68af64873443698c073b1212e150980e24e2ff8739538877291b"
+    },
+    {
+      "path": "frontend/e2e/release-security.spec.cjs",
+      "category": "Automated tests",
+      "include": true,
+      "sha256": "2a66343d44c082db4c144a712f39438e14afb59afcba0dd490b899fd98c464fc"
+    },
+    {
+      "path": "frontend/src/App.test.tsx",
+      "category": "Automated tests",
+      "include": true,
+      "sha256": "1664ede76d85c084b3c333afbdd412425e0f43bedf67e42882c6f39faee08e98"
+    },
+    {
+      "path": "frontend/src/components/audit/AuditEventCard.tsx",
+      "category": "Application code",
+      "include": true,
+      "sha256": "d374d7b0d802c73fae2d414ba5936bc1266df6ee1ee279413426c4059fbb51a8"
+    },
+    {
+      "path": "frontend/src/components/auth/AccountUserMenu.tsx",
+      "category": "Application code",
+      "include": true,
+      "sha256": "cacc7fb5c1e6ba418729727b03f495892a3241c9199646990caf0769ca3973bf"
+    },
+    {
+      "path": "frontend/src/components/auth/SessionExpiredDialog.tsx",
+      "category": "Application code",
+      "include": true,
+      "sha256": "695a6182c8ae9cae15fc8cb6d295a379a659e113b0e8edab2836a3326ccef71e"
+    },
+    {
+      "path": "frontend/src/components/dashboard/AttentionQueueCard.tsx",
+      "category": "Application code",
+      "include": true,
+      "sha256": "20cabee328c1047f8ddb098bbe17a731082968b12d2c8aeee9b5541898ae6dc6"
+    },
+    {
+      "path": "frontend/src/components/dashboard/DashboardStates.tsx",
+      "category": "Application code",
+      "include": true,
+      "sha256": "878fa28c293add97e13e61c6fb83eb52fd906cee5bbc66b3398de951a9e1d40b"
+    },
+    {
+      "path": "frontend/src/components/dashboard/KpiCard.tsx",
+      "category": "Application code",
+      "include": true,
+      "sha256": "de25673814127da4df6afa6a9e1ddfdb1f8393a4eb5a31e56d1e96f4913eb5ab"
+    },
+    {
+      "path": "frontend/src/components/dashboard/SpendCharts.tsx",
+      "category": "Application code",
+      "include": true,
+      "sha256": "c3e2166cc718b13188110c6fcbbde8911162d2b3674f753bf5a3af7574690529"
+    },
+    {
+      "path": "frontend/src/components/feedback/ErrorBoundary.tsx",
+      "category": "Application code",
+      "include": true,
+      "sha256": "d34ae53518569fdc8076d7aa692bf9df1fe835c9cf00de1d2fc58ae9d87a3d95"
+    },
+    {
+      "path": "frontend/src/components/invoices/DeleteInvoiceDialog.tsx",
+      "category": "Application code",
+      "include": true,
+      "sha256": "4be4a255d3c5fc2161b9aeeb302efebdfa39397844d7f515beb69eddcdd9db7f"
+    },
+    {
+      "path": "frontend/src/components/invoices/ExportCsvDialog.tsx",
+      "category": "Application code",
+      "include": true,
+      "sha256": "d811be1649a56a41227c06dcbf3a6f88615e6564d8ed1be67cf9932951a894b3"
+    },
+    {
+      "path": "frontend/src/components/invoices/InvoiceFiltersBar.tsx",
+      "category": "Application code",
+      "include": true,
+      "sha256": "47ca8a702daa558cc298b02c98db649dfef8e6617733824b7c9517c9c33dc5fb"
+    },
+    {
+      "path": "frontend/src/components/invoices/InvoiceManagementStates.tsx",
+      "category": "Application code",
+      "include": true,
+      "sha256": "5981e722ef65c20f92b153c58e03b920c61230d08ac5db928449b25eb79d47fe"
+    },
+    {
+      "path": "frontend/src/components/invoices/InvoiceTable.tsx",
+      "category": "Application code",
+      "include": true,
+      "sha256": "4f1a82930cd09d2f526f45b5ffd200459a9117ebc103eb87f09cb2decb81aa57"
+    },
+    {
+      "path": "frontend/src/components/layout/AuthLayout.tsx",
+      "category": "Application code",
+      "include": true,
+      "sha256": "32e5d60dd5a39ab9e636b84c38fa9d36184afe6a677a7490ad8156ec58e5b464"
+    },
+    {
+      "path": "frontend/src/components/layout/MobileBottomNav.tsx",
+      "category": "Application code",
+      "include": true,
+      "sha256": "042d94ef320e901af8aaac582ea3b68f092d009031553381d6ac8907d47103a0"
+    },
+    {
+      "path": "frontend/src/components/layout/MobileNavDrawer.tsx",
+      "category": "Application code",
+      "include": true,
+      "sha256": "4c6d43790da34ec0e9ad482be1d50e953d760a797e8735fe8c737036eece42a7"
+    },
+    {
+      "path": "frontend/src/components/layout/SidebarNav.tsx",
+      "category": "Application code",
+      "include": true,
+      "sha256": "15304d9fe20e118d0cead6d70d129e7aff60e64e95452af2fe2a35c99dc47a57"
+    },
+    {
+      "path": "frontend/src/components/layout/TopContextBar.tsx",
+      "category": "Application code",
+      "include": true,
+      "sha256": "2699f22495453e3181c805f9097147b28406981e2749f3c6612aed2d57a61522"
+    },
+    {
+      "path": "frontend/src/components/layout/WorkspaceShellLayout.test.tsx",
+      "category": "Automated tests",
+      "include": true,
+      "sha256": "4784a546c0d88e3e67f12f423c52eacf4dc4c653b48c145bcc28818adfee2f2f"
+    },
+    {
+      "path": "frontend/src/components/layout/navigation-config.ts",
+      "category": "Application code",
+      "include": true,
+      "sha256": "b6cbd94f51f6b3f104b0702608a332527d5a821e6ee8e5a04070c0871c8f4096"
+    },
+    {
+      "path": "frontend/src/components/review/DuplicateComparisonPanel.tsx",
+      "category": "Application code",
+      "include": true,
+      "sha256": "ae890174cc013375eadfac64fafcf6ccbef6b19a5de0a2b83ff8dd2dacf013c7"
+    },
+    {
+      "path": "frontend/src/components/review/ExtractedInfoForm.tsx",
+      "category": "Application code",
+      "include": true,
+      "sha256": "2bfdf1b81cece193c5b6679196d9216424df3fe960028d77ae04a41077bfdaea"
+    },
+    {
+      "path": "frontend/src/components/review/InvoiceAuditAndJsonTabs.tsx",
+      "category": "Application code",
+      "include": true,
+      "sha256": "df018d51888c925c0665fd3f201fad09acef700037bcd5fdcdff3d1321b4a410"
+    },
+    {
+      "path": "frontend/src/components/review/InvoiceDocumentViewer.tsx",
+      "category": "Application code",
+      "include": true,
+      "sha256": "17d0722a34ea36d8fb4a9c0078f32eb1cf6b7e386a162e35c0feae581c67b86c"
+    },
+    {
+      "path": "frontend/src/components/review/LedgerInputField.tsx",
+      "category": "Application code",
+      "include": true,
+      "sha256": "953f46ebc17fa210c85abd2628d7e12a49019a3e7ddb8c094539b14459dd6dee"
+    },
+    {
+      "path": "frontend/src/components/review/LineItemsEditor.tsx",
+      "category": "Application code",
+      "include": true,
+      "sha256": "15d017eb0b22d4cac0131e5584d4244aee938f9434520b802073b7a4899aa9d0"
+    },
+    {
+      "path": "frontend/src/components/review/ReviewStepHeader.tsx",
+      "category": "Application code",
+      "include": true,
+      "sha256": "e144f21504e616bd68d13f27924ab8b245c1285f5af42d64364ab4d57e7fad16"
+    },
+    {
+      "path": "frontend/src/components/review/ValidationIssuesPanel.tsx",
+      "category": "Application code",
+      "include": true,
+      "sha256": "50da3da905b6742fd0fa9b4ca2f98f26fde4ee06213f5e56936c7a25fb063c68"
+    },
+    {
+      "path": "frontend/src/components/review/WorkflowDecisionModals.tsx",
+      "category": "Application code",
+      "include": true,
+      "sha256": "7a0a7a0cc7995758648634949c4c135925e3e84401398fe7cc73a5f58f91c800"
+    },
+    {
+      "path": "frontend/src/components/settings/ChangePasswordCard.tsx",
+      "category": "Application code",
+      "include": true,
+      "sha256": "6d56b3e9b5ac6005484592848812c2216809bb695e5a45e6006b7615e73f1b77"
+    },
+    {
+      "path": "frontend/src/components/settings/ProfileDetailsCard.tsx",
+      "category": "Application code",
+      "include": true,
+      "sha256": "0660c5a4b57150ee0eb493be7e3137d4df0288070ef6672d52e5b88c64493bd0"
+    },
+    {
+      "path": "frontend/src/components/ui/components.test.tsx",
+      "category": "Automated tests",
+      "include": true,
+      "sha256": "bac28f289b911a7612aa77b384aad31ed15c05a7065b133a784d82398b631e9a"
+    },
+    {
+      "path": "frontend/src/components/ui/empty-state.tsx",
+      "category": "Application code",
+      "include": true,
+      "sha256": "6035ccbb4b3549e367405e6cd864acb1a9f33ff8ea116f70f7134bfb048db0b1"
+    },
+    {
+      "path": "frontend/src/components/ui/error-state.tsx",
+      "category": "Application code",
+      "include": true,
+      "sha256": "5b8df93b83e2c0adaf94cc1f3554950a34e8b16e68fd7d0a5c9a2911ff9f2e96"
+    },
+    {
+      "path": "frontend/src/components/ui/segmented-tabs.tsx",
+      "category": "Application code",
+      "include": true,
+      "sha256": "778fe95a8880244132e2f387edbcd8ddd9921330ff5481f0061d3c327e863416"
+    },
+    {
+      "path": "frontend/src/components/ui/status-badge.tsx",
+      "category": "Application code",
+      "include": true,
+      "sha256": "94c89a8c1cde7d30004c8e99ec2760f1cbd121a69f40bb7dc505702d385cb0ed"
+    },
+    {
+      "path": "frontend/src/components/upload/DemoSampleFixtureList.tsx",
+      "category": "Application code",
+      "include": true,
+      "sha256": "c1bec1546b68736313bcb0b0eafedb8399ee3311479df7f6022ae09056e4a873"
+    },
+    {
+      "path": "frontend/src/components/upload/ExtractionProgressPanel.tsx",
+      "category": "Application code",
+      "include": true,
+      "sha256": "03544f93ad58b46cd517133ccddd73015eb001a9acaf166b564dc52a69414b6d"
+    },
+    {
+      "path": "frontend/src/components/upload/FileDropzoneCard.tsx",
+      "category": "Application code",
+      "include": true,
+      "sha256": "5c6efa9b84f54e487438e8e64d04407fada391ac98bef112c41a65a5f6556e69"
+    },
+    {
+      "path": "frontend/src/components/upload/ProcessingAvailability.tsx",
+      "category": "Application code",
+      "include": true,
+      "sha256": "3ec71e063bef231c3712fdbbad6dcba3f7629f02ebfa76fd6fe8bd82c378e0de"
+    },
+    {
+      "path": "frontend/src/components/upload/UploadSampleModal.test.tsx",
+      "category": "Automated tests",
+      "include": true,
+      "sha256": "7b732c71312b93957a826459994ad90568b7f3aef08f5853d70dfa79e073b2f3"
+    },
+    {
+      "path": "frontend/src/components/upload/UploadSampleModal.tsx",
+      "category": "Application code",
+      "include": true,
+      "sha256": "0ce025b806efba5bde12684bae8edc49eb1ed7db25b4947b3a1b236a4cd95828"
+    },
+    {
+      "path": "frontend/src/contexts/AuthContext.test.tsx",
+      "category": "Automated tests",
+      "include": true,
+      "sha256": "171383b400a1da50fc4eb43ab2b7e8422ed295204d9597035965e183349487a8"
+    },
+    {
+      "path": "frontend/src/contexts/DemoSandboxContext.tsx",
+      "category": "Application code",
+      "include": true,
+      "sha256": "dc2ac70cf39999f531d0a295d3af1baa76af784e90ed5c863cbdc17f00488dc2"
+    },
+    {
+      "path": "frontend/src/hooks/useCapabilities.ts",
+      "category": "Application code",
+      "include": true,
+      "sha256": "733ed8b7fe223721310473278e40d1fea617b71c7a14180ff8252e6bf2bea50c"
+    },
+    {
+      "path": "frontend/src/hooks/useInvoiceDocument.ts",
+      "category": "Application code",
+      "include": true,
+      "sha256": "ff70ae4b7a094eb848e584300fbf9779dd2968c01e82e787198efc002f2b631d"
+    },
+    {
+      "path": "frontend/src/hooks/useInvoiceExtraction.ts",
+      "category": "Application code",
+      "include": true,
+      "sha256": "d108d7cb0fd9d6ed2cb124f369bd04928af0eb08c66038f3edf8eb9f16c463d8"
+    },
+    {
+      "path": "frontend/src/hooks/useInvoiceReview.ts",
+      "category": "Application code",
+      "include": true,
+      "sha256": "37f276cc4cb39e46f94f4f6da038afff075a159a5b3d3133067fae6bcabc4617"
+    },
+    {
+      "path": "frontend/src/hooks/useInvoicesList.ts",
+      "category": "Application code",
+      "include": true,
+      "sha256": "41cff143a72bc71e43beafaca11ed3a314039b8fecc518a44672755e8c018300"
+    },
+    {
+      "path": "frontend/src/hooks/useMediaQuery.ts",
+      "category": "Application code",
+      "include": true,
+      "sha256": "9ab3b69658d9320eb2de0606910579777b37cca4c79ddeafe35fa7790aceb1d1"
+    },
+    {
+      "path": "frontend/src/hooks/useUnsavedNavigationGuard.ts",
+      "category": "Application code",
+      "include": true,
+      "sha256": "82bb836069221f36d21e991a97bcba82ef37b0d12309a88df675800c6e9b6cd8"
+    },
+    {
+      "path": "frontend/src/lib/api.ts",
+      "category": "Application code",
+      "include": true,
+      "sha256": "d8f3d0acbe56c02dbad945d0e142feff42e705e639fb778ab4f017e3bc66a98c"
+    },
+    {
+      "path": "frontend/src/lib/auditLog.ts",
+      "category": "Application code",
+      "include": true,
+      "sha256": "0ac26f0bfe9fb0c140d2bc119867dd0ab6afa6f8b75d4ee0590a330f21b34ea5"
+    },
+    {
+      "path": "frontend/src/lib/authValidation.ts",
+      "category": "Application code",
+      "include": true,
+      "sha256": "2b44ca25d272749e8c0b03f6f5887b784a77366242d61bcbe6709a05286d3e66"
+    },
+    {
+      "path": "frontend/src/lib/decimal.test.ts",
+      "category": "Automated tests",
+      "include": true,
+      "sha256": "ce175de66e5450f1d60b071daaf56db11152937f4dac81c81b7df1bebc78159b"
+    },
+    {
+      "path": "frontend/src/lib/decimal.ts",
+      "category": "Application code",
+      "include": true,
+      "sha256": "fbf8292f98f5cbbfe4b7e31798cd4ccde1d8d075fdc38788c79ba564feb6729f"
+    },
+    {
+      "path": "frontend/src/lib/demoCsvExport.test.tsx",
+      "category": "Automated tests",
+      "include": true,
+      "sha256": "1e4a6e14a263d0dbcc1d51898cffb6fae670c43fa012dbc10ac5653f6cff08a1"
+    },
+    {
+      "path": "frontend/src/lib/demoSandboxHardening.test.tsx",
+      "category": "Automated tests",
+      "include": true,
+      "sha256": "4f30b3b6e8dc1db217f3b2488c29163d549e15825f1d7529fead6079b451d2ae"
+    },
+    {
+      "path": "frontend/src/lib/demoSandboxInvoices.ts",
+      "category": "Application code",
+      "include": true,
+      "sha256": "1da3cb2a0719a01b1b924bf9c8a79b85ed08531e014e69842976a450c3a29fcc"
+    },
+    {
+      "path": "frontend/src/lib/invoiceListParams.ts",
+      "category": "Application code",
+      "include": true,
+      "sha256": "b4e4125aa169cf009598fb6f6341b3e92b91a96b84d42770af8c3a8108a3bf28"
+    },
+    {
+      "path": "frontend/src/lib/invoiceReviewForm.test.ts",
+      "category": "Automated tests",
+      "include": true,
+      "sha256": "13d8b9aaffdf77d74049c5eebfb4c54a4783a4a02eeffdd5a644a543bda6fd52"
+    },
+    {
+      "path": "frontend/src/lib/invoiceWorkflow.ts",
+      "category": "Application code",
+      "include": true,
+      "sha256": "66c18ac9eae88debd9c55a6de56e9db236b96df9ad0c08342f9f3a53a0fbe6fc"
+    },
+    {
+      "path": "frontend/src/lib/productMessages.test.tsx",
+      "category": "Automated tests",
+      "include": true,
+      "sha256": "e2c198a7d21bb054aaa55e9eae21bb06f411573f3a19cbae496fa0896dda5afd"
+    },
+    {
+      "path": "frontend/src/lib/productMessages.ts",
+      "category": "Application code",
+      "include": true,
+      "sha256": "8b58ddf7bfb32ea1eb4b02130df67b2e80058eeb2c2515f51c791b5e65b215ed"
+    },
+    {
+      "path": "frontend/src/lib/productUx.test.tsx",
+      "category": "Automated tests",
+      "include": true,
+      "sha256": "c7f4c89389f63c5739ea19a8439d68d96bfe503ec4253e22fb7c0617a9b2a83d"
+    },
+    {
+      "path": "frontend/src/lib/step711Optimizations.test.tsx",
+      "category": "Automated tests",
+      "include": true,
+      "sha256": "8a33f659a174548b561de43e23a293e52413ff48cc6fa70d95fcf5e92ff58f74"
+    },
+    {
+      "path": "frontend/src/lib/uploadValidation.test.ts",
+      "category": "Automated tests",
+      "include": true,
+      "sha256": "52b271ce5421766699b0388b12d039a61b7eeb42722603f17ecc0fb296b9c81e"
+    },
+    {
+      "path": "frontend/src/pages/AuditLogPage.test.tsx",
+      "category": "Automated tests",
+      "include": true,
+      "sha256": "502035a3ce325618f4a197ba13ada288ae14ae7873ae256a1be6ddede1c45850"
+    },
+    {
+      "path": "frontend/src/pages/AuditLogPage.tsx",
+      "category": "Application code",
+      "include": true,
+      "sha256": "bad9c3ef689a8178b65e39ff5ac3f4fd22199cac02f333b7b3aea4690e52a0bb"
+    },
+    {
+      "path": "frontend/src/pages/DashboardPage.test.tsx",
+      "category": "Automated tests",
+      "include": true,
+      "sha256": "4d2246a1e5ddd4266709902044012d55d06bbb108367834acfeddb830033e466"
+    },
+    {
+      "path": "frontend/src/pages/DashboardPage.tsx",
+      "category": "Application code",
+      "include": true,
+      "sha256": "848fa4e8352567a0e53806d7b6d1d3e265c1e7eace8c41d29d1c68fb096c8ae7"
+    },
+    {
+      "path": "frontend/src/pages/InvoiceReviewPage.test.tsx",
+      "category": "Automated tests",
+      "include": true,
+      "sha256": "552618cecc9e5bf662f61a618e2ac63b7471c64d7fa0840eea534c5926d0ff40"
+    },
+    {
+      "path": "frontend/src/pages/InvoiceReviewPage.tsx",
+      "category": "Application code",
+      "include": true,
+      "sha256": "16874e4b6bf765ea5a15b37bcffe7bbe722b046c86fca42298ffb2d34aa03a08"
+    },
+    {
+      "path": "frontend/src/pages/InvoiceWorkflows.test.tsx",
+      "category": "Automated tests",
+      "include": true,
+      "sha256": "689480319ec5b94f25c7ff18df0b3a90e3b4e8cc5c9eb30bcf2aae72c745aeb3"
+    },
+    {
+      "path": "frontend/src/pages/InvoicesPage.test.tsx",
+      "category": "Automated tests",
+      "include": true,
+      "sha256": "10f009afa14ae7a2184edccb3768f81f286f5d389ba596d2dca219a15cb8a643"
+    },
+    {
+      "path": "frontend/src/pages/InvoicesPage.tsx",
+      "category": "Application code",
+      "include": true,
+      "sha256": "951407621ec922ca92c4c23062d451ffff01a14a5221511b172603d4f4cb7aaa"
+    },
+    {
+      "path": "frontend/src/pages/NotFoundPage.tsx",
+      "category": "Application code",
+      "include": true,
+      "sha256": "654c84ff7569ab8fee85618235953827323b4001b92c8a1f76918d21a474b9b2"
+    },
+    {
+      "path": "frontend/src/pages/auth/AuthPages.test.tsx",
+      "category": "Automated tests",
+      "include": true,
+      "sha256": "62a6ece76e77ad67ef55cc5f1eacce64867bd75fb7b2d5e1a00fdbd6c444b8ca"
+    },
+    {
+      "path": "frontend/src/pages/auth/ForgotPasswordPage.tsx",
+      "category": "Application code",
+      "include": true,
+      "sha256": "78bce8f64a24c0e11e306bd9bc8fc742c0589cdbcf4cfb883fc383a79815a675"
+    },
+    {
+      "path": "frontend/src/pages/auth/LoginPage.tsx",
+      "category": "Application code",
+      "include": true,
+      "sha256": "c553f28ecb4d1067c9a89e17ff82f1680f79f2459f2f17790846bb7960c6e182"
+    },
+    {
+      "path": "frontend/src/pages/auth/RegisterPage.tsx",
+      "category": "Application code",
+      "include": true,
+      "sha256": "d0b7f636737d58d48c538cc4850482df505bce83176fca9b17d07f229e6ecee3"
+    },
+    {
+      "path": "frontend/src/pages/auth/ResetPasswordPage.tsx",
+      "category": "Application code",
+      "include": true,
+      "sha256": "561ce3eb5a3c1c65e0bb1a2ac1c041f937af975159a3ef04f4cc4abdf56479df"
+    },
+    {
+      "path": "frontend/src/pages/settings/ProfileSettingsPage.test.tsx",
+      "category": "Automated tests",
+      "include": true,
+      "sha256": "702aa8c99fbbdc41fc4a03c5f9ac3810dd0b48bf1c41894fe58463589b61b288"
+    },
+    {
+      "path": "frontend/src/pages/settings/ProfileSettingsPage.tsx",
+      "category": "Application code",
+      "include": true,
+      "sha256": "3364cfbf74d3b82ea76bdb0157e7b5f9f5c086e59fb1690ce21eaba979b7ac0b"
+    },
+    {
+      "path": "frontend/src/types/api.ts",
+      "category": "Application code",
+      "include": true,
+      "sha256": "7ca95d482cdc0ceb39765e274ab3d7ed0f936bdca2fc780b2890ea96518ebdd6"
+    },
+    {
+      "path": "frontend/src/App.tsx",
+      "category": "Unrelated owner change",
+      "include": false,
+      "reason": "Git status reports modified but git diff HEAD has no normalized content change. Preserve; exclude status-only path."
+    },
+    {
+      "path": "frontend/src/components/auth/PasswordRequirements.tsx",
+      "category": "Unrelated owner change",
+      "include": false,
+      "reason": "Git status reports modified but git diff HEAD has no normalized content change. Preserve; exclude status-only path."
+    },
+    {
+      "path": "frontend/src/components/brand/BrandLogo.tsx",
+      "category": "Unrelated owner change",
+      "include": false,
+      "reason": "Git status reports modified but git diff HEAD has no normalized content change. Preserve; exclude status-only path."
+    },
+    {
+      "path": "frontend/src/components/dashboard/DashboardDateFilterBar.tsx",
+      "category": "Unrelated owner change",
+      "include": false,
+      "reason": "Git status reports modified but git diff HEAD has no normalized content change. Preserve; exclude status-only path."
+    },
+    {
+      "path": "frontend/src/components/dashboard/RecentInvoicesCard.tsx",
+      "category": "Unrelated owner change",
+      "include": false,
+      "reason": "Git status reports modified but git diff HEAD has no normalized content change. Preserve; exclude status-only path."
+    },
+    {
+      "path": "frontend/src/components/invoices/InvoiceRowActions.tsx",
+      "category": "Unrelated owner change",
+      "include": false,
+      "reason": "Git status reports modified but git diff HEAD has no normalized content change. Preserve; exclude status-only path."
+    },
+    {
+      "path": "frontend/src/components/layout/WorkspaceShellLayout.tsx",
+      "category": "Unrelated owner change",
+      "include": false,
+      "reason": "Git status reports modified but git diff HEAD has no normalized content change. Preserve; exclude status-only path."
+    },
+    {
+      "path": "frontend/src/components/review/PdfCanvasRenderer.tsx",
+      "category": "Unrelated owner change",
+      "include": false,
+      "reason": "Git status reports modified but git diff HEAD has no normalized content change. Preserve; exclude status-only path."
+    },
+    {
+      "path": "frontend/src/components/routing/RouteGuards.tsx",
+      "category": "Unrelated owner change",
+      "include": false,
+      "reason": "Git status reports modified but git diff HEAD has no normalized content change. Preserve; exclude status-only path."
+    },
+    {
+      "path": "frontend/src/components/ui/alert.tsx",
+      "category": "Unrelated owner change",
+      "include": false,
+      "reason": "Git status reports modified but git diff HEAD has no normalized content change. Preserve; exclude status-only path."
+    },
+    {
+      "path": "frontend/src/components/ui/badge.tsx",
+      "category": "Unrelated owner change",
+      "include": false,
+      "reason": "Git status reports modified but git diff HEAD has no normalized content change. Preserve; exclude status-only path."
+    },
+    {
+      "path": "frontend/src/components/ui/button.tsx",
+      "category": "Unrelated owner change",
+      "include": false,
+      "reason": "Git status reports modified but git diff HEAD has no normalized content change. Preserve; exclude status-only path."
+    },
+    {
+      "path": "frontend/src/components/ui/card.tsx",
+      "category": "Unrelated owner change",
+      "include": false,
+      "reason": "Git status reports modified but git diff HEAD has no normalized content change. Preserve; exclude status-only path."
+    },
+    {
+      "path": "frontend/src/components/ui/checkbox.tsx",
+      "category": "Unrelated owner change",
+      "include": false,
+      "reason": "Git status reports modified but git diff HEAD has no normalized content change. Preserve; exclude status-only path."
+    },
+    {
+      "path": "frontend/src/components/ui/dialog.tsx",
+      "category": "Unrelated owner change",
+      "include": false,
+      "reason": "Git status reports modified but git diff HEAD has no normalized content change. Preserve; exclude status-only path."
+    },
+    {
+      "path": "frontend/src/components/ui/dropdown-menu.tsx",
+      "category": "Unrelated owner change",
+      "include": false,
+      "reason": "Git status reports modified but git diff HEAD has no normalized content change. Preserve; exclude status-only path."
+    },
+    {
+      "path": "frontend/src/components/ui/input.tsx",
+      "category": "Unrelated owner change",
+      "include": false,
+      "reason": "Git status reports modified but git diff HEAD has no normalized content change. Preserve; exclude status-only path."
+    },
+    {
+      "path": "frontend/src/components/ui/label.tsx",
+      "category": "Unrelated owner change",
+      "include": false,
+      "reason": "Git status reports modified but git diff HEAD has no normalized content change. Preserve; exclude status-only path."
+    },
+    {
+      "path": "frontend/src/components/ui/pagination.tsx",
+      "category": "Unrelated owner change",
+      "include": false,
+      "reason": "Git status reports modified but git diff HEAD has no normalized content change. Preserve; exclude status-only path."
+    },
+    {
+      "path": "frontend/src/components/ui/password-input.tsx",
+      "category": "Unrelated owner change",
+      "include": false,
+      "reason": "Git status reports modified but git diff HEAD has no normalized content change. Preserve; exclude status-only path."
+    },
+    {
+      "path": "frontend/src/components/ui/select.tsx",
+      "category": "Unrelated owner change",
+      "include": false,
+      "reason": "Git status reports modified but git diff HEAD has no normalized content change. Preserve; exclude status-only path."
+    },
+    {
+      "path": "frontend/src/components/ui/skeleton.tsx",
+      "category": "Unrelated owner change",
+      "include": false,
+      "reason": "Git status reports modified but git diff HEAD has no normalized content change. Preserve; exclude status-only path."
+    },
+    {
+      "path": "frontend/src/components/ui/spinner.tsx",
+      "category": "Unrelated owner change",
+      "include": false,
+      "reason": "Git status reports modified but git diff HEAD has no normalized content change. Preserve; exclude status-only path."
+    },
+    {
+      "path": "frontend/src/components/ui/table.tsx",
+      "category": "Unrelated owner change",
+      "include": false,
+      "reason": "Git status reports modified but git diff HEAD has no normalized content change. Preserve; exclude status-only path."
+    },
+    {
+      "path": "frontend/src/components/ui/textarea.tsx",
+      "category": "Unrelated owner change",
+      "include": false,
+      "reason": "Git status reports modified but git diff HEAD has no normalized content change. Preserve; exclude status-only path."
+    },
+    {
+      "path": "frontend/src/components/ui/toast.tsx",
+      "category": "Unrelated owner change",
+      "include": false,
+      "reason": "Git status reports modified but git diff HEAD has no normalized content change. Preserve; exclude status-only path."
+    },
+    {
+      "path": "frontend/src/components/ui/tooltip.tsx",
+      "category": "Unrelated owner change",
+      "include": false,
+      "reason": "Git status reports modified but git diff HEAD has no normalized content change. Preserve; exclude status-only path."
+    },
+    {
+      "path": "frontend/src/contexts/AuthContext.tsx",
+      "category": "Unrelated owner change",
+      "include": false,
+      "reason": "Git status reports modified but git diff HEAD has no normalized content change. Preserve; exclude status-only path."
+    },
+    {
+      "path": "frontend/src/lib/api.test.ts",
+      "category": "Unrelated owner change",
+      "include": false,
+      "reason": "Git status reports modified but git diff HEAD has no normalized content change. Preserve; exclude status-only path."
+    },
+    {
+      "path": "frontend/src/lib/invoiceWorkflow.test.ts",
+      "category": "Unrelated owner change",
+      "include": false,
+      "reason": "Git status reports modified but git diff HEAD has no normalized content change. Preserve; exclude status-only path."
+    },
+    {
+      "path": "frontend/src/lib/pagesProxy.test.ts",
+      "category": "Unrelated owner change",
+      "include": false,
+      "reason": "Git status reports modified but git diff HEAD has no normalized content change. Preserve; exclude status-only path."
+    },
+    {
+      "path": "frontend/src/main.tsx",
+      "category": "Unrelated owner change",
+      "include": false,
+      "reason": "Git status reports modified but git diff HEAD has no normalized content change. Preserve; exclude status-only path."
+    },
+    {
+      "path": "frontend/src/pages/dev/ComponentShowcasePage.tsx",
+      "category": "Unrelated owner change",
+      "include": false,
+      "reason": "Git status reports modified but git diff HEAD has no normalized content change. Preserve; exclude status-only path."
+    }
+  ],
+  "included_by_category": {
+    "Application code": 71,
+    "Automated tests": 23,
+    "Developer documentation": 2,
+    "Release documentation": 10,
+    "Sanitized QA evidence": 241
+  },
+  "excluded_count": 34,
+  "artifact_exclusion_policy": [
+    "All actual environment files and secret/credential stores",
+    "All .integration tooling/logs/databases/authentication traces",
+    "frontend/dist, node_modules, Python virtual environments and caches",
+    "Browser state, tokens, production dumps and unsanitized logs"
+  ],
+  "snapshot_note": "Hashes identify exact current bytes. Any later content change requires inventory refresh and applicable verification. No commit or index mutation performed.",
+  "publication_metadata_review": {
+    "owner_confirmed_isolation": true,
+    "dashboard_independently_inspected": false,
+    "documentation_paths_refreshed": [
+      "docs/DEPLOYMENT-CHECKLIST.md",
+      "docs/PRODUCT-RELEASE-CANDIDATE-REPORT.md",
+      "docs/PROJECT-HANDOVER.md",
+      "docs/TASKS.md"
+    ],
+    "candidate_branch": "release/portfolio-v1-ux",
+    "added_or_removed_paths": [],
+    "original_manifest_preserved_privately": true
+  }
+}

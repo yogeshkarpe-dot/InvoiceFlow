@@ -71,7 +71,7 @@ describe("Shared UI Component Foundation", () => {
   it("handles Input semantic states, PasswordInput visibility toggle, and Checkbox keyboard toggle", () => {
     render(
       <div>
-        <Input aria-label="Tax field" state="null-missing" placeholder="Not detected (null)" />
+        <Input aria-label="Tax field" state="null-missing" placeholder="Not provided" />
         <PasswordInput aria-label="Password field" defaultValue="secret123" />
         <Checkbox aria-label="Acknowledge duplicate" />
       </div>,
@@ -167,7 +167,7 @@ describe("Shared UI Component Foundation", () => {
     );
 
     expect(screen.getByText("Approved")).toBeInTheDocument();
-    expect(screen.getByText("Math Error")).toBeInTheDocument();
+    expect(screen.getByText("Needs correction")).toBeInTheDocument();
     expect(screen.getByText("INV-2026-884")).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Notify" }));

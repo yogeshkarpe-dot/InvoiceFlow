@@ -28,6 +28,9 @@ def get_health(
         database_issue=db_issue,
         demo_seeded=check_demo_seeded() if db_status == "ok" else False,
         live_extraction_enabled=settings.LIVE_EXTRACTION_ENABLED,
+        password_recovery_available=(
+            settings.APP_ENV != "production" or bool(settings.SMTP_HOST.strip())
+        ),
         gemini_configured=(settings.LIVE_EXTRACTION_ENABLED
                            and bool(settings.GEMINI_API_KEY.strip())),
         timestamp=datetime.now(UTC),

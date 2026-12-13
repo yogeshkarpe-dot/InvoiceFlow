@@ -85,7 +85,7 @@ export function MobileNavDrawer({
               }}
             >
               <Upload className="size-3.5" aria-hidden="true" />
-              <span>+ Upload / Try Sample</span>
+              <span>Invoice options</span>
             </Button>
 
             {mode === "demo" ? (

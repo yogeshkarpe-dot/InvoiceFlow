@@ -1,0 +1,370 @@
+[
+  {
+    "file": "frontend/src/components/dashboard/AttentionQueueCard.tsx",
+    "scope": "Step 10.6C frontend change; earlier B modifications retained where present"
+  },
+  {
+    "file": "frontend/src/components/dashboard/KpiCard.tsx",
+    "scope": "Step 10.6C frontend change; earlier B modifications retained where present"
+  },
+  {
+    "file": "frontend/src/components/layout/AuthLayout.tsx",
+    "scope": "Step 10.6C frontend change; earlier B modifications retained where present"
+  },
+  {
+    "file": "frontend/src/components/layout/SidebarNav.tsx",
+    "scope": "Step 10.6C frontend change; earlier B modifications retained where present"
+  },
+  {
+    "file": "frontend/src/components/layout/WorkspaceShellLayout.test.tsx",
+    "scope": "Step 10.6C frontend change; earlier B modifications retained where present"
+  },
+  {
+    "file": "frontend/src/components/review/ExtractedInfoForm.tsx",
+    "scope": "Step 10.6C frontend change; earlier B modifications retained where present"
+  },
+  {
+    "file": "frontend/src/components/review/InvoiceAuditAndJsonTabs.tsx",
+    "scope": "Step 10.6C frontend change; earlier B modifications retained where present"
+  },
+  {
+    "file": "frontend/src/components/review/LineItemsEditor.tsx",
+    "scope": "Step 10.6C frontend change; earlier B modifications retained where present"
+  },
+  {
+    "file": "frontend/src/components/ui/segmented-tabs.tsx",
+    "scope": "Step 10.6C frontend change; earlier B modifications retained where present"
+  },
+  {
+    "file": "frontend/src/components/upload/UploadSampleModal.test.tsx",
+    "scope": "Step 10.6C frontend change; earlier B modifications retained where present"
+  },
+  {
+    "file": "frontend/src/components/upload/UploadSampleModal.tsx",
+    "scope": "Step 10.6C frontend change; earlier B modifications retained where present"
+  },
+  {
+    "file": "frontend/src/hooks/useMediaQuery.ts",
+    "scope": "Step 10.6C frontend change; earlier B modifications retained where present"
+  },
+  {
+    "file": "frontend/src/hooks/useUnsavedNavigationGuard.ts",
+    "scope": "Step 10.6C frontend change; earlier B modifications retained where present"
+  },
+  {
+    "file": "frontend/src/lib/decimal.ts",
+    "scope": "Step 10.6C frontend change; earlier B modifications retained where present"
+  },
+  {
+    "file": "frontend/src/lib/productUx.test.tsx",
+    "scope": "Step 10.6C frontend change; earlier B modifications retained where present"
+  },
+  {
+    "file": "frontend/src/pages/AuditLogPage.tsx",
+    "scope": "Step 10.6C frontend change; earlier B modifications retained where present"
+  },
+  {
+    "file": "frontend/src/pages/DashboardPage.test.tsx",
+    "scope": "Step 10.6C frontend change; earlier B modifications retained where present"
+  },
+  {
+    "file": "frontend/src/pages/DashboardPage.tsx",
+    "scope": "Step 10.6C frontend change; earlier B modifications retained where present"
+  },
+  {
+    "file": "frontend/src/pages/InvoiceReviewPage.tsx",
+    "scope": "Step 10.6C frontend change; earlier B modifications retained where present"
+  },
+  {
+    "file": "frontend/src/pages/InvoicesPage.tsx",
+    "scope": "Step 10.6C frontend change; earlier B modifications retained where present"
+  },
+  {
+    "file": "docs/PRODUCT-UX-REMEDIATION-REPORT.md",
+    "scope": "Step 10.6C documentation/status update; history retained"
+  },
+  {
+    "file": "docs/PRODUCT-MATURITY-AUDIT.md",
+    "scope": "Step 10.6C documentation/status update; history retained"
+  },
+  {
+    "file": "docs/PRODUCT-REMEDIATION-PLAN.md",
+    "scope": "Step 10.6C documentation/status update; history retained"
+  },
+  {
+    "file": "docs/PRODUCT-UX-STANDARDS.md",
+    "scope": "Step 10.6C documentation/status update; history retained"
+  },
+  {
+    "file": "docs/PROJECT-HANDOVER.md",
+    "scope": "Step 10.6C documentation/status update; history retained"
+  },
+  {
+    "file": "docs/TASKS.md",
+    "scope": "Step 10.6C documentation/status update; history retained"
+  },
+  {
+    "file": "docs/DEPLOYMENT-CHECKLIST.md",
+    "scope": "Step 10.6C documentation/status update; history retained"
+  },
+  {
+    "file": "docs/qa/step10.6c/activity.png",
+    "scope": "Sanitized local C evidence"
+  },
+  {
+    "file": "docs/qa/step10.6c/approval.png",
+    "scope": "Sanitized local C evidence"
+  },
+  {
+    "file": "docs/qa/step10.6c/attention-destination.png",
+    "scope": "Sanitized local C evidence"
+  },
+  {
+    "file": "docs/qa/step10.6c/baseline.json",
+    "scope": "Sanitized local C evidence"
+  },
+  {
+    "file": "docs/qa/step10.6c/capability-failed.png",
+    "scope": "Sanitized local C evidence"
+  },
+  {
+    "file": "docs/qa/step10.6c/capability-invalid.png",
+    "scope": "Sanitized local C evidence"
+  },
+  {
+    "file": "docs/qa/step10.6c/cold-start-43s-loading.png",
+    "scope": "Sanitized local C evidence"
+  },
+  {
+    "file": "docs/qa/step10.6c/cold-start-43s-recovered.png",
+    "scope": "Sanitized local C evidence"
+  },
+  {
+    "file": "docs/qa/step10.6c/controlled-error.png",
+    "scope": "Sanitized local C evidence"
+  },
+  {
+    "file": "docs/qa/step10.6c/controlled-loading.png",
+    "scope": "Sanitized local C evidence"
+  },
+  {
+    "file": "docs/qa/step10.6c/coverage-extra.json",
+    "scope": "Sanitized local C evidence"
+  },
+  {
+    "file": "docs/qa/step10.6c/coverage.json",
+    "scope": "Sanitized local C evidence"
+  },
+  {
+    "file": "docs/qa/step10.6c/csv.png",
+    "scope": "Sanitized local C evidence"
+  },
+  {
+    "file": "docs/qa/step10.6c/dashboard.png",
+    "scope": "Sanitized local C evidence"
+  },
+  {
+    "file": "docs/qa/step10.6c/demo-sample-selection.png",
+    "scope": "Sanitized local C evidence"
+  },
+  {
+    "file": "docs/qa/step10.6c/disabled-forgot-password.png",
+    "scope": "Sanitized local C evidence"
+  },
+  {
+    "file": "docs/qa/step10.6c/disabled-login.png",
+    "scope": "Sanitized local C evidence"
+  },
+  {
+    "file": "docs/qa/step10.6c/disabled-register.png",
+    "scope": "Sanitized local C evidence"
+  },
+  {
+    "file": "docs/qa/step10.6c/duplicate-review.png",
+    "scope": "Sanitized local C evidence"
+  },
+  {
+    "file": "docs/qa/step10.6c/empty-search.png",
+    "scope": "Sanitized local C evidence"
+  },
+  {
+    "file": "docs/qa/step10.6c/enabled-upload.png",
+    "scope": "Sanitized local C evidence"
+  },
+  {
+    "file": "docs/qa/step10.6c/extraction-progress.png",
+    "scope": "Sanitized local C evidence"
+  },
+  {
+    "file": "docs/qa/step10.6c/filters.png",
+    "scope": "Sanitized local C evidence"
+  },
+  {
+    "file": "docs/qa/step10.6c/financial-discrepancy.png",
+    "scope": "Sanitized local C evidence"
+  },
+  {
+    "file": "docs/qa/step10.6c/finding-status.json",
+    "scope": "Sanitized local C evidence"
+  },
+  {
+    "file": "docs/qa/step10.6c/finding-status.md",
+    "scope": "Sanitized local C evidence"
+  },
+  {
+    "file": "docs/qa/step10.6c/interactions.json",
+    "scope": "Sanitized local C evidence"
+  },
+  {
+    "file": "docs/qa/step10.6c/invoices.png",
+    "scope": "Sanitized local C evidence"
+  },
+  {
+    "file": "docs/qa/step10.6c/keyboard-review-tabs.png",
+    "scope": "Sanitized local C evidence"
+  },
+  {
+    "file": "docs/qa/step10.6c/kpi-360-after.png",
+    "scope": "Sanitized local C evidence"
+  },
+  {
+    "file": "docs/qa/step10.6c/kpi-360-before.png",
+    "scope": "Sanitized local C evidence"
+  },
+  {
+    "file": "docs/qa/step10.6c/kpi-after.json",
+    "scope": "Sanitized local C evidence"
+  },
+  {
+    "file": "docs/qa/step10.6c/kpi-before.json",
+    "scope": "Sanitized local C evidence"
+  },
+  {
+    "file": "docs/qa/step10.6c/local-session-cleanup.json",
+    "scope": "Sanitized local C evidence"
+  },
+  {
+    "file": "docs/qa/step10.6c/login-validation.png",
+    "scope": "Sanitized local C evidence"
+  },
+  {
+    "file": "docs/qa/step10.6c/login.png",
+    "scope": "Sanitized local C evidence"
+  },
+  {
+    "file": "docs/qa/step10.6c/matrix.json",
+    "scope": "Sanitized local C evidence"
+  },
+  {
+    "file": "docs/qa/step10.6c/mobile-dashboard.png",
+    "scope": "Sanitized local C evidence"
+  },
+  {
+    "file": "docs/qa/step10.6c/mobile-invoices.png",
+    "scope": "Sanitized local C evidence"
+  },
+  {
+    "file": "docs/qa/step10.6c/mobile-navigation.png",
+    "scope": "Sanitized local C evidence"
+  },
+  {
+    "file": "docs/qa/step10.6c/mobile-review.png",
+    "scope": "Sanitized local C evidence"
+  },
+  {
+    "file": "docs/qa/step10.6c/not-found.png",
+    "scope": "Sanitized local C evidence"
+  },
+  {
+    "file": "docs/qa/step10.6c/private-disabled-add.png",
+    "scope": "Sanitized local C evidence"
+  },
+  {
+    "file": "docs/qa/step10.6c/private-disabled-empty.png",
+    "scope": "Sanitized local C evidence"
+  },
+  {
+    "file": "docs/qa/step10.6c/private-empty.png",
+    "scope": "Sanitized local C evidence"
+  },
+  {
+    "file": "docs/qa/step10.6c/private-extraction-result.png",
+    "scope": "Sanitized local C evidence"
+  },
+  {
+    "file": "docs/qa/step10.6c/private-mismatch-review.png",
+    "scope": "Sanitized local C evidence"
+  },
+  {
+    "file": "docs/qa/step10.6c/private-privacy-reference.png",
+    "scope": "Sanitized local C evidence"
+  },
+  {
+    "file": "docs/qa/step10.6c/profile.png",
+    "scope": "Sanitized local C evidence"
+  },
+  {
+    "file": "docs/qa/step10.6c/recovery.png",
+    "scope": "Sanitized local C evidence"
+  },
+  {
+    "file": "docs/qa/step10.6c/registration.png",
+    "scope": "Sanitized local C evidence"
+  },
+  {
+    "file": "docs/qa/step10.6c/rejection-confirmation.png",
+    "scope": "Sanitized local C evidence"
+  },
+  {
+    "file": "docs/qa/step10.6c/rejection.png",
+    "scope": "Sanitized local C evidence"
+  },
+  {
+    "file": "docs/qa/step10.6c/reset-demo.png",
+    "scope": "Sanitized local C evidence"
+  },
+  {
+    "file": "docs/qa/step10.6c/reset-invalid.png",
+    "scope": "Sanitized local C evidence"
+  },
+  {
+    "file": "docs/qa/step10.6c/reset-ready.png",
+    "scope": "Sanitized local C evidence"
+  },
+  {
+    "file": "docs/qa/step10.6c/review-fields.png",
+    "scope": "Sanitized local C evidence"
+  },
+  {
+    "file": "docs/qa/step10.6c/review-history.png",
+    "scope": "Sanitized local C evidence"
+  },
+  {
+    "file": "docs/qa/step10.6c/review-json.png",
+    "scope": "Sanitized local C evidence"
+  },
+  {
+    "file": "docs/qa/step10.6c/sample-result.png",
+    "scope": "Sanitized local C evidence"
+  },
+  {
+    "file": "docs/qa/step10.6c/secret-scan.json",
+    "scope": "Sanitized local C evidence"
+  },
+  {
+    "file": "docs/qa/step10.6c/verification-summary.json",
+    "scope": "Sanitized local C evidence"
+  },
+  {
+    "file": "docs/qa/step10.6c/workspace-switch-cancel.png",
+    "scope": "Sanitized local C evidence"
+  },
+  {
+    "file": "docs/qa/step10.6c/workspace-switch-confirm.png",
+    "scope": "Sanitized local C evidence"
+  },
+  {
+    "file": "docs/qa/step10.6c/workspace-unsaved-confirmation.png",
+    "scope": "Sanitized local C evidence"
+  }
+]

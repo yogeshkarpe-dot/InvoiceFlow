@@ -1,0 +1,19 @@
+{
+  "routes_audited": 10,
+  "recorded_captured_states": 37,
+  "confirmed_issues": 61,
+  "severity": {
+    "High": 6,
+    "Medium": 47,
+    "Low": 8
+  },
+  "recommendations": 4,
+  "technical_content_occurrences": 127,
+  "local_links_checked": 314,
+  "broken_links": 0,
+  "known_secret_matches": 0,
+  "application_source_changes": false,
+  "production_mutations": false,
+  "scope": "analysis and planning only",
+  "screenshots": 37
+}

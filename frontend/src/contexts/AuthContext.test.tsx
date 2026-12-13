@@ -57,7 +57,7 @@ describe("AuthContext, token security, cache isolation, and route guards", () =>
     document.cookie = "invoiceflow_csrf_token=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/";
   });
 
-  it("enters Public Demo Mode cleanly without calling refresh when CSRF cookie is absent", async () => {
+  it("enters Demo mode Mode cleanly without calling refresh when CSRF cookie is absent", async () => {
     const refreshSpy = vi.spyOn(authApi, "refreshSession");
 
     render(

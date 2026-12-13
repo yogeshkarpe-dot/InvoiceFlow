@@ -235,7 +235,7 @@ describe("invoiceReviewForm precision, validation, and DemoSandbox correction pe
     expect(indexed.total_amount?.[0]?.code).toBe("TOTAL_MISMATCH");
   });
 
-  it("isolates extracted Public Demo details and sandbox corrections cleanly in sessionStorage", () => {
+  it("isolates extracted Demo mode details and sandbox corrections cleanly in sessionStorage", () => {
     const extraction: ExtractionResponse = {
       invoice_id: "demo-ext-77",
       is_demo: true,

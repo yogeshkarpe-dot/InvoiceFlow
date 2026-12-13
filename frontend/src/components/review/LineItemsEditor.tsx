@@ -1,10 +1,11 @@
+import { validationMessage } from "@/lib/productMessages";
 import { AlertCircle, Calculator, CheckCircle2, Plus, Trash2 } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button, IconButton } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { formatCurrency } from "@/lib/decimal";
+import { compactDecimalDisplay, formatCurrency } from "@/lib/decimal";
 import type {
   EditableLineItemDraft,
   InformationalMathFeedback,
@@ -159,7 +160,7 @@ export function LineItemsEditor({
                       </Badge>
                     ) : !row.line_total.trim() ? (
                       <Badge variant="warning" className="text-[10px]">
-                        Total Missing (null)
+                        Total missing
                       </Badge>
                     ) : rowMath?.expectedLineTotal ? (
                       <Badge variant="success" className="gap-1 text-[10px]">
@@ -172,7 +173,7 @@ export function LineItemsEditor({
                       </Badge>
                     )}
 
-                    {rowMath?.expectedLineTotal && (
+                    {rowMath?.expectedLineTotal && rowMath.hasMismatch && (
                       <span className="font-mono-tabular text-[11px] text-text-secondary">
                         Qty × Rate = {formatCurrency(rowMath.expectedLineTotal, currency)}
                       </span>
@@ -235,10 +236,10 @@ export function LineItemsEditor({
                     <Input
                       id={`line-${row.clientKey}-qty`}
                       data-validation-field={`line_items[${idx}].quantity`}
-                      value={row.quantity}
+                      value={isEditable ? row.quantity : compactDecimalDisplay(row.quantity)}
                       readOnly={!isEditable}
                       disabled={!isEditable}
-                      placeholder="null"
+                      placeholder="Not provided"
                       aria-invalid={rowErr.quantity ? "true" : undefined}
                       onChange={(e) =>
                         onUpdateRow(row.clientKey, "quantity", e.target.value)
@@ -269,10 +270,10 @@ export function LineItemsEditor({
                     <Input
                       id={`line-${row.clientKey}-price`}
                       data-validation-field={`line_items[${idx}].unit_price`}
-                      value={row.unit_price}
+                      value={isEditable ? row.unit_price : compactDecimalDisplay(row.unit_price)}
                       readOnly={!isEditable}
                       disabled={!isEditable}
-                      placeholder="null"
+                      placeholder="Not provided"
                       aria-invalid={rowErr.unit_price ? "true" : undefined}
                       onChange={(e) =>
                         onUpdateRow(row.clientKey, "unit_price", e.target.value)
@@ -306,7 +307,7 @@ export function LineItemsEditor({
                       value={row.tax_amount}
                       readOnly={!isEditable}
                       disabled={!isEditable}
-                      placeholder="null"
+                      placeholder="Not provided"
                       aria-invalid={rowErr.tax_amount ? "true" : undefined}
                       onChange={(e) =>
                         onUpdateRow(row.clientKey, "tax_amount", e.target.value)
@@ -340,7 +341,7 @@ export function LineItemsEditor({
                       value={row.line_total}
                       readOnly={!isEditable}
                       disabled={!isEditable}
-                      placeholder="null"
+                      placeholder="Not provided"
                       aria-invalid={rowErr.line_total ? "true" : undefined}
                       onChange={(e) =>
                         onUpdateRow(row.clientKey, "line_total", e.target.value)
@@ -366,9 +367,9 @@ export function LineItemsEditor({
                   <div className="space-y-0.5 text-[11px] text-status-danger-fg">
                     {rowBackend.map((issue, bIdx) => (
                       <p key={`${issue.code}-${bIdx}`}>
-                        <span className="font-mono-tabular font-semibold">{issue.code}:</span>{" "}
-                        {issue.message}
-                        {issue.expected ? ` (Expected: ${issue.expected})` : ""}
+
+                        {validationMessage(issue)}
+
                       </p>
                     ))}
                   </div>

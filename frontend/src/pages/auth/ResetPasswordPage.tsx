@@ -163,7 +163,7 @@ export function ResetPasswordPage() {
 
         <CardContent className="space-y-4 px-6 pb-6">
           <Alert variant="destructive">
-            <AlertTitle>Single-use token required</AlertTitle>
+            <AlertTitle>Reset link unavailable</AlertTitle>
             <AlertDescription>
               Password reset links expire after 30 minutes and can only be used once. Request a
               fresh link to continue.
@@ -196,7 +196,7 @@ export function ResetPasswordPage() {
       <CardHeader className="p-6 pb-4">
         <div className="mb-2 inline-flex w-fit items-center gap-1.5 rounded-[var(--radius-pill)] border border-status-success-border bg-status-success-bg px-2.5 py-1 text-[11px] font-medium text-status-success-fg">
           <ShieldCheck className="size-3.5" aria-hidden="true" />
-          <span>Single-use reset token ready in memory</span>
+          <span>Reset link verified. Choose a new password.</span>
         </div>
         <h1 className="text-[20px] leading-[28px] font-semibold tracking-[-0.015em] text-text-primary">
           Reset Password

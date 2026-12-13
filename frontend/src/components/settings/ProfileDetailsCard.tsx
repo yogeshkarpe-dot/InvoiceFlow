@@ -38,7 +38,6 @@ export interface ProfileDetailsCardProps {
  */
 export function ProfileDetailsCard({
   profile,
-  expiresAt,
   onProfileUpdated,
   onSessionExpired,
 }: ProfileDetailsCardProps) {
@@ -96,7 +95,7 @@ export function ProfileDetailsCard({
       setSyncedBaseline(`${updated.id}:${updated.full_name}`);
       setFullNameDraft(updated.full_name);
       onProfileUpdated(updated);
-      setSavedNotice("Display name updated cleanly across your active workspace session.");
+      setSavedNotice("Display name updated.");
       toast({
         tone: "success",
         title: "Profile updated",
@@ -111,7 +110,7 @@ export function ProfileDetailsCard({
         return;
       }
       const message =
-        err instanceof Error
+        err instanceof ApiClientError
           ? err.message
           : "Unable to save profile changes right now. Your input remains intact.";
       setSubmitError(message);
@@ -127,7 +126,7 @@ export function ProfileDetailsCard({
         <div>
           <CardTitle as="h2" className="text-[16px]">Profile Details</CardTitle>
           <CardDescription>
-            Canonical account metadata loaded from your authenticated workspace record.
+            Update the name shown in your activity history.
           </CardDescription>
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
@@ -196,13 +195,13 @@ export function ProfileDetailsCard({
                 </p>
               ) : (
                 <p id="profile-full-name-hint" className="text-[11px] text-text-muted">
-                  Between 2 and 120 characters. Used as your audit actor label.
+                  Between 2 and 120 characters. This name appears in activity history.
                 </p>
               )}
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="profile-email">Email Address (Read-only in MVP)</Label>
+              <Label htmlFor="profile-email">Email address</Label>
               <div className="relative">
                 <Input
                   id="profile-email"
@@ -220,7 +219,7 @@ export function ProfileDetailsCard({
                 />
               </div>
               <p className="text-[11px] text-text-muted">
-                Email addresses cannot be changed self-serve in this MVP.
+                Your email address cannot be changed here.
               </p>
             </div>
           </div>
@@ -238,9 +237,6 @@ export function ProfileDetailsCard({
               </p>
               <p className="flex flex-wrap items-center gap-x-4 gap-y-0.5 font-mono-tabular">
                 <span>Password Updated: {formatAuditTimestamp(profile.password_updated_at)}</span>
-                {expiresAt && (
-                  <span>Access Token Expires: {formatAuditTimestamp(expiresAt)}</span>
-                )}
               </p>
             </div>
 

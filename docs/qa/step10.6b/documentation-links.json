@@ -1,0 +1,9 @@
+{
+  "reviewed_documents": [
+    "docs/PRODUCT-CONTENT-REMEDIATION-REPORT.md",
+    "docs/qa/step10.6b/finding-status.md",
+    "docs/qa/step10.6b/content-dispositions.md"
+  ],
+  "broken_relative_links": [],
+  "result": "PASS"
+}

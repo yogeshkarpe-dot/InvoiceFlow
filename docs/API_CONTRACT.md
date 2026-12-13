@@ -2,6 +2,12 @@
 
 **Base Path:** `/api/v1`  
 
+Step 10.6B local candidate adds optional `flagged=true` to private/demo invoice lists and private CSV export. It selects each invoice once when `validation_status=failed OR duplicate_status=potential_duplicate`, intersected with the existing owner/demo, date, currency and other filters. The default is false. Dashboard count destinations carry the same date scope; count cards span currencies while approved monetary totals link to their active currency. Duplicate warnings remain separate from blocking amount errors. No schema change or migration is required.
+
+The health response also adds `password_recovery_available`: true for the existing development recovery path or configured production mail delivery, false for production without it. Clients must hide recovery submission when false, absent or unverified. This is availability policy, not a promise that mail delivery succeeds. Deploy the backend candidate before the frontend candidate; old frontends ignore the additional fields. New frontends fail closed for missing capabilities. A new frontend's attention filter requires the new backend (old backends ignore unknown query parameters).
+
+`ai_confidence` and `avg_ai_confidence` remain compatibility fields containing provider estimates or preset fixture values, not independently measured accuracy. Primary customer screens omit those scores; the export/optional diagnostic disclosures state their limitations. Presentation labels do not rename internal event, status, validation or CSV identifiers. Tax discrepancy text describes the existing sum-of-line-taxes check; no tax-rate rule or financial calculation was added.
+
 Step 10.5A candidate adds `live_extraction_enabled` to the health response. This boolean reports backend policy independently of provider readiness. Clients must keep live intake unavailable when it is false, absent, malformed or unavailable. `gemini_configured` retains its readiness meaning. No provider credentials are returned.
 **Content Type:** `application/json` (except file upload `multipart/form-data`, document preview binary stream, and CSV export `text/csv`)  
 **Monetary Serialization:** 2-decimal strings (e.g., `"1250.00"`); quantities/unit prices up to 4 decimals as strings (e.g., `"2.5000"`, `"49.9500"`). Dates use ISO 8601 `YYYY-MM-DD`; timestamps use UTC ISO 8601 (`Z`).
@@ -72,6 +78,8 @@ Standard error codes: `AUTH_REQUIRED`, `AUTH_TOKEN_INVALID`, `AUTH_REFRESH_REUSE
   "database_issue": null,
   "demo_seeded": true,
   "gemini_configured": true,
+  "live_extraction_enabled": true,
+  "password_recovery_available": false,
   "timestamp": "2026-12-05T12:00:00Z"
 }
 ```

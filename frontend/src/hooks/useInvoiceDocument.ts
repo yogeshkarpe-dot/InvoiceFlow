@@ -199,7 +199,7 @@ export function useInvoiceDocument(
           blob: null,
           mimeType: null,
           errorMessage:
-            err instanceof Error
+              err instanceof ApiClientError
               ? err.message
               : "Unable to load source invoice document.",
         });

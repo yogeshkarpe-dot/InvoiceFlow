@@ -1,0 +1,77 @@
+{
+  "configuration": {
+    "runtime_validation": "PASS",
+    "APP_ENV": "production",
+    "live_extraction_disabled": true,
+    "exact_frontend_origin": true,
+    "pool_policy": "Source-configured pool_size=2, max_overflow=1; not environment variables"
+  },
+  "frontend": {
+    "status": 200,
+    "https": true,
+    "cache_control": "public, max-age=0, must-revalidate",
+    "content_type": "text/html; charset=utf-8",
+    "entry_sha256": "13ccf2d137f64cd92343b9c4833bb6051a6959ad02cb1e62d990f27d37c8fd69",
+    "entry_assets": [
+      "/assets/index-DFCJMlkG.js",
+      "/assets/rolldown-runtime-BLXQ4ufn.js",
+      "/assets/react-vendor-Chmak6LL.js",
+      "/assets/utils-C-P_nyly.js",
+      "/assets/button-DVReftI9.js",
+      "/assets/dist-B6CugeaK.js",
+      "/assets/BrandLogo-BIXcuOfp.js",
+      "/assets/alert-BgZqVhBQ.js",
+      "/assets/skeleton-Ck5knYQN.js",
+      "/assets/index-Dd_DCxng.css"
+    ],
+    "matches_previous_deployment_entry": true
+  },
+  "backend": {
+    "status": 200,
+    "https": true,
+    "cache_control": "no-store",
+    "content_type": "application/json",
+    "health": {
+      "status": "ok",
+      "database": "ok",
+      "demo_seeded": true,
+      "gemini_configured": false,
+      "live_extraction_enabled": false
+    }
+  },
+  "proxy_health": {
+    "status": 200,
+    "https": true,
+    "cache_control": "private, no-store",
+    "content_type": "application/json",
+    "health": {
+      "status": "ok",
+      "database": "ok",
+      "demo_seeded": true,
+      "gemini_configured": false,
+      "live_extraction_enabled": false
+    }
+  },
+  "production_database": {
+    "read_only": "on",
+    "head": "0003_user_auth_workspaces",
+    "tls": true,
+    "counts": {
+      "vendors": 6,
+      "invoices": 8,
+      "lines": 14,
+      "audits": 22,
+      "sessions": 0,
+      "originals": 0
+    },
+    "private_record_count": 2,
+    "approved_verification_records_unchanged": true,
+    "public_fingerprints_unchanged": {
+      "vendors": true,
+      "invoices": true,
+      "audit_events": true
+    },
+    "ownership_violations": 0
+  },
+  "development_env_matches_prior_baseline": true
+}

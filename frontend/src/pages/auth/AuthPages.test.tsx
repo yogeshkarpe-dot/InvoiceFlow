@@ -111,12 +111,22 @@ function renderAuthApp({ initialEntries, initialAuthBundle = null }: RenderAuthA
 }
 
 describe("Step 7.3 — Authentication Pages, Validation, Security & Session Flows", () => {
+  it("does not promise a recovery email when delivery is unavailable", async () => {
+    vi.mocked(api.checkHealth).mockResolvedValue({ status: "ok", database: "ok", demo_seeded: true, gemini_configured: false, live_extraction_enabled: false, password_recovery_available: false, timestamp: new Date().toISOString() });
+    const request = vi.spyOn(authApi, "forgotPassword");
+    renderAuthApp({ initialEntries: ["/forgot-password"] });
+    expect(await screen.findByText(/Password recovery is unavailable on this demo/)).toBeInTheDocument();
+    expect(screen.queryByLabelText(/Email/)).not.toBeInTheDocument();
+    expect(request).not.toHaveBeenCalled();
+  });
   beforeEach(() => {
     vi.spyOn(api, "checkHealth").mockResolvedValue({
       status: "ok",
       database: "ok",
       demo_seeded: true,
       gemini_configured: true,
+      live_extraction_enabled: true,
+      password_recovery_available: true,
       timestamp: "2026-12-06T10:00:00Z",
     });
     vi.spyOn(dashboardApi, "getDashboardSummary").mockImplementation(async (mode) => ({
@@ -170,7 +180,7 @@ describe("Step 7.3 — Authentication Pages, Validation, Security & Session Flow
     expect(passwordInput).toHaveAttribute("type", "text");
     fireEvent.change(passwordInput, { target: { value: "ValidPass99" } });
 
-    fireEvent.click(screen.getByRole("button", { name: /Sign In to Workspace/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Sign in/i }));
 
     await waitFor(() => {
       expect(screen.getByTestId("probe-status")).toHaveTextContent("authenticated");
@@ -194,7 +204,7 @@ describe("Step 7.3 — Authentication Pages, Validation, Security & Session Flow
 
     fireEvent.change(await screen.findByLabelText("Work Email"), { target: { value: "not-an-email" } });
     fireEvent.change(screen.getByLabelText("Password"), { target: { value: "ValidPass99" } });
-    fireEvent.click(screen.getByRole("button", { name: /Sign In to Workspace/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Sign in/i }));
 
     expect(screen.getByText(/Enter a valid work email address/i)).toBeInTheDocument();
     expect(screen.getByLabelText("Work Email")).toHaveAttribute("aria-invalid", "true");
@@ -212,7 +222,7 @@ describe("Step 7.3 — Authentication Pages, Validation, Security & Session Flow
       target: { value: "unknown@company.com" },
     });
     fireEvent.change(screen.getByLabelText("Password"), { target: { value: "WrongPass1" } });
-    fireEvent.click(screen.getByRole("button", { name: /Sign In to Workspace/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Sign in/i }));
 
     await waitFor(() => {
       expect(screen.getByText("Invalid email or password.")).toBeInTheDocument();
@@ -249,7 +259,7 @@ describe("Step 7.3 — Authentication Pages, Validation, Security & Session Flow
     expect(screen.getByText("8+ characters")).toBeInTheDocument();
     expect(screen.getByText("Letter + digit")).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: /Create Private Workspace/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Create account/i }));
 
     await waitFor(() => {
       expect(screen.getByTestId("probe-status")).toHaveTextContent("authenticated");
@@ -277,7 +287,7 @@ describe("Step 7.3 — Authentication Pages, Validation, Security & Session Flow
       target: { value: "MismatchPass2026" },
     });
 
-    fireEvent.click(screen.getByRole("button", { name: /Create Private Workspace/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Create account/i }));
 
     expect(screen.getByText("Passwords do not match.")).toBeInTheDocument();
     expect(registerSpy).not.toHaveBeenCalled();
@@ -288,7 +298,7 @@ describe("Step 7.3 — Authentication Pages, Validation, Security & Session Flow
       new ApiClientError(
         409,
         "EMAIL_ALREADY_REGISTERED",
-        "An account with this email already exists.",
+        "Unable to create this account.",
       ),
     );
 
@@ -303,10 +313,10 @@ describe("Step 7.3 — Authentication Pages, Validation, Security & Session Flow
       target: { value: "SecurePass2026" },
     });
 
-    fireEvent.click(screen.getByRole("button", { name: /Create Private Workspace/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Create account/i }));
 
     await waitFor(() => {
-      expect(screen.getByText(/An account with this email already exists/i)).toBeInTheDocument();
+      expect(screen.getByText(/Unable to create this account/i)).toBeInTheDocument();
     });
     expect(screen.getByRole("link", { name: /Sign in instead/i })).toHaveAttribute(
       "href",
@@ -359,7 +369,7 @@ describe("Step 7.3 — Authentication Pages, Validation, Security & Session Flow
       expect(window.location.search).toBe("");
     });
 
-    expect(screen.getByText(/Single-use reset token ready in memory/i)).toBeInTheDocument();
+    expect(screen.getByText(/Reset link verified. Choose a new password./i)).toBeInTheDocument();
     expect(localStorage.length).toBe(0);
     expect(sessionStorage.length).toBe(0);
 
@@ -423,7 +433,7 @@ describe("Step 7.3 — Authentication Pages, Validation, Security & Session Flow
       ).toBeInTheDocument();
     });
     expect(
-      screen.getByText(/This password reset link is invalid, expired, or has already been used/i),
+      await screen.findByText(/This password reset link is invalid, expired, or has already been used/i),
     ).toBeInTheDocument();
   });
 
@@ -487,13 +497,13 @@ describe("Step 7.3 — Authentication Pages, Validation, Security & Session Flow
       target: { value: "analyst@company.com" },
     });
     fireEvent.change(screen.getByLabelText("Password"), { target: { value: "ValidPass99" } });
-    fireEvent.click(screen.getByRole("button", { name: /Sign In to Workspace/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Sign in/i }));
 
     await waitFor(() => {
       expect(screen.getByTestId("probe-path")).toHaveTextContent("/settings/profile");
     });
     expect(
-      await screen.findByRole("heading", { level: 1, name: "Account Profile & Security" }),
+      await screen.findByRole("heading", { level: 1, name: "Account settings" }),
     ).toBeInTheDocument();
     expect(await screen.findByDisplayValue("analyst@company.com")).toBeInTheDocument();
   });
@@ -510,18 +520,18 @@ describe("Step 7.3 — Authentication Pages, Validation, Security & Session Flow
         expect(screen.getByTestId("probe-path")).toHaveTextContent("/");
       });
       expect(
-        await screen.findByRole("heading", { level: 1, name: "Accounts Payable Overview" }),
+        await screen.findByRole("heading", { level: 1, name: "Invoice overview" }),
       ).toBeInTheDocument();
       await screen.findByText("Total Invoices");
       unmount();
     }
   });
 
-  it("13. keeps Public Demo Sandbox accessible and isolated when declining authentication", async () => {
+  it("13. keeps Demo mode accessible and isolated when declining authentication", async () => {
     renderAuthApp({ initialEntries: ["/login"] });
 
     expect(screen.getByTestId("probe-mode")).toHaveTextContent("demo");
-    const demoLinks = screen.getAllByRole("link", { name: /Continue in Public Demo/i });
+    const demoLinks = screen.getAllByRole("link", { name: /Try demo/i });
     fireEvent.click(demoLinks[0]);
 
     await waitFor(() => {
@@ -529,7 +539,7 @@ describe("Step 7.3 — Authentication Pages, Validation, Security & Session Flow
     });
     expect(screen.getByTestId("probe-mode")).toHaveTextContent("demo");
     expect(
-      await screen.findByRole("heading", { level: 1, name: "Accounts Payable Overview" }),
+      await screen.findByRole("heading", { level: 1, name: "Invoice overview" }),
     ).toBeInTheDocument();
     await screen.findByText("Total Invoices");
   });
@@ -548,7 +558,7 @@ describe("Step 7.3 — Authentication Pages, Validation, Security & Session Flow
     });
     fireEvent.change(screen.getByLabelText("Password"), { target: { value: "ValidPass99" } });
 
-    const submitButton = screen.getByRole("button", { name: /Sign In to Workspace/i });
+    const submitButton = screen.getByRole("button", { name: /Sign in/i });
     fireEvent.click(submitButton);
     fireEvent.click(submitButton);
 
@@ -585,14 +595,14 @@ describe("Step 7.3 — Authentication Pages, Validation, Security & Session Flow
     });
     fireEvent.change(screen.getByLabelText("Password"), { target: { value: "ValidPass99" } });
 
-    fireEvent.click(screen.getByRole("button", { name: /Sign In to Workspace/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Sign in/i }));
     await waitFor(() => {
       expect(screen.getByText(/Network error reaching the authentication service/i)).toBeInTheDocument();
     });
 
-    fireEvent.click(screen.getByRole("button", { name: /Sign In to Workspace/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Sign in/i }));
     await waitFor(() => {
-      expect(screen.getByText("Too many sign-in attempts. Wait 60 seconds.")).toBeInTheDocument();
+      expect(screen.getByText("Too many requests right now. Wait a moment before trying again.")).toBeInTheDocument();
     });
 
     expect(loginSpy).toHaveBeenCalledTimes(2);
@@ -614,7 +624,7 @@ describe("Step 7.3 — Authentication Pages, Validation, Security & Session Flow
         target: { value: "analyst@company.com" },
       });
       fireEvent.change(screen.getByLabelText("Password"), { target: { value: "ValidPass99" } });
-      fireEvent.click(screen.getByRole("button", { name: /Sign In to Workspace/i }));
+      fireEvent.click(screen.getByRole("button", { name: /Sign in/i }));
 
       await waitFor(() => {
         expect(screen.getByTestId("probe-status")).toHaveTextContent("authenticated");

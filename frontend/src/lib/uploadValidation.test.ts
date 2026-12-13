@@ -182,7 +182,8 @@ describe("uploadValidation, sessionFileCache, and XHR multipart progress transpo
     await expect(promise).rejects.toMatchObject({
       status: 422,
       code: "PDF_ENCRYPTED",
-      message: "Encrypted PDF rejected",
+      diagnosticMessage: "Encrypted PDF rejected",
+      message: "Choose a PDF that is not password protected.",
     });
     await expect(promise).rejects.toBeInstanceOf(ApiClientError);
   });

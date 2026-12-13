@@ -1,3 +1,4 @@
+import { customerErrorMessage } from "@/lib/productMessages";
 import type { ApiErrorEnvelope, BinaryDownloadResult } from "@/types/api";
 
 const DEV_API_BASE_URL = "http://localhost:8000/api/v1";
@@ -18,9 +19,11 @@ export class ApiClientError extends Error {
   readonly status: number;
   readonly code: string;
   readonly details: unknown;
+  readonly diagnosticMessage: string;
 
   constructor(status: number, code: string, message: string, details: unknown = null) {
-    super(message);
+    super(customerErrorMessage(code, status));
+    this.diagnosticMessage = message;
     this.name = "ApiClientError";
     this.status = status;
     this.code = code;

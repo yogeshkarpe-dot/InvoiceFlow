@@ -1,6 +1,6 @@
 import * as React from "react";
 import { Link, Outlet, useLocation } from "react-router-dom";
-import { ArrowRight, Check } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { Button } from "@/components/ui/button";
@@ -49,34 +49,18 @@ export function AuthLayout() {
 
           <div className="space-y-2">
             <p className="text-[24px] leading-[32px] font-semibold tracking-[-0.02em] text-text-primary">
-              Private AI invoice triage &amp; deterministic verification.
+              Review invoices with clarity.
             </p>
             <p className="text-[14px] leading-[20px] text-text-secondary">
-              Sign in to access your isolated workspace, live Gemini PDF/image extraction, and
-              persistent PostgreSQL ledger.
+              Review invoices and manage your account.
             </p>
           </div>
 
-          <Card variant="advisory" className="w-full p-4">
-            <ul className="space-y-2.5 text-[13px] leading-[18px] text-text-primary">
-              <li className="flex items-start gap-2">
-                <Check className="mt-0.5 size-4 shrink-0 text-status-success-fg" aria-hidden="true" />
-                <span>OWASP Argon2id password hashing (zero plaintext credentials)</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <Check className="mt-0.5 size-4 shrink-0 text-status-success-fg" aria-hidden="true" />
-                <span>15m in-memory PyJWT + rotating HttpOnly refresh cookies</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <Check className="mt-0.5 size-4 shrink-0 text-status-success-fg" aria-hidden="true" />
-                <span>Strict user_id isolation across invoices, vendors &amp; audit logs</span>
-              </li>
-            </ul>
-          </Card>
+          <p className="text-sm text-text-secondary">Password-protected access to your account</p>
 
           <Button asChild variant="outline">
             <Link to="/">
-              <span>Continue in Public Demo</span>
+              <span>Try demo</span>
               <ArrowRight className="size-4" aria-hidden="true" />
             </Link>
           </Button>
@@ -133,12 +117,11 @@ export function AuthLayout() {
           <div className="mt-4 lg:hidden">
             <Card variant="advisory" className="p-3.5 text-center">
               <p className="text-[12px] leading-[17px] text-text-secondary">
-                Public Demo &amp; registered user workspaces stay strictly isolated across invoices,
-                vendors, and audit logs.
-              </p>
+                Demo changes stay in this tab. Your account data is kept separate.
+</p>
               <div className="mt-3">
                 <Button asChild size="sm" variant="outline" className="w-full">
-                  <Link to="/">Continue in Public Demo</Link>
+                  <Link to="/">Try demo</Link>
                 </Button>
               </div>
             </Card>

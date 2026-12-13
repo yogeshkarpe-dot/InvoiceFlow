@@ -1,0 +1,1988 @@
+[
+  {
+    "file": "frontend/src/pages/AuditLogPage.tsx",
+    "line": 251,
+    "text": "Synthetic Data",
+    "id": "COPY-001",
+    "disposition": "2 \u2014 Consolidate",
+    "proposed": "Use one persistent Demo mode indicator and a concise sample-data disclosure; remove repeated badges.",
+    "issues": [
+      "UX-050"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "{mode === \"demo\" ? \"Demo mode\" : \"Private Workspace\"}",
+    "current_line": 251,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/pages/AuditLogPage.tsx",
+    "line": 256,
+    "text": "Inspect seeded synthetic invoice compliance events merged live with your browser sandbox mutations.",
+    "id": "COPY-002",
+    "disposition": "2 \u2014 Rewrite",
+    "proposed": "Explore sample invoices, review issues and inspect invoice activity.",
+    "issues": [
+      "UX-050"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "? \"See changes made to sample invoices in this tab.\" : \"See who changed an invoice, what changed and when.\"}",
+    "current_line": 256,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/pages/AuditLogPage.tsx",
+    "line": 257,
+    "text": "Chronological ledger-level trail of uploads, edits, deterministic validations, duplicate overrides, approvals, rejections, and deletions.",
+    "id": "COPY-003",
+    "disposition": "2 \u2014 Rewrite",
+    "proposed": "Check amounts and possible duplicates. Highlight any issue needing review.",
+    "issues": [
+      "UX-050"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "? \"See changes made to sample invoices in this tab.\" : \"See who changed an invoice, what changed and when.\"}",
+    "current_line": 256,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/pages/AuditLogPage.tsx",
+    "line": 505,
+    "text": "Synthetic demo events were cleared in this browser session. Reset the demo sandbox or explore invoices to generate new events.",
+    "id": "COPY-004",
+    "disposition": "2 \u2014 Rewrite",
+    "proposed": "Reset demo? Remove your changes in this tab and restore the sample invoices. Account data is unchanged.",
+    "issues": [
+      "UX-050"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "? \"No demo activity yet. Try a sample invoice or reset the demo.\"",
+    "current_line": 505,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/pages/auth/LoginPage.tsx",
+    "line": 104,
+    "text": "Access your isolated workspace, Gemini extraction queue, and persistent audit ledger.",
+    "id": "COPY-005",
+    "disposition": "2 \u2014 Capability-aware rewrite",
+    "proposed": "Hosted: Live invoice processing is unavailable here. Explore sample invoices in demo mode. Enabled local: Upload an invoice to extract and review its details.",
+    "issues": [
+      "UX-002",
+      "UX-008"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "<ProcessingAvailability />",
+    "current_line": 105,
+    "reason": "Replaced by the shared capability-aware description: distinct loading, enabled, disabled and unavailable messages."
+  },
+  {
+    "file": "frontend/src/pages/auth/LoginPage.tsx",
+    "line": 184,
+    "text": "Session expires in 15m (auto-refreshes up to 7d via HttpOnly cookie).",
+    "id": "COPY-006",
+    "disposition": "4 \u2014 Technical documentation",
+    "proposed": "Remove the routine timestamp/mechanism from the form; show Sign in again when a session expires.",
+    "issues": [
+      "UX-002",
+      "UX-008"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "You may be asked to sign in again to continue.",
+    "current_line": 185,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/pages/auth/RegisterPage.tsx",
+    "line": 126,
+    "text": "Provision your isolated private workspace with Gemini extraction and persistent audit logs. New accounts start empty \u00e2\u20ac\u201d synthetic Public Demo invoices stay in the demo sandbox.",
+    "id": "COPY-007",
+    "disposition": "2 \u2014 Capability-aware rewrite",
+    "proposed": "Hosted: Live invoice processing is unavailable here. Explore sample invoices in demo mode. Enabled local: Upload an invoice to extract and review its details.",
+    "issues": [
+      "UX-003"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "<ProcessingAvailability /> Your workspace starts empty \u2014 sample invoices remain in demo mode.",
+    "current_line": 127,
+    "reason": "Replaced by the shared capability-aware description: distinct loading, enabled, disabled and unavailable messages."
+  },
+  {
+    "file": "frontend/src/pages/auth/ResetPasswordPage.tsx",
+    "line": 166,
+    "text": "Single-use token required",
+    "id": "COPY-008",
+    "disposition": "2 \u2014 Rewrite",
+    "proposed": "Reset link verified / This reset link is invalid or expired, according to state.",
+    "issues": [
+      "UX-010",
+      "UX-011"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "<AlertTitle>Reset link unavailable</AlertTitle>",
+    "current_line": 166,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/pages/auth/ResetPasswordPage.tsx",
+    "line": 199,
+    "text": "Single-use reset token ready in memory",
+    "id": "COPY-009",
+    "disposition": "2 \u2014 Rewrite",
+    "proposed": "Reset link verified / This reset link is invalid or expired, according to state.",
+    "issues": [
+      "UX-010",
+      "UX-011"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "<span>Reset link verified. Choose a new password.</span>",
+    "current_line": 199,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/pages/DashboardPage.tsx",
+    "line": 133,
+    "text": "Synthetic Data",
+    "id": "COPY-010",
+    "disposition": "2 \u2014 Consolidate",
+    "proposed": "Use one persistent Demo mode indicator and a concise sample-data disclosure; remove repeated badges.",
+    "issues": [
+      "UX-020",
+      "UX-021"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "Demo mode",
+    "current_line": 124,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/pages/DashboardPage.tsx",
+    "line": 139,
+    "text": "Synthetic seeded workspace \u00e2\u20ac\u201d monitor validation exceptions, duplicate risks, and approved spend.",
+    "id": "COPY-011",
+    "disposition": "2 \u2014 Rewrite",
+    "proposed": "Explore sample invoices, review issues and inspect invoice activity.",
+    "issues": [
+      "UX-020",
+      "UX-021"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "? \"Sample invoices \u2014 review invoice checks, possible duplicates and approved totals.\" : \"Your workspace \u2014 review invoice checks, possible duplicates and approved totals.\"}",
+    "current_line": 130,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/pages/InvoiceReviewPage.tsx",
+    "line": 374,
+    "text": "Public Demo Sandbox (Session-Only Edits)",
+    "id": "COPY-012",
+    "disposition": "2 \u2014 Rewrite/consolidate",
+    "proposed": "Demo mode. Sample invoices; your changes stay in this tab. Keep this explanation at meaningful entry/reset points.",
+    "issues": [
+      "UX-062"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "Demo mode - changes stay in this tab",
+    "current_line": 374,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/pages/InvoiceReviewPage.tsx",
+    "line": 462,
+    "text": "raw_json",
+    "id": "COPY-013",
+    "disposition": "5 \u2014 Retain internally",
+    "proposed": "No UI replacement. This is a tab key, test hook or cache key; do not rename internal contracts for a copy change.",
+    "issues": [
+      "UX-062"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "Removed from the primary display.",
+    "current_line": 462,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/pages/InvoiceReviewPage.tsx",
+    "line": 462,
+    "text": "JSON",
+    "id": "COPY-014",
+    "disposition": "4 \u2014 Technical documentation or secondary diagnostics",
+    "proposed": "Remove from primary review tabs. Optional support disclosure: Technical extraction details.",
+    "issues": [
+      "UX-062"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "Removed from the primary display.",
+    "current_line": 462,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/pages/InvoicesPage.tsx",
+    "line": 181,
+    "text": "Synthetic Data",
+    "id": "COPY-015",
+    "disposition": "2 \u2014 Consolidate",
+    "proposed": "Use one persistent Demo mode indicator and a concise sample-data disclosure; remove repeated badges.",
+    "issues": [
+      "UX-024",
+      "UX-025"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "{mode === \"demo\" ? \"Demo mode\" : \"Private Workspace\"}",
+    "current_line": 181,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/pages/InvoicesPage.tsx",
+    "line": 186,
+    "text": "Search, filter, sort, and inspect seeded synthetic invoices in an isolated demo sandbox.",
+    "id": "COPY-016",
+    "disposition": "2 \u2014 Rewrite",
+    "proposed": "Explore sample invoices, review issues and inspect invoice activity.",
+    "issues": [
+      "UX-024",
+      "UX-025"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "? \"Find and review sample invoices.\" : \"Find and review your invoices.\"}",
+    "current_line": 186,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/pages/settings/ProfileSettingsPage.tsx",
+    "line": 166,
+    "text": "Password rotated cleanly. Other device sessions and prior refresh tokens have been revoked.",
+    "id": "COPY-017",
+    "disposition": "3 \u2014 Contextual help",
+    "proposed": "Use task-level language; keep exact technical detail only in optional support help. Apply the linked issue-family recommendation.",
+    "issues": [
+      "UX-012",
+      "UX-017"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "\"Password changed. Other signed-in devices have been signed out.\",",
+    "current_line": 166,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/pages/settings/ProfileSettingsPage.tsx",
+    "line": 177,
+    "text": "All active refresh sessions and access tokens were revoked.",
+    "id": "COPY-018",
+    "disposition": "3 \u2014 Contextual help",
+    "proposed": "Use task-level language; keep exact technical detail only in optional support help. Apply the linked issue-family recommendation.",
+    "issues": [
+      "UX-012",
+      "UX-017"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "description: \"You have signed out on all devices.\",",
+    "current_line": 177,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/components/dashboard/AttentionQueueCard.tsx",
+    "line": 30,
+    "text": "Deterministic math or required-field validation failed",
+    "id": "COPY-019",
+    "disposition": "2 \u2014 Rewrite",
+    "proposed": "Check amounts and possible duplicates. Highlight any issue needing review.",
+    "issues": [],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "summary: \"Review the highlighted amount or missing information\",",
+    "current_line": 30,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/components/dashboard/AttentionQueueCard.tsx",
+    "line": 47,
+    "text": "`Passed deterministic math \u00c2\u00b7 Ready for human review (${formatIsoDateDisplay(item.invoice_date)})`",
+    "id": "COPY-020",
+    "disposition": "2 \u2014 Rewrite",
+    "proposed": "Checks passed. Review the invoice before approving.",
+    "issues": [],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "summary: `Checks passed \u00b7 Ready for human review (${formatIsoDateDisplay(item.invoice_date)})`,",
+    "current_line": 47,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/components/dashboard/DashboardStates.tsx",
+    "line": 19,
+    "text": "The free-tier API or serverless database is resuming after idle sleep. Your dashboard will populate automatically in a few seconds.",
+    "id": "COPY-021",
+    "disposition": "2 \u2014 Rewrite",
+    "proposed": "Loading your workspace. This demo may take up to a minute to open.",
+    "issues": [
+      "UX-055"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "The service is starting after inactivity. Your dashboard will load automatically; this may take about a minute.",
+    "current_line": 20,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/components/dashboard/DashboardStates.tsx",
+    "line": 126,
+    "text": "Upload your first PDF or image invoice to run Gemini structured extraction, deterministic Decimal validation, duplicate detection, and audit logging.",
+    "id": "COPY-022",
+    "disposition": "2 \u2014 Capability-aware rewrite",
+    "proposed": "Enabled: Upload your first invoice. Hosted disabled: Live processing is unavailable. Try sample invoices.",
+    "issues": [
+      "UX-055"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "? <ProcessingAvailability /> : \"Try a sample invoice or reset the demo to explore invoice activity.\"",
+    "current_line": 126,
+    "reason": "Replaced by the shared capability-aware description: distinct loading, enabled, disabled and unavailable messages."
+  },
+  {
+    "file": "frontend/src/components/dashboard/DashboardStates.tsx",
+    "line": 127,
+    "text": "Try a synthetic invoice sample or reset the Public Demo sandbox to explore seeded accounting analytics.",
+    "id": "COPY-023",
+    "disposition": "2 \u2014 Rewrite",
+    "proposed": "Reset demo? Remove your changes in this tab and restore the sample invoices. Account data is unchanged.",
+    "issues": [
+      "UX-055"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "? <ProcessingAvailability /> : \"Try a sample invoice or reset the demo to explore invoice activity.\"",
+    "current_line": 126,
+    "reason": "Replaced by the shared capability-aware description: distinct loading, enabled, disabled and unavailable messages."
+  },
+  {
+    "file": "frontend/src/components/invoices/DeleteInvoiceDialog.tsx",
+    "line": 61,
+    "text": "This hides the synthetic invoice from your visitor-scoped browser sandbox. Use Reset Demo at any time to restore it.",
+    "id": "COPY-024",
+    "disposition": "2 \u2014 Rewrite",
+    "proposed": "Reset demo? Remove your changes in this tab and restore the sample invoices. Account data is unchanged.",
+    "issues": [],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "? \"This removes the invoice from your demo view. Reset demo to restore it.\"",
+    "current_line": 61,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/components/invoices/ExportCsvDialog.tsx",
+    "line": 251,
+    "text": "Demo Sandbox CSV",
+    "id": "COPY-025",
+    "disposition": "2 \u2014 Rewrite",
+    "proposed": "Your invoices / Demo invoices",
+    "issues": [
+      "UX-053"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "{mode === \"demo\" ? \"Demo invoices\" : \"Your invoices\"}",
+    "current_line": 252,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/components/invoices/InvoiceManagementStates.tsx",
+    "line": 93,
+    "text": "No synthetic demo invoices available",
+    "id": "COPY-026",
+    "disposition": "2 \u2014 Rewrite/consolidate",
+    "proposed": "Demo mode. Sample invoices; your changes stay in this tab. Keep this explanation at meaningful entry/reset points.",
+    "issues": [
+      "UX-005"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": ": \"No sample invoices available\"",
+    "current_line": 94,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/components/invoices/InvoiceManagementStates.tsx",
+    "line": 97,
+    "text": "Upload your first PDF or image invoice to populate your private ledger with structured Gemini extraction, validation alerts, and audit history.",
+    "id": "COPY-027",
+    "disposition": "2 \u2014 Capability-aware rewrite",
+    "proposed": "Enabled: Upload your first invoice. Hosted disabled: Live processing is unavailable. Try sample invoices.",
+    "issues": [
+      "UX-005"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "? <ProcessingAvailability /> : \"Your demo changes removed these invoices. Reset the demo to restore the samples.\"",
+    "current_line": 98,
+    "reason": "Replaced by the shared capability-aware description: distinct loading, enabled, disabled and unavailable messages."
+  },
+  {
+    "file": "frontend/src/components/invoices/InvoiceManagementStates.tsx",
+    "line": 98,
+    "text": "All synthetic sandbox records have been cleared or removed. Reset the Public Demo sandbox to restore the initial dataset.",
+    "id": "COPY-028",
+    "disposition": "2 \u2014 Rewrite",
+    "proposed": "Reset demo? Remove your changes in this tab and restore the sample invoices. Account data is unchanged.",
+    "issues": [
+      "UX-005"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "? <ProcessingAvailability /> : \"Your demo changes removed these invoices. Reset the demo to restore the samples.\"",
+    "current_line": 98,
+    "reason": "Replaced by the shared capability-aware description: distinct loading, enabled, disabled and unavailable messages."
+  },
+  {
+    "file": "frontend/src/components/invoices/InvoiceTable.tsx",
+    "line": 318,
+    "text": "` \u00c2\u00b7 Due ${formatIsoDateDisplay(inv.due_date)}`",
+    "id": "COPY-029",
+    "disposition": "3 \u2014 Contextual help",
+    "proposed": "Use task-level language; keep exact technical detail only in optional support help. Apply the linked issue-family recommendation.",
+    "issues": [],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "{inv.due_date ? ` \u00b7 Due ${formatIsoDateDisplay(inv.due_date)}` : \"\"}",
+    "current_line": 300,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/components/invoices/InvoiceTable.tsx",
+    "line": 368,
+    "text": "Synthetic Demo",
+    "id": "COPY-030",
+    "disposition": "2 \u2014 Rewrite/consolidate",
+    "proposed": "Demo mode. Sample invoices; your changes stay in this tab. Keep this explanation at meaningful entry/reset points.",
+    "issues": [],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "{mode === \"demo\" ? \"Demo invoices\" : \"Private Ledger\"}",
+    "current_line": 341,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/components/layout/AuthLayout.tsx",
+    "line": 52,
+    "text": "Private AI invoice triage &amp; deterministic verification.",
+    "id": "COPY-031",
+    "disposition": "3 \u2014 Contextual help",
+    "proposed": "Use task-level language; keep exact technical detail only in optional support help. Apply the linked issue-family recommendation.",
+    "issues": [
+      "UX-001",
+      "UX-007"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "Review invoices with clarity.",
+    "current_line": 53,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/components/layout/AuthLayout.tsx",
+    "line": 55,
+    "text": "Sign in to access your isolated workspace, live Gemini PDF/image extraction, and persistent PostgreSQL ledger.",
+    "id": "COPY-032",
+    "disposition": "2 \u2014 Capability-aware rewrite",
+    "proposed": "Hosted: Live invoice processing is unavailable here. Explore sample invoices in demo mode. Enabled local: Upload an invoice to extract and review its details.",
+    "issues": [
+      "UX-001",
+      "UX-007"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "<ProcessingAvailability />",
+    "current_line": 56,
+    "reason": "Replaced by the shared capability-aware description: distinct loading, enabled, disabled and unavailable messages."
+  },
+  {
+    "file": "frontend/src/components/layout/AuthLayout.tsx",
+    "line": 64,
+    "text": "OWASP Argon2id password hashing (zero plaintext credentials)",
+    "id": "COPY-033",
+    "disposition": "4 \u2014 Technical documentation",
+    "proposed": "Change password. Other signed-in devices will be signed out. You stay signed in here unless you choose Sign out everywhere.",
+    "issues": [
+      "UX-001",
+      "UX-007"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "<span>Password-protected access to your account</span>",
+    "current_line": 64,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/components/layout/AuthLayout.tsx",
+    "line": 68,
+    "text": "15m in-memory PyJWT + rotating HttpOnly refresh cookies",
+    "id": "COPY-034",
+    "disposition": "4 \u2014 Technical documentation",
+    "proposed": "Change password. Other signed-in devices will be signed out. You stay signed in here unless you choose Sign out everywhere.",
+    "issues": [
+      "UX-001",
+      "UX-007"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "<span>Review and manage your invoices</span>",
+    "current_line": 68,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/components/layout/AuthLayout.tsx",
+    "line": 72,
+    "text": "Strict user_id isolation across invoices, vendors &amp; audit logs",
+    "id": "COPY-035",
+    "disposition": "3 \u2014 Contextual help",
+    "proposed": "Use task-level language; keep exact technical detail only in optional support help. Apply the linked issue-family recommendation.",
+    "issues": [
+      "UX-001",
+      "UX-007"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "<span>Your invoices stay separate from demo data</span>",
+    "current_line": 72,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/components/layout/SidebarNav.tsx",
+    "line": 235,
+    "text": "Public Demo Sandbox isolated synthetic workspace",
+    "id": "COPY-036",
+    "disposition": "2 \u2014 Rewrite/consolidate",
+    "proposed": "Demo mode. Sample invoices; your changes stay in this tab. Keep this explanation at meaningful entry/reset points.",
+    "issues": [
+      "UX-019"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": ": \"Demo mode with sample invoices\"",
+    "current_line": 235,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/components/layout/SidebarNav.tsx",
+    "line": 254,
+    "text": "Demo Sandbox (Synthetic \u00c2\u00b7 v1.0 MVP)",
+    "id": "COPY-037",
+    "disposition": "2 \u2014 Rewrite/consolidate",
+    "proposed": "Demo mode. Sample invoices; your changes stay in this tab. Keep this explanation at meaningful entry/reset points.",
+    "issues": [
+      "UX-019"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": ": \"Demo mode\"}",
+    "current_line": 254,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/components/layout/SidebarNav.tsx",
+    "line": 275,
+    "text": "Demo Sandbox (Synthetic)",
+    "id": "COPY-038",
+    "disposition": "2 \u2014 Rewrite/consolidate",
+    "proposed": "Demo mode. Sample invoices; your changes stay in this tab. Keep this explanation at meaningful entry/reset points.",
+    "issues": [
+      "UX-019"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "Demo mode",
+    "current_line": 275,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/components/layout/TopContextBar.tsx",
+    "line": 129,
+    "text": "Public Demo Sandbox",
+    "id": "COPY-039",
+    "disposition": "2 \u2014 Rewrite/consolidate",
+    "proposed": "Demo mode. Sample invoices; your changes stay in this tab. Keep this explanation at meaningful entry/reset points.",
+    "issues": [
+      "UX-018"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "{mode === \"user\" ? \"Private Workspace\" : \"Demo mode\"}",
+    "current_line": 129,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/components/layout/TopContextBar.tsx",
+    "line": 136,
+    "text": "Unauthenticated mode using synthetic invoices only. Edits remain isolated to your browser.",
+    "id": "COPY-040",
+    "disposition": "2 \u2014 Rewrite/consolidate",
+    "proposed": "Demo mode. Sample invoices; your changes stay in this tab. Keep this explanation at meaningful entry/reset points.",
+    "issues": [
+      "UX-018"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "? \"Your invoices are private to your account.\" : \"Sample invoices. Your changes are temporary and stay in this tab.\"}",
+    "current_line": 135,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/components/review/DuplicateComparisonPanel.tsx",
+    "line": 160,
+    "text": "Deterministic exact file hash or normalized vendor/invoice-number matching triggered. Review candidate records before overriding or rejecting.",
+    "id": "COPY-041",
+    "disposition": "3 \u2014 Contextual help",
+    "proposed": "Use task-level language; keep exact technical detail only in optional support help. Apply the linked issue-family recommendation.",
+    "issues": [
+      "UX-047"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "? \"This invoice has matching details. Compare the supplier, invoice number, date and amount before deciding.\" : \"The supplier and amount match another invoice dated within three days. Compare them before approving. If both are valid, explain why you are approving this invoice.\"}",
+    "current_line": 160,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/components/review/DuplicateComparisonPanel.tsx",
+    "line": 284,
+    "text": "null",
+    "id": "COPY-042",
+    "disposition": "2 \u2014 Rewrite",
+    "proposed": "Not provided / Total missing, depending on the field. Keep an entered zero as0.00.",
+    "issues": [
+      "UX-047"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "{invoice.invoice_number ?? \"Not provided\"}",
+    "current_line": 284,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/components/review/DuplicateComparisonPanel.tsx",
+    "line": 287,
+    "text": "null",
+    "id": "COPY-043",
+    "disposition": "2 \u2014 Rewrite",
+    "proposed": "Not provided / Total missing, depending on the field. Keep an entered zero as0.00.",
+    "issues": [
+      "UX-047"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "{candidateState.detail.invoice_number ?? \"Not provided\"}",
+    "current_line": 287,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/components/review/DuplicateComparisonPanel.tsx",
+    "line": 295,
+    "text": "null",
+    "id": "COPY-044",
+    "disposition": "2 \u2014 Rewrite",
+    "proposed": "Not provided / Total missing, depending on the field. Keep an entered zero as0.00.",
+    "issues": [
+      "UX-047"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "{invoice.invoice_date ?? \"Not provided\"}",
+    "current_line": 295,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/components/review/DuplicateComparisonPanel.tsx",
+    "line": 298,
+    "text": "null",
+    "id": "COPY-045",
+    "disposition": "2 \u2014 Rewrite",
+    "proposed": "Not provided / Total missing, depending on the field. Keep an entered zero as0.00.",
+    "issues": [
+      "UX-047"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "{candidateState.detail.invoice_date ?? \"Not provided\"}",
+    "current_line": 298,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/components/review/ExtractedInfoForm.tsx",
+    "line": 55,
+    "text": "Zero values (0.00) are preserved distinctly from omitted fields (null)",
+    "id": "COPY-046",
+    "disposition": "3 \u2014 Contextual help",
+    "proposed": "Use Not provided for missing amounts. Show0.00 only when supplied; explain only when relevant.",
+    "issues": [
+      "UX-040",
+      "UX-041",
+      "UX-042"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "Missing values are shown as not provided.",
+    "current_line": 55,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/components/review/ExtractedInfoForm.tsx",
+    "line": 173,
+    "text": "USD / EUR (or null)",
+    "id": "COPY-047",
+    "disposition": "2 \u2014 Rewrite",
+    "proposed": "Select invoice currency",
+    "issues": [
+      "UX-040",
+      "UX-041",
+      "UX-042"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "placeholder=\"Choose a currency\"",
+    "current_line": 173,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/components/review/ExtractedInfoForm.tsx",
+    "line": 299,
+    "text": "Not detected (null)",
+    "id": "COPY-048",
+    "disposition": "2 \u2014 Rewrite",
+    "proposed": "Not provided / Total missing, depending on the field. Keep an entered zero as0.00.",
+    "issues": [
+      "UX-040",
+      "UX-041",
+      "UX-042"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": ": \"Not provided\"}",
+    "current_line": 299,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/components/review/InvoiceAuditAndJsonTabs.tsx",
+    "line": 134,
+    "text": "Raw AI JSON",
+    "id": "COPY-049",
+    "disposition": "4 \u2014 Technical documentation or secondary diagnostics",
+    "proposed": "Remove from primary review tabs. Optional support disclosure: Technical extraction details.",
+    "issues": [
+      "UX-045",
+      "UX-060"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "Removed from the primary display.",
+    "current_line": 121,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/components/review/InvoiceAuditAndJsonTabs.tsx",
+    "line": 183,
+    "text": "raw_json",
+    "id": "COPY-050",
+    "disposition": "5 \u2014 Retain internally",
+    "proposed": "No UI replacement. This is a tab key, test hook or cache key; do not rename internal contracts for a copy change.",
+    "issues": [
+      "UX-045",
+      "UX-060"
+    ],
+    "step_10_6b_status": "Not applicable, with evidence",
+    "after_source_excerpt": "<details className=\"space-y-2 rounded-[var(--radius-sm)] border border-border-default p-3\"> <summary className=\"cursor-pointer text-sm text-text-secondary\">Technical extraction details</summary> <p className=\"text-xs text-text-secondary\">Troubleshooting information. Any extraction score is an estimate or sample value, not measured accuracy.</p>",
+    "current_line": 169,
+    "reason": "Retained internal tab/test/cache identifier or source comment; not a main customer label. Optional diagnostics are behind a collapsed disclosure."
+  },
+  {
+    "file": "frontend/src/components/review/InvoiceAuditAndJsonTabs.tsx",
+    "line": 186,
+    "text": "Raw Extraction JSON",
+    "id": "COPY-051",
+    "disposition": "4 \u2014 Technical documentation or secondary diagnostics",
+    "proposed": "Remove from primary review tabs. Optional support disclosure: Technical extraction details.",
+    "issues": [
+      "UX-045",
+      "UX-060"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "aria-label=\"Technical extraction details\"",
+    "current_line": 174,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/components/review/InvoiceAuditAndJsonTabs.tsx",
+    "line": 188,
+    "text": "invoice-raw-json",
+    "id": "COPY-052",
+    "disposition": "5 \u2014 Retain internally",
+    "proposed": "No UI replacement. This is a tab key, test hook or cache key; do not rename internal contracts for a copy change.",
+    "issues": [
+      "UX-045",
+      "UX-060"
+    ],
+    "step_10_6b_status": "Not applicable, with evidence",
+    "after_source_excerpt": "data-testid=\"invoice-raw-json\"",
+    "current_line": 176,
+    "reason": "Retained internal tab/test/cache identifier or source comment; not a main customer label. Optional diagnostics are behind a collapsed disclosure."
+  },
+  {
+    "file": "frontend/src/components/review/InvoiceAuditAndJsonTabs.tsx",
+    "line": 212,
+    "text": "Copy JSON",
+    "id": "COPY-053",
+    "disposition": "4 \u2014 Technical documentation or secondary diagnostics",
+    "proposed": "Remove from primary review tabs. Optional support disclosure: Technical extraction details.",
+    "issues": [
+      "UX-045",
+      "UX-060"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "<span>Copy details</span>",
+    "current_line": 200,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/components/review/InvoiceAuditAndJsonTabs.tsx",
+    "line": 225,
+    "text": "No raw extraction JSON recorded for this invoice.",
+    "id": "COPY-054",
+    "disposition": "4 \u2014 Technical documentation or secondary diagnostics",
+    "proposed": "Remove from primary review tabs. Optional support disclosure: Technical extraction details.",
+    "issues": [
+      "UX-045",
+      "UX-060"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "No technical extraction details are available for this invoice.",
+    "current_line": 213,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/components/review/InvoiceDocumentViewer.tsx",
+    "line": 89,
+    "text": "`Synthetic Facsimile \u00e2\u20ac\u00a2 ${effectiveFilename}`",
+    "id": "COPY-055",
+    "disposition": "2 \u2014 Rewrite",
+    "proposed": "Sample document",
+    "issues": [
+      "UX-043",
+      "UX-044"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "? `Sample document \u2022 ${effectiveFilename}`",
+    "current_line": 89,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/components/review/InvoiceDocumentViewer.tsx",
+    "line": 255,
+    "text": "To satisfy zero-storage privacy and free-tier memory constraints, raw uploaded bytes were discarded after AI extraction. Document integrity is verified by its SHA-256 fingerprint:",
+    "id": "COPY-056",
+    "disposition": "2 \u2014 Rewrite",
+    "proposed": "Original file unavailable. Attach a copy for comparison; it stays in this browser and is not uploaded.",
+    "issues": [
+      "UX-043",
+      "UX-044"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "InvoiceFlow does not keep original uploads. Attach a copy for comparison; it stays in this browser and is not uploaded.",
+    "current_line": 255,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/components/review/InvoiceDocumentViewer.tsx",
+    "line": 271,
+    "text": "document-sha256",
+    "id": "COPY-057",
+    "disposition": "5 \u2014 Retain internally",
+    "proposed": "No UI replacement. This is a tab key, test hook or cache key; do not rename internal contracts for a copy change.",
+    "issues": [
+      "UX-043",
+      "UX-044"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "Removed from the primary display.",
+    "current_line": 267,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/components/review/InvoiceDocumentViewer.tsx",
+    "line": 273,
+    "text": "SHA-256:",
+    "id": "COPY-058",
+    "disposition": "3 \u2014 Contextual help / documentation",
+    "proposed": "Show file type, size and five-page limit. Move fingerprint and parser details into optional document details/documentation.",
+    "issues": [
+      "UX-043",
+      "UX-044"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "Removed from the primary display.",
+    "current_line": 267,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/components/review/InvoiceDocumentViewer.tsx",
+    "line": 327,
+    "text": "Synthetic Facsimile",
+    "id": "COPY-059",
+    "disposition": "2 \u2014 Rewrite",
+    "proposed": "Sample document",
+    "issues": [
+      "UX-043",
+      "UX-044"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "Sample document",
+    "current_line": 319,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/components/review/InvoiceDocumentViewer.tsx",
+    "line": 450,
+    "text": "SHA-256 Digest:",
+    "id": "COPY-060",
+    "disposition": "3 \u2014 Contextual help / documentation",
+    "proposed": "Show file type, size and five-page limit. Move fingerprint and parser details into optional document details/documentation.",
+    "issues": [
+      "UX-043",
+      "UX-044"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "Removed from the primary display.",
+    "current_line": 441,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/components/review/InvoiceDocumentViewer.tsx",
+    "line": 458,
+    "text": "Public Demo synthetic fixture",
+    "id": "COPY-061",
+    "disposition": "2 \u2014 Rewrite",
+    "proposed": "Try a sample invoice. It uses example data and does not process your file with AI.",
+    "issues": [
+      "UX-043",
+      "UX-044"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "? \"Sample invoice\" : \"Invoice details\"}",
+    "current_line": 447,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/components/review/LedgerInputField.tsx",
+    "line": 78,
+    "text": "null",
+    "id": "COPY-062",
+    "disposition": "2 \u2014 Rewrite",
+    "proposed": "Not provided / Total missing, depending on the field. Keep an entered zero as0.00.",
+    "issues": [
+      "UX-038",
+      "UX-039"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "null",
+    "current_line": 79,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/components/review/LineItemsEditor.tsx",
+    "line": 162,
+    "text": "Total Missing (null)",
+    "id": "COPY-063",
+    "disposition": "2 \u2014 Rewrite",
+    "proposed": "Not provided / Total missing, depending on the field. Keep an entered zero as0.00.",
+    "issues": [
+      "UX-061"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "Total missing",
+    "current_line": 163,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/components/review/LineItemsEditor.tsx",
+    "line": 241,
+    "text": "null",
+    "id": "COPY-064",
+    "disposition": "2 \u2014 Rewrite",
+    "proposed": "Not provided / Total missing, depending on the field. Keep an entered zero as0.00.",
+    "issues": [
+      "UX-061"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "placeholder=\"Not provided\"",
+    "current_line": 242,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/components/review/LineItemsEditor.tsx",
+    "line": 275,
+    "text": "null",
+    "id": "COPY-065",
+    "disposition": "2 \u2014 Rewrite",
+    "proposed": "Not provided / Total missing, depending on the field. Keep an entered zero as0.00.",
+    "issues": [
+      "UX-061"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "placeholder=\"Not provided\"",
+    "current_line": 276,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/components/review/LineItemsEditor.tsx",
+    "line": 309,
+    "text": "null",
+    "id": "COPY-066",
+    "disposition": "2 \u2014 Rewrite",
+    "proposed": "Not provided / Total missing, depending on the field. Keep an entered zero as0.00.",
+    "issues": [
+      "UX-061"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "placeholder=\"Not provided\"",
+    "current_line": 310,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/components/review/LineItemsEditor.tsx",
+    "line": 343,
+    "text": "null",
+    "id": "COPY-067",
+    "disposition": "2 \u2014 Rewrite",
+    "proposed": "Not provided / Total missing, depending on the field. Keep an entered zero as0.00.",
+    "issues": [
+      "UX-061"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "placeholder=\"Not provided\"",
+    "current_line": 344,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/components/review/ValidationIssuesPanel.tsx",
+    "line": 151,
+    "text": "Edits (PATCH), re-validation, rejection, and deletions are blocked (409 CONFLICT) to preserve immutable accounting audit records.",
+    "id": "COPY-068",
+    "disposition": "2 \u2014 Rewrite",
+    "proposed": "This invoice is locked after approval or rejection. Its details and activity remain available.",
+    "issues": [
+      "UX-037"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "This invoice is locked after approval. Its details and activity remain available.",
+    "current_line": 146,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/components/review/ValidationIssuesPanel.tsx",
+    "line": 174,
+    "text": "This invoice is locked and read-only (409 CONFLICT). Extracted metadata, line items, and audit history remain preserved.",
+    "id": "COPY-069",
+    "disposition": "2 \u2014 Rewrite",
+    "proposed": "This invoice is locked after approval or rejection. Its details and activity remain available.",
+    "issues": [
+      "UX-037"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "Rejected invoices cannot be edited or approved. Their details and activity remain available.",
+    "current_line": 168,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/components/review/ValidationIssuesPanel.tsx",
+    "line": 274,
+    "text": "All deterministic accounting checks passed",
+    "id": "COPY-070",
+    "disposition": "2 \u2014 Rewrite",
+    "proposed": "Checks passed. Review the invoice before approving.",
+    "issues": [
+      "UX-037"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "<AlertTitle>Checks passed</AlertTitle>",
+    "current_line": 269,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/components/review/WorkflowDecisionModals.tsx",
+    "line": 71,
+    "text": "Simulating approval in Public Demo Sandbox (sessionStorage only \u00e2\u20ac\u201d zero backend database writes).",
+    "id": "COPY-071",
+    "disposition": "2 \u2014 Rewrite",
+    "proposed": "Demo invoice approved / Demo invoice rejected. Changes are temporary in this tab.",
+    "issues": [
+      "UX-046",
+      "UX-048"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "? \"Approve this demo invoice. Changes stay in this tab. Your account data is unchanged.\"",
+    "current_line": 71,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/components/review/WorkflowDecisionModals.tsx",
+    "line": 108,
+    "text": "Approval marks this invoice verified for accounting records and permanently locks edits (409 Conflict). It does not execute any payment, transfer, or settlement.",
+    "id": "COPY-072",
+    "disposition": "2 \u2014 Rewrite",
+    "proposed": "This invoice is locked after approval or rejection. Its details and activity remain available.",
+    "issues": [
+      "UX-046",
+      "UX-048"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "Approved invoices cannot be edited. Approval records your decision and does not send a payment.",
+    "current_line": 108,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/components/review/WorkflowDecisionModals.tsx",
+    "line": 223,
+    "text": "Simulating duplicate override approval in Public Demo Sandbox (session-only).",
+    "id": "COPY-073",
+    "disposition": "2 \u2014 Rewrite",
+    "proposed": "Demo invoice approved / Demo invoice rejected. Changes are temporary in this tab.",
+    "issues": [
+      "UX-046",
+      "UX-048"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "? \"Approve this possible duplicate in demo mode. Your reason will appear in this tab's activity.\"",
+    "current_line": 222,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/components/review/WorkflowDecisionModals.tsx",
+    "line": 401,
+    "text": "Simulating permanent rejection in Public Demo Sandbox (session-only; zero backend writes).",
+    "id": "COPY-074",
+    "disposition": "2 \u2014 Rewrite",
+    "proposed": "Demo invoice approved / Demo invoice rejected. Changes are temporary in this tab.",
+    "issues": [
+      "UX-046",
+      "UX-048"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "? \"Reject this demo invoice? It will be locked in this tab. Reset demo to restore it.\" : \"Rejected invoices cannot be edited or approved. Their details and activity remain available.\"}",
+    "current_line": 400,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/components/review/WorkflowDecisionModals.tsx",
+    "line": 402,
+    "text": "Once rejected, edits, re-validation, and approvals are permanently blocked (409 Conflict) while audit logs and extracted records stay preserved.",
+    "id": "COPY-075",
+    "disposition": "2 \u2014 Rewrite",
+    "proposed": "This invoice is locked after approval or rejection. Its details and activity remain available.",
+    "issues": [
+      "UX-046",
+      "UX-048"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "? \"Reject this demo invoice? It will be locked in this tab. Reset demo to restore it.\" : \"Rejected invoices cannot be edited or approved. Their details and activity remain available.\"}",
+    "current_line": 400,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/components/settings/ChangePasswordCard.tsx",
+    "line": 156,
+    "text": "Rotate your Argon2id password and revoke previously issued refresh sessions.",
+    "id": "COPY-076",
+    "disposition": "4 \u2014 Technical documentation",
+    "proposed": "Change password. Other signed-in devices will be signed out. You stay signed in here unless you choose Sign out everywhere.",
+    "issues": [
+      "UX-013",
+      "UX-014",
+      "UX-015"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "Choose a new password. Other signed-in devices will be signed out.",
+    "current_line": 156,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/components/settings/ChangePasswordCard.tsx",
+    "line": 171,
+    "text": "Password &amp; tokens rotated",
+    "id": "COPY-077",
+    "disposition": "4 \u2014 Technical documentation",
+    "proposed": "Change password. Other signed-in devices will be signed out. You stay signed in here unless you choose Sign out everywhere.",
+    "issues": [
+      "UX-013",
+      "UX-014",
+      "UX-015"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "<AlertTitle>Password changed</AlertTitle>",
+    "current_line": 171,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/components/settings/ChangePasswordCard.tsx",
+    "line": 305,
+    "text": "token_version",
+    "id": "COPY-078",
+    "disposition": "4 \u2014 Technical documentation",
+    "proposed": "Change password. Other signed-in devices will be signed out. You stay signed in here unless you choose Sign out everywhere.",
+    "issues": [
+      "UX-013",
+      "UX-014",
+      "UX-015"
+    ],
+    "step_10_6b_status": "Not applicable, with evidence",
+    "after_source_excerpt": "Changing your password signs out other devices. You stay signed in here. Use Sign Out All Devices to end this session too.",
+    "current_line": 304,
+    "reason": "Retained internal tab/test/cache identifier or source comment; not a main customer label. Optional diagnostics are behind a collapsed disclosure."
+  },
+  {
+    "file": "frontend/src/components/settings/ChangePasswordCard.tsx",
+    "line": 305,
+    "text": ", revokes all prior refresh tokens across other browsers and devices, and issues fresh tokens for this active session. Every older access token fails with HTTP 401 on its next request. Use",
+    "id": "COPY-079",
+    "disposition": "4 \u2014 Technical documentation",
+    "proposed": "Change password. Other signed-in devices will be signed out. You stay signed in here unless you choose Sign out everywhere.",
+    "issues": [
+      "UX-013",
+      "UX-014",
+      "UX-015"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "Changing your password signs out other devices. You stay signed in here. Use Sign Out All Devices to end this session too.",
+    "current_line": 304,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/components/settings/ChangePasswordCard.tsx",
+    "line": 348,
+    "text": "Update Password &amp; Rotate Tokens",
+    "id": "COPY-080",
+    "disposition": "4 \u2014 Technical documentation",
+    "proposed": "Change password. Other signed-in devices will be signed out. You stay signed in here unless you choose Sign out everywhere.",
+    "issues": [
+      "UX-013",
+      "UX-014",
+      "UX-015"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "<span>Change password</span>",
+    "current_line": 340,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/components/settings/ProfileDetailsCard.tsx",
+    "line": 242,
+    "text": "Access Token Expires:",
+    "id": "COPY-081",
+    "disposition": "4 \u2014 Technical documentation",
+    "proposed": "Remove the routine timestamp/mechanism from the form; show Sign in again when a session expires.",
+    "issues": [
+      "UX-016",
+      "UX-064"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "Removed from the primary display.",
+    "current_line": 240,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/components/upload/DemoSampleFixtureList.tsx",
+    "line": 22,
+    "text": "Multi-currency EUR \u00e2\u20ac\u00a2 due_date=null",
+    "id": "COPY-082",
+    "disposition": "2 \u2014 Rewrite",
+    "proposed": "EUR invoice \u2022 Payment due date missing",
+    "issues": [
+      "UX-026",
+      "UX-027",
+      "UX-028",
+      "UX-029",
+      "UX-031"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "subtitle: \"EUR invoice \u2022 Payment due date missing\",",
+    "current_line": 22,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/components/upload/DemoSampleFixtureList.tsx",
+    "line": 32,
+    "text": "Blocking TOTAL_MISMATCH (+$90.00)",
+    "id": "COPY-083",
+    "disposition": "2 \u2014 Rewrite",
+    "proposed": "Invoice total does not match. Show the actual currency-aware difference and Review amounts.",
+    "issues": [
+      "UX-026",
+      "UX-027",
+      "UX-028",
+      "UX-029",
+      "UX-031"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "subtitle: \"Invoice total needs review\",",
+    "current_line": 32,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/components/upload/DemoSampleFixtureList.tsx",
+    "line": 68,
+    "text": "user_id",
+    "id": "COPY-084",
+    "disposition": "4 \u2014 Technical documentation",
+    "proposed": "Your invoices are private to your account.",
+    "issues": [
+      "UX-026",
+      "UX-027",
+      "UX-028",
+      "UX-029",
+      "UX-031"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "Read invoice details and check the amounts before making a decision.",
+    "current_line": 67,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/components/upload/DemoSampleFixtureList.tsx",
+    "line": 81,
+    "text": "1. Magic-Byte &amp; 5-Page Container Gate",
+    "id": "COPY-085",
+    "disposition": "3 \u2014 Contextual help / documentation",
+    "proposed": "Show file type, size and five-page limit. Move fingerprint and parser details into optional document details/documentation.",
+    "issues": [
+      "UX-026",
+      "UX-027",
+      "UX-028",
+      "UX-029",
+      "UX-031"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "1. Check the file",
+    "current_line": 80,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/components/upload/DemoSampleFixtureList.tsx",
+    "line": 84,
+    "text": "Verifies PDF/PNG/JPEG structure, SHA-256 fingerprint, unencrypted container, and at most 5 PDF pages before extraction.",
+    "id": "COPY-086",
+    "disposition": "3 \u2014 Contextual help / documentation",
+    "proposed": "Show file type, size and five-page limit. Move fingerprint and parser details into optional document details/documentation.",
+    "issues": [
+      "UX-026",
+      "UX-027",
+      "UX-028",
+      "UX-029",
+      "UX-031"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "Choose a PDF, JPG or PNG up to 5 MB and 5 PDF pages.",
+    "current_line": 83,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/components/upload/DemoSampleFixtureList.tsx",
+    "line": 96,
+    "text": "2. Gemini Strict JSON Schema",
+    "id": "COPY-087",
+    "disposition": "2 \u2014 Task-level rewrite",
+    "proposed": "Reading invoice details\u2026 / Invoice details ready for review. Use a clearly labelled Sample result for demo output.",
+    "issues": [
+      "UX-026",
+      "UX-027",
+      "UX-028",
+      "UX-029",
+      "UX-031"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "2. Read invoice details",
+    "current_line": 94,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/components/upload/DemoSampleFixtureList.tsx",
+    "line": 100,
+    "text": "null",
+    "id": "COPY-088",
+    "disposition": "2 \u2014 Rewrite",
+    "proposed": "Not provided / Total missing, depending on the field. Keep an entered zero as0.00.",
+    "issues": [
+      "UX-026",
+      "UX-027",
+      "UX-028",
+      "UX-029",
+      "UX-031"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "Reads supplier details, line items and invoice amounts. Review any missing information.",
+    "current_line": 97,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/components/upload/DemoSampleFixtureList.tsx",
+    "line": 114,
+    "text": "3. Deterministic Decimal &amp; Duplicate Audit",
+    "id": "COPY-089",
+    "disposition": "3 \u2014 Contextual help",
+    "proposed": "Use task-level language; keep exact technical detail only in optional support help. Apply the linked issue-family recommendation.",
+    "issues": [
+      "UX-026",
+      "UX-027",
+      "UX-028",
+      "UX-029",
+      "UX-031"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "3. Check amounts and possible duplicates",
+    "current_line": 111,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/components/upload/DemoSampleFixtureList.tsx",
+    "line": 133,
+    "text": "Or Try Public Demo Synthetic Fixtures (No Auth Needed)",
+    "id": "COPY-090",
+    "disposition": "2 \u2014 Rewrite",
+    "proposed": "Try a sample invoice. It uses example data and does not process your file with AI.",
+    "issues": [
+      "UX-026",
+      "UX-027",
+      "UX-028",
+      "UX-029",
+      "UX-031"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "Try a sample invoice",
+    "current_line": 128,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/components/upload/DemoSampleFixtureList.tsx",
+    "line": 136,
+    "text": "Instant deterministic replay stored only in your browser session\u00e2\u20ac\u201dzero Gemini API cost and zero database mutation.",
+    "id": "COPY-091",
+    "disposition": "2 \u2014 Rewrite",
+    "proposed": "Try a sample invoice. It uses example data and does not process your file with AI.",
+    "issues": [
+      "UX-026",
+      "UX-027",
+      "UX-028",
+      "UX-029",
+      "UX-031"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "Explore fictional invoices. Changes stay in this tab\u2014no live AI processing and no changes to other users' invoices.",
+    "current_line": 131,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/components/upload/FileDropzoneCard.tsx",
+    "line": 141,
+    "text": "Drop PDF, PNG, or JPEG invoice here (max 5 MB, max 5 PDF pages). Validated via magic bytes &amp;",
+    "id": "COPY-092",
+    "disposition": "3 \u2014 Contextual help / documentation",
+    "proposed": "Show file type, size and five-page limit. Move fingerprint and parser details into optional document details/documentation.",
+    "issues": [
+      "UX-004",
+      "UX-030",
+      "UX-063"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "Drop PDF, PNG, or JPEG invoice here (max 5 MB, max 5 PDF pages). File type and page limits are checked",
+    "current_line": 139,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/components/upload/FileDropzoneCard.tsx",
+    "line": 142,
+    "text": "pypdf",
+    "id": "COPY-093",
+    "disposition": "3 \u2014 Contextual help / documentation",
+    "proposed": "Show file type, size and five-page limit. Move fingerprint and parser details into optional document details/documentation.",
+    "issues": [
+      "UX-004",
+      "UX-030",
+      "UX-063"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "Drop PDF, PNG, or JPEG invoice here (max 5 MB, max 5 PDF pages). File type and page limits are checked",
+    "current_line": 139,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/components/upload/FileDropzoneCard.tsx",
+    "line": 256,
+    "text": "Use synthetic or non-confidential documents only. Files are sent to Google Gemini's free tier, which may use inputs and outputs to improve its products. Original files are not stored by InvoiceFlow; extracted fields remain in your workspace.",
+    "id": "COPY-094",
+    "disposition": "2 \u2014 Rewrite, retain disclosure",
+    "proposed": "Use sample or non-confidential invoices only. When live processing is available, files are sent to Google Gemini and may be used to improve its products. InvoiceFlow does not keep the original file.",
+    "issues": [
+      "UX-004",
+      "UX-030",
+      "UX-063"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "? \"Use synthetic or non-confidential documents only. Files are sent to Google Gemini's free tier, which may use inputs and outputs to improve its products. Original files are not stored by InvoiceFlow; extracted fields remain in your workspace.\"",
+    "current_line": 253,
+    "reason": "Retained only in the enabled upload privacy disclosure. Naming the external processor and free-tier data use is material privacy information."
+  },
+  {
+    "file": "frontend/src/components/upload/FileDropzoneCard.tsx",
+    "line": 257,
+    "text": "Public Demo uses synthetic documents. Local files are never sent to Google Gemini in Demo mode.",
+    "id": "COPY-095",
+    "disposition": "2 \u2014 Rewrite/consolidate",
+    "proposed": "Demo mode. Sample invoices; your changes stay in this tab. Keep this explanation at meaningful entry/reset points.",
+    "issues": [
+      "UX-004",
+      "UX-030",
+      "UX-063"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": ": \"Demo mode uses fictional invoices. Files selected here are checked in this browser and are not uploaded.\"}",
+    "current_line": 254,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/components/upload/FileDropzoneCard.tsx",
+    "line": 265,
+    "text": "Local files are validated only inside your browser and are never uploaded or sent to Gemini from Public Demo mode. Sign in to run live AI extraction, or choose a synthetic fixture on the right.",
+    "id": "COPY-096",
+    "disposition": "2 \u2014 Rewrite",
+    "proposed": "Try a sample invoice. It uses example data and does not process your file with AI.",
+    "issues": [
+      "UX-004",
+      "UX-030",
+      "UX-063"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "This checks the file format only. Choose a sample invoice to explore review without uploading your file.",
+    "current_line": 262,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/components/upload/UploadSampleModal.tsx",
+    "line": 111,
+    "text": "Upload a single PDF, PNG, or JPEG invoice (max 5 MB, max 5 pages) for schema-locked Gemini extraction and deterministic accounting validation.",
+    "id": "COPY-097",
+    "disposition": "2 \u2014 Rewrite",
+    "proposed": "Check amounts and possible duplicates. Highlight any issue needing review.",
+    "issues": [
+      "UX-032",
+      "UX-033"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "? \"Choose a PDF, JPG or PNG invoice up to 5 MB and 5 PDF pages. Review the extracted details before approving.\" : mode === \"user\" ? \"Explore fictional invoices in demo mode. Your private invoices will not change.\" : \"Choose a sample to explore invoice review. You can also check a local file format; demo mode does not process that file.\"}",
+    "current_line": 104,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/components/upload/UploadSampleModal.tsx",
+    "line": 112,
+    "text": "Inspect local file format validation or replay a synthetic demo invoice into your browser session without calling Google Gemini.",
+    "id": "COPY-098",
+    "disposition": "2 \u2014 Rewrite",
+    "proposed": "Try a sample invoice. It uses example data and does not process your file with AI.",
+    "issues": [
+      "UX-032",
+      "UX-033"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "? \"Choose a PDF, JPG or PNG invoice up to 5 MB and 5 PDF pages. Review the extracted details before approving.\" : mode === \"user\" ? \"Explore fictional invoices in demo mode. Your private invoices will not change.\" : \"Choose a sample to explore invoice review. You can also check a local file format; demo mode does not process that file.\"}",
+    "current_line": 104,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/components/upload/UploadSampleModal.tsx",
+    "line": 135,
+    "text": "Live AI extraction is intentionally disabled in this hosted portfolio. Choose a synthetic sample to explore extraction and review without Gemini processing.",
+    "id": "COPY-099",
+    "disposition": "2 \u2014 Simplify, retain honesty",
+    "proposed": "Live invoice processing is unavailable in this hosted demo. Try a sample invoice.",
+    "issues": [
+      "UX-032",
+      "UX-033"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "? \"Live invoice processing is intentionally disabled in this hosted demo. Explore sample invoices in demo mode.\" : capability.status === \"loading\" ? \"Checking invoice processing availability...\" : \"Invoice processing availability could not be checked. Close and reopen to try again, or explore samples.\"}",
+    "current_line": 129,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/components/upload/UploadSampleModal.tsx",
+    "line": 136,
+    "text": "Live extraction availability could not be confirmed. Synthetic samples remain available without Gemini processing. Close and reopen to check again.",
+    "id": "COPY-100",
+    "disposition": "2 \u2014 Split states",
+    "proposed": "Pending: Checking availability\u2026 Failed: Unable to check invoice processing. Disabled: Live processing is unavailable on this hosted demo.",
+    "issues": [
+      "UX-032",
+      "UX-033"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "? \"Live invoice processing is intentionally disabled in this hosted demo. Explore sample invoices in demo mode.\" : capability.status === \"loading\" ? \"Checking invoice processing availability...\" : \"Invoice processing availability could not be checked. Close and reopen to try again, or explore samples.\"}",
+    "current_line": 129,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/components/upload/UploadSampleModal.tsx",
+    "line": 138,
+    "text": "Sign out and try synthetic samples",
+    "id": "COPY-101",
+    "disposition": "2 \u2014 Rewrite with consequence",
+    "proposed": "Open demo mode. Explain sign-out and handle unsaved changes before switching.",
+    "issues": [
+      "UX-032",
+      "UX-033"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "<Button onClick={() => void logout().then(() => workflow.resetWorkflow())}>Sign out and open demo</Button>",
+    "current_line": 132,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/components/upload/UploadSampleModal.tsx",
+    "line": 157,
+    "text": "Synthetic samples replay documented invoice fixtures in the public demo. Changes stay in your browser session and do not create private invoices.",
+    "id": "COPY-102",
+    "disposition": "2 \u2014 Rewrite",
+    "proposed": "Try a sample invoice. It uses example data and does not process your file with AI.",
+    "issues": [
+      "UX-032",
+      "UX-033"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "<p className=\"text-sm text-text-secondary\">Opening demo signs you out. Samples use fictional data; changes stay in this tab and do not enter your private invoice list.</p>",
+    "current_line": 151,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/hooks/useAuditLog.ts",
+    "line": 72,
+    "text": "`${scopePrefix}:sandbox-base`",
+    "id": "COPY-103",
+    "disposition": "5 \u2014 Retain internally",
+    "proposed": "No UI replacement. This is a tab key, test hook or cache key; do not rename internal contracts for a copy change.",
+    "issues": [],
+    "step_10_6b_status": "Not applicable, with evidence",
+    "after_source_excerpt": "return `${scopePrefix}:sandbox-base`;",
+    "current_line": 72,
+    "reason": "Retained internal tab/test/cache identifier or source comment; not a main customer label. Optional diagnostics are behind a collapsed disclosure."
+  },
+  {
+    "file": "frontend/src/hooks/useAuditLog.ts",
+    "line": 75,
+    "text": "`${scopePrefix}:${JSON.stringify({ q: query.q ?? \"\", event_type: query.event_type ?? \"\", actor_type: query.actor_type ?? \"\", invoice_id: query.invoice_id ?? \"\", date_from: query.date_from ?? \"\", date_to: query.date_to ?? \"\", page: query.page ?? 1, page_size: query.page_size ?? DEFAULT_AUDIT_PAGE_SIZE, })}`",
+    "id": "COPY-104",
+    "disposition": "5 \u2014 Retain internally",
+    "proposed": "No UI replacement. This is a tab key, test hook or cache key; do not rename internal contracts for a copy change.",
+    "issues": [],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "return `${scopePrefix}:${JSON.stringify({",
+    "current_line": 75,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/hooks/useInvoiceExtraction.ts",
+    "line": 97,
+    "text": "Live AI extraction is intentionally disabled in this hosted portfolio. Choose a synthetic sample without Gemini processing.",
+    "id": "COPY-105",
+    "disposition": "2 \u2014 Simplify, retain honesty",
+    "proposed": "Live invoice processing is unavailable in this hosted demo. Try a sample invoice.",
+    "issues": [
+      "UX-036"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "message: \"Live invoice processing is intentionally disabled in this hosted demo. Try a sample invoice.\",",
+    "current_line": 97,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/hooks/useInvoiceExtraction.ts",
+    "line": 214,
+    "text": "Google Gemini extraction service is unavailable or not configured on the server right now.",
+    "id": "COPY-106",
+    "disposition": "2 \u2014 Rewrite",
+    "proposed": "Invoice processing is temporarily unavailable. Try again later.",
+    "issues": [
+      "UX-036"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "\"Invoice processing is temporarily unavailable. Try again later.\",",
+    "current_line": 214,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/hooks/useInvoiceReview.ts",
+    "line": 503,
+    "text": "Demo sandbox corrections saved",
+    "id": "COPY-107",
+    "disposition": "2 \u2014 Rewrite",
+    "proposed": "Changes saved in demo mode.",
+    "issues": [
+      "UX-049"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "title: \"Changes saved in demo mode\",",
+    "current_line": 503,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/hooks/useInvoiceReview.ts",
+    "line": 596,
+    "text": "Sandbox validation complete",
+    "id": "COPY-108",
+    "disposition": "2 \u2014 Rewrite/consolidate",
+    "proposed": "Demo mode. Sample invoices; your changes stay in this tab. Keep this explanation at meaningful entry/reset points.",
+    "issues": [
+      "UX-049"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "title: \"Checks complete\",",
+    "current_line": 596,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/hooks/useInvoiceReview.ts",
+    "line": 617,
+    "text": "`Deterministic status: ${updated.validation_status}.`",
+    "id": "COPY-109",
+    "disposition": "2 \u2014 Map display values",
+    "proposed": "Checks complete. No issues found. / Checks complete. Review the highlighted issues.",
+    "issues": [
+      "UX-049"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "description: updated.validation_status === \"passed\" ? \"No issues found. Review the invoice before approving.\" : \"Review the highlighted issues before approving.\",",
+    "current_line": 617,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/hooks/useInvoiceReview.ts",
+    "line": 700,
+    "text": "Save Changes first so deterministic validation verifies your edits before approval.",
+    "id": "COPY-110",
+    "disposition": "2 \u2014 Rewrite",
+    "proposed": "Check amounts and possible duplicates. Highlight any issue needing review.",
+    "issues": [
+      "UX-049"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "\"Save your changes so the amounts can be checked before approving.\",",
+    "current_line": 700,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/hooks/useInvoiceReview.ts",
+    "line": 723,
+    "text": "`${updatedDemo.invoice_number ?? updatedDemo.original_filename} marked Approved in browser Demo Sandbox (no database write).`",
+    "id": "COPY-111",
+    "disposition": "2 \u2014 Rewrite",
+    "proposed": "Demo invoice approved / Demo invoice rejected. Changes are temporary in this tab.",
+    "issues": [
+      "UX-049"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "description: `${updatedDemo.invoice_number ?? updatedDemo.original_filename} approved in demo mode.`,",
+    "current_line": 723,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/hooks/useInvoiceReview.ts",
+    "line": 841,
+    "text": "`${updatedDemo.invoice_number ?? updatedDemo.original_filename} locked as Rejected in browser Demo Sandbox.`",
+    "id": "COPY-112",
+    "disposition": "2 \u2014 Rewrite",
+    "proposed": "Demo invoice approved / Demo invoice rejected. Changes are temporary in this tab.",
+    "issues": [
+      "UX-049"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "description: `${updatedDemo.invoice_number ?? updatedDemo.original_filename} rejected in demo mode.`,",
+    "current_line": 841,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/hooks/useInvoicesList.ts",
+    "line": 73,
+    "text": "`${scopePrefix}:sandbox-base`",
+    "id": "COPY-113",
+    "disposition": "5 \u2014 Retain internally",
+    "proposed": "No UI replacement. This is a tab key, test hook or cache key; do not rename internal contracts for a copy change.",
+    "issues": [],
+    "step_10_6b_status": "Not applicable, with evidence",
+    "after_source_excerpt": "return `${scopePrefix}:sandbox-base`;",
+    "current_line": 73,
+    "reason": "Retained internal tab/test/cache identifier or source comment; not a main customer label. Optional diagnostics are behind a collapsed disclosure."
+  },
+  {
+    "file": "frontend/src/hooks/useInvoicesList.ts",
+    "line": 76,
+    "text": "`${scopePrefix}:${JSON.stringify({ q: query.q ?? \"\", status: query.status ?? \"\", validation_status: query.validation_status ?? \"\", duplicate_status: query.duplicate_status ?? \"\", currency: query.currency ?? \"\", date_from: query.date_from ?? \"\", date_to: query.date_to ?? \"\", min_amount: query.min_amount ?? \"\", max_amount: query.max_amount ?? \"\", sort_by: query.sort_by ?? \"created_at\", sort_dir: query.sort_dir ?? \"desc\", page: query.page ?? 1, page_size: query.page_size ?? 20, })}`",
+    "id": "COPY-114",
+    "disposition": "5 \u2014 Retain internally",
+    "proposed": "No UI replacement. This is a tab key, test hook or cache key; do not rename internal contracts for a copy change.",
+    "issues": [],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "return `${scopePrefix}:${JSON.stringify({",
+    "current_line": 76,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/lib/auditLog.ts",
+    "line": 140,
+    "text": "Sandbox Visitor",
+    "id": "COPY-115",
+    "disposition": "2 \u2014 Rewrite/consolidate",
+    "proposed": "Demo mode. Sample invoices; your changes stay in this tab. Keep this explanation at meaningful entry/reset points.",
+    "issues": [
+      "UX-051"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "return \"Demo visitor\";",
+    "current_line": 140,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/lib/auditLog.ts",
+    "line": 175,
+    "text": "null",
+    "id": "COPY-116",
+    "disposition": "2 \u2014 Rewrite",
+    "proposed": "Not provided / Total missing, depending on the field. Keep an entered zero as0.00.",
+    "issues": [
+      "UX-051"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "return \"Not provided\";",
+    "current_line": 175,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/lib/decimal.ts",
+    "line": 195,
+    "text": "Not detected (null)",
+    "id": "COPY-117",
+    "disposition": "2 \u2014 Rewrite",
+    "proposed": "Not provided / Total missing, depending on the field. Keep an entered zero as0.00.",
+    "issues": [],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "return \"Not provided\";",
+    "current_line": 195,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/lib/decimal.ts",
+    "line": 218,
+    "text": "Not detected (null)",
+    "id": "COPY-118",
+    "disposition": "2 \u2014 Rewrite",
+    "proposed": "Not provided / Total missing, depending on the field. Keep an entered zero as0.00.",
+    "issues": [],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "return \"Not provided\";",
+    "current_line": 218,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/lib/demoSandboxInvoices.ts",
+    "line": 485,
+    "text": "`Replayed synthetic fixture (${extraction.metadata.original_filename}) into Demo Sandbox.`",
+    "id": "COPY-119",
+    "disposition": "2 \u2014 Rewrite",
+    "proposed": "Try a sample invoice. It uses example data and does not process your file with AI.",
+    "issues": [],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "summary: `Sample invoice added: ${extraction.metadata.original_filename}.`,",
+    "current_line": 486,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/lib/demoSandboxInvoices.ts",
+    "line": 639,
+    "text": "`Simulated update of ${Object.keys(changedFields).length} field(s) in session sandbox.`",
+    "id": "COPY-120",
+    "disposition": "2 \u2014 Rewrite",
+    "proposed": "Changes saved in demo mode.",
+    "issues": [],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "summary: `Updated ${Object.keys(changedFields).length} invoice detail(s) in demo mode.`,",
+    "current_line": 640,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/contexts/DemoSandboxContext.tsx",
+    "line": 67,
+    "text": "Demo sandbox reset",
+    "id": "COPY-121",
+    "disposition": "2 \u2014 Rewrite",
+    "proposed": "Reset demo? Remove your changes in this tab and restore the sample invoices. Account data is unchanged.",
+    "issues": [
+      "UX-054"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "title: \"Demo reset\", description: \"Sample invoices restored. Your account data is unchanged.\",",
+    "current_line": 67,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/contexts/DemoSandboxContext.tsx",
+    "line": 68,
+    "text": "Synthetic demo workspace restored to initial state.",
+    "id": "COPY-122",
+    "disposition": "2 \u2014 Rewrite/consolidate",
+    "proposed": "Demo mode. Sample invoices; your changes stay in this tab. Keep this explanation at meaningful entry/reset points.",
+    "issues": [
+      "UX-054"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "title: \"Demo reset\", description: \"Sample invoices restored. Your account data is unchanged.\",",
+    "current_line": 67,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/contexts/DemoSandboxContext.tsx",
+    "line": 106,
+    "text": "Reset Demo Sandbox?",
+    "id": "COPY-123",
+    "disposition": "2 \u2014 Rewrite",
+    "proposed": "Reset demo? Remove your changes in this tab and restore the sample invoices. Account data is unchanged.",
+    "issues": [
+      "UX-054"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "<span>Reset demo?</span>",
+    "current_line": 106,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/contexts/DemoSandboxContext.tsx",
+    "line": 109,
+    "text": "This will clear your temporary browser sandbox changes and restore the synthetic demo dataset to its clean baseline.",
+    "id": "COPY-124",
+    "disposition": "2 \u2014 Rewrite/consolidate",
+    "proposed": "Demo mode. Sample invoices; your changes stay in this tab. Keep this explanation at meaningful entry/reset points.",
+    "issues": [
+      "UX-054"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "Your changes in this tab will be removed and the sample invoices restored.",
+    "current_line": 109,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/contexts/DemoSandboxContext.tsx",
+    "line": 116,
+    "text": "Unsaved browser sandbox changes to discard:",
+    "id": "COPY-125",
+    "disposition": "2 \u2014 Rewrite/consolidate",
+    "proposed": "Demo mode. Sample invoices; your changes stay in this tab. Keep this explanation at meaningful entry/reset points.",
+    "issues": [
+      "UX-054"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "<p className=\"font-semibold\">Demo changes to remove:</p>",
+    "current_line": 115,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/contexts/DemoSandboxContext.tsx",
+    "line": 126,
+    "text": "sessionStorage",
+    "id": "COPY-126",
+    "disposition": "3 \u2014 Contextual help",
+    "proposed": "Use task-level language; keep exact technical detail only in optional support help. Apply the linked issue-family recommendation.",
+    "issues": [
+      "UX-054"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "Only your demo changes in this tab are removed. Your account data is unchanged. </p>",
+    "current_line": 125,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  },
+  {
+    "file": "frontend/src/contexts/DemoSandboxContext.tsx",
+    "line": 126,
+    "text": "sandbox state in this browser tab is cleared. Shared synthetic seed data and registered private accounts are untouched.",
+    "id": "COPY-127",
+    "disposition": "2 \u2014 Rewrite",
+    "proposed": "Reset demo? Remove your changes in this tab and restore the sample invoices. Account data is unchanged.",
+    "issues": [
+      "UX-054"
+    ],
+    "step_10_6b_status": "Resolved and verified",
+    "after_source_excerpt": "Only your demo changes in this tab are removed. Your account data is unchanged. </p>",
+    "current_line": 125,
+    "reason": "Rewritten/removed in the customer display; internal contracts and financial values remain unchanged."
+  }
+]

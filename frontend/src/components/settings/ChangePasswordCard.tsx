@@ -99,7 +99,7 @@ export function ChangePasswordCard({
 
       onPasswordChanged(bundle);
       setSuccessMessage(
-        "Password updated and active session tokens rotated. All prior refresh tokens and other browser sessions are now invalidated.",
+        "Password changed. Other signed-in devices have been signed out.",
       );
     } catch (err: unknown) {
       if (err instanceof ApiClientError) {
@@ -151,9 +151,9 @@ export function ChangePasswordCard({
   return (
     <Card className="w-full">
       <CardHeader className="pb-4">
-        <CardTitle as="h2" className="text-[16px]">Change Password &amp; Session Security</CardTitle>
+        <CardTitle as="h2" className="text-[16px]">Change password</CardTitle>
         <CardDescription>
-          Rotate your Argon2id password and revoke previously issued refresh sessions.
+          Choose a new password. Other signed-in devices will be signed out.
         </CardDescription>
       </CardHeader>
 
@@ -168,7 +168,7 @@ export function ChangePasswordCard({
 
           {successMessage && !formError && (
             <Alert variant="success">
-              <AlertTitle>Password &amp; tokens rotated</AlertTitle>
+              <AlertTitle>Password changed</AlertTitle>
               <AlertDescription>{successMessage}</AlertDescription>
             </Alert>
           )}
@@ -301,15 +301,7 @@ export function ChangePasswordCard({
               aria-hidden="true"
             />
             <p>
-              Changing your password increments{" "}
-              <code className="font-mono-tabular text-text-primary">token_version</code>,
-              revokes all prior refresh tokens across other browsers and devices, and
-              issues fresh tokens for this active session. Every older access token fails
-              with HTTP 401 on its next request. Use{" "}
-              <strong className="font-medium text-text-primary">
-                Sign Out All Devices
-              </strong>{" "}
-              to terminate this current session immediately as well.
+              Changing your password signs out other devices. You stay signed in here. Use Sign Out All Devices to end this session too.
             </p>
           </div>
 
@@ -345,7 +337,7 @@ export function ChangePasswordCard({
               ) : (
                 <>
                   <KeyRound className="size-4" aria-hidden="true" />
-                  <span>Update Password &amp; Rotate Tokens</span>
+                  <span>Change password</span>
                 </>
               )}
             </Button>

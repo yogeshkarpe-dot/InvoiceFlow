@@ -6,6 +6,12 @@
 
 const DECIMAL_RE = /^[+-]?(?:\d+\.?\d*|\.\d+)$/;
 
+/** Display-only zero trimming: no rounding, parsing as float, or persistence change. */
+export function compactDecimalDisplay(value: string): string {
+  if (!DECIMAL_RE.test(value)) return value;
+  return value.replace(/(\.\d*?[1-9])0+$|\.0+$/, "$1");
+}
+
 const CURRENCY_SYMBOLS: Record<string, string> = {
   USD: "$",
   EUR: "€",
@@ -192,7 +198,7 @@ export function formatCurrency(
 ): string {
   const parsed = tryParseScaledDecimal(value, 2);
   if (parsed === null) {
-    return "Not detected (null)";
+    return "Not provided";
   }
 
   const canonical = formatScaledDecimal(parsed, 2);
@@ -215,7 +221,7 @@ export function formatCurrency(
 
 export function formatNullableField(value: string | null | undefined): string {
   if (value === null || value === undefined || value.trim().length === 0) {
-    return "Not detected (null)";
+    return "Not provided";
   }
   return value;
 }

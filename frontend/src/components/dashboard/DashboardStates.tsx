@@ -1,3 +1,4 @@
+import { ProcessingAvailability } from "@/components/upload/ProcessingAvailability";
 import { Clock, RotateCcw, UploadCloud } from "lucide-react";
 import { Link } from "react-router-dom";
 
@@ -13,11 +14,10 @@ export function ColdStartWakeNotice() {
     <Alert variant="advisory">
       <AlertTitle className="flex items-center gap-2">
         <Clock className="size-4 text-status-warning-fg" aria-hidden="true" />
-        <span>Waking backend service...</span>
+        <span>Loading your workspace...</span>
       </AlertTitle>
       <AlertDescription>
-        The free-tier API or serverless database is resuming after idle sleep. Your dashboard will
-        populate automatically in a few seconds.
+        The service is starting after inactivity. Your dashboard will load automatically; this may take about a minute.
       </AlertDescription>
     </Alert>
   );
@@ -119,18 +119,18 @@ export function DashboardEmptyState({
       title={
         mode === "user"
           ? "No invoices in your private workspace yet"
-          : "Public Demo workspace is currently empty"
+          : "No sample invoices yet"
       }
       description={
         mode === "user"
-          ? "Upload your first PDF or image invoice to run Gemini structured extraction, deterministic Decimal validation, duplicate detection, and audit logging."
-          : "Try a synthetic invoice sample or reset the Public Demo sandbox to explore seeded accounting analytics."
+          ? <ProcessingAvailability />
+          : "Try a sample invoice or reset the demo to explore invoice activity."
       }
       action={
         onOpenUpload ? (
           <Button type="button" variant="default" onClick={onOpenUpload}>
             <UploadCloud className="size-4" aria-hidden="true" />
-            <span>{mode === "user" ? "Upload Invoice" : "Try Sample Invoice"}</span>
+            <span>{mode === "user" ? "View invoice options" : "Try a sample invoice"}</span>
           </Button>
         ) : (
           <Button asChild variant="default">

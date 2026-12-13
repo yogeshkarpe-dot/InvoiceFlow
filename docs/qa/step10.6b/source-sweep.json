@@ -1,0 +1,13 @@
+{
+  "method": "Curated TypeScript/JSX visible-text extraction, supplemented by manual review of dynamic event/validation/error rendering and browser checks; not a proof that every possible future API value is business-readable.",
+  "candidate_text_nodes_reviewed": 2046,
+  "remaining_matches": [
+    {
+      "file": "frontend/src/components/upload/FileDropzoneCard.tsx",
+      "line": 253,
+      "text": "Use synthetic or non-confidential documents only. Files are sent to Google Gemini's free tier, which may use inputs and outputs to improve its products. Original files are not stored by InvoiceFlow; extracted fields remain in your workspace."
+    }
+  ],
+  "disposition": "Retain enabled-upload processor/data-use/privacy disclosure. No matching unnecessary primary UI library, schema, raw validation-code or unqualified confidence text. Internal API/CSV fields and optional diagnostics deliberately remain.",
+  "result": "PASS"
+}

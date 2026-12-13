@@ -231,7 +231,7 @@ function DemoProbe() {
   );
 }
 
-describe("Step 7.10 — Public Demo Sandbox Hardening, Recovery, Reset Confirmation & Privacy", () => {
+describe("Step 7.10 — Demo mode Hardening, Recovery, Reset Confirmation & Privacy", () => {
   beforeEach(() => {
     sessionStorage.clear();
     localStorage.clear();
@@ -321,10 +321,10 @@ describe("Step 7.10 — Public Demo Sandbox Hardening, Recovery, Reset Confirmat
 
     // Confirmation dialog opens listing unsaved changes and reassuring privacy boundaries
     const dialog = await screen.findByRole("dialog");
-    expect(within(dialog).getByText("Reset Demo Sandbox?")).toBeInTheDocument();
+    expect(within(dialog).getByText("Reset demo?")).toBeInTheDocument();
     expect(within(dialog).getByText(/1 processed sample invoice/i)).toBeInTheDocument();
     expect(
-      within(dialog).getByText(/Shared synthetic seed data and registered private accounts are untouched/i),
+      within(dialog).getByText(/Only your demo changes in this tab are removed/i),
     ).toBeInTheDocument();
 
     // Cancel preserves sessionStorage & cache
@@ -344,7 +344,7 @@ describe("Step 7.10 — Public Demo Sandbox Hardening, Recovery, Reset Confirmat
     });
     expect(workspaceCache.has("demo:summary:USD")).toBe(false);
     expect(workspaceCache.has("user:priv-1:summary:USD")).toBe(true);
-    expect(screen.getByText("Demo sandbox reset")).toBeInTheDocument();
+    expect(screen.getByText("Demo reset")).toBeInTheDocument();
   });
 
   it("3. maintains coherent Demo E2E state across extraction, approval, dashboard, list, detail, audit, and CSV export with zero private/Gemini endpoints", async () => {
@@ -455,12 +455,12 @@ describe("Step 7.10 — Public Demo Sandbox Hardening, Recovery, Reset Confirmat
       </TooltipProvider>,
     );
 
-    expect(screen.getByText(/Browser-isolated edits · Accounts start empty/i)).toBeInTheDocument();
+    expect(screen.getByText(/Changes stay in this tab · Accounts start empty/i)).toBeInTheDocument();
     const createAccountLinks = screen.getAllByRole("link", { name: /Create.*Account/i });
     fireEvent.click(createAccountLinks[0]);
 
     expect(
-      await screen.findByText(/New accounts start empty — synthetic Public Demo invoices stay in the demo sandbox/i),
+      await screen.findByText(/Your workspace starts empty — sample invoices remain in demo mode/i),
     ).toBeInTheDocument();
 
     fireEvent.change(screen.getByLabelText("Full Name"), {
@@ -475,7 +475,7 @@ describe("Step 7.10 — Public Demo Sandbox Hardening, Recovery, Reset Confirmat
     fireEvent.change(screen.getByLabelText("Confirm Password"), {
       target: { value: "SafeDemoPass99" },
     });
-    fireEvent.click(screen.getByRole("button", { name: /Create Private Workspace/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Create account/i }));
 
     await waitFor(() => {
       expect(screen.getByTestId("probe-mode")).toHaveTextContent("user");

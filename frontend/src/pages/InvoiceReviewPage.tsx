@@ -1,3 +1,5 @@
+import { SegmentedTabs } from "@/components/ui/segmented-tabs";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
 import * as React from "react";
 import {
   ArrowLeft,
@@ -74,6 +76,8 @@ export function InvoiceReviewPage() {
     review.isDirty && !review.isSaving && !review.isSubmittingDecision,
   );
 
+  const isDesktopReview = useMediaQuery("(min-width: 1024px)");
+  const mobileTabsId = React.useId();
   const [desktopTab, setDesktopTab] = React.useState<WorkbenchSubTab>("fields");
   const [mobileView, setMobileView] = React.useState<MobileViewMode>("fields");
   const [tabletDocExpanded, setTabletDocExpanded] = React.useState(false);
@@ -150,7 +154,7 @@ export function InvoiceReviewPage() {
     setHeaderMeta({
       title: invNumber
         ? `${invNumber}${vendorLabel ? ` — ${vendorLabel}` : ""}`
-        : "Invoice Review Workbench",
+        : "Invoice review",
       breadcrumbs: [
         { label: "Invoices", to: "/invoices" },
         { label: invNumber ?? id ?? "Review" },
@@ -277,9 +281,9 @@ export function InvoiceReviewPage() {
         {review.isSlowWake && (
           <Alert variant="info" hideIcon>
             <Clock className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-            <AlertTitle>Waking backend service...</AlertTitle>
+            <AlertTitle>Loading your workspace...</AlertTitle>
             <AlertDescription>
-              The backend may take 15–30 seconds on cold start before loading invoice details.
+              The service is starting after inactivity. Loading may take about a minute. Keep this page open.
             </AlertDescription>
           </Alert>
         )}
@@ -351,7 +355,7 @@ export function InvoiceReviewPage() {
   const vendorLabel = invoice.vendor_name_extracted ?? invoice.vendor?.name ?? null;
   const workbenchHeading = invoice.invoice_number
     ? `${invoice.invoice_number}${vendorLabel ? ` — ${vendorLabel}` : ""}`
-    : "Invoice Review Workbench";
+    : "Invoice review";
 
   return (
     <div className="space-y-4" data-testid="invoice-review-workbench">
@@ -369,11 +373,7 @@ export function InvoiceReviewPage() {
             <StatusBadge domain="invoice" value={invoice.status} />
             <StatusBadge domain="validation" value={invoice.validation_status} />
           </span>
-          {review.mode === "demo" && (
-            <Badge variant="warning" className="text-[11px]">
-              Public Demo Sandbox (Session-Only Edits)
-            </Badge>
-          )}
+
           <span className="font-mono-tabular text-[11px] text-text-secondary">
             ID: {invoice.id.slice(0, 8)}…
           </span>
@@ -386,16 +386,16 @@ export function InvoiceReviewPage() {
       </h1>
 
       {/* Direction 3 Warm Advisory 3-Step Header */}
-      <ReviewStepHeader
+      <div className="hidden lg:block"><ReviewStepHeader
         invoice={invoice}
         isDirty={review.isDirty}
         canApprove={approvalEligibility.canApprove}
-      />
+      /></div>
 
       {review.isSlowWake && (
         <Alert variant="info" hideIcon>
           <Clock className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-          <AlertTitle>Waking backend service...</AlertTitle>
+          <AlertTitle>Loading your workspace...</AlertTitle>
           <AlertDescription>
             Server response is taking slightly longer than usual. Your unsaved edits remain safe.
           </AlertDescription>
@@ -447,50 +447,18 @@ export function InvoiceReviewPage() {
         </Card>
       </div>
 
-      {/* Mobile (< 768px) Top Segmented Mode Tabs (Figma R-02: Fields & Math | Document | Audit | JSON) */}
-      <div className="lg:hidden">
-        <div
-          role="tablist"
-          aria-label="Mobile review view switcher"
-          className="grid grid-cols-4 gap-1 rounded-[var(--radius-sm)] bg-bg-muted p-1"
-        >
-          {(
-            [
-              { id: "fields", label: "Fields" },
-              { id: "document", label: "Document" },
-              { id: "audit", label: `Audit (${invoice.audit_events.length})` },
-              { id: "raw_json", label: "JSON" },
-            ] as const
-          ).map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              role="tab"
-              aria-selected={mobileView === item.id}
-              onClick={() => {
-                setMobileView(item.id);
-                if (item.id !== "document") {
-                  setDesktopTab(item.id);
-                }
-              }}
-              className={cn(
-                "rounded-[var(--radius-xs)] px-2 py-1.5 text-[11px] font-medium transition-colors cursor-pointer",
-                mobileView === item.id
-                  ? "bg-bg-surface text-brand-primary shadow-[var(--shadow-subtle)]"
-                  : "text-text-secondary hover:text-text-primary",
-              )}
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
-      </div>
+      {!isDesktopReview && <SegmentedTabs id={mobileTabsId} label="Mobile review view switcher" value={mobileView}
+        items={[{value:"fields",label:"Fields"},{value:"document",label:"Document"},{value:"audit",label:`Audit (${invoice.audit_events.length})`}]}
+        onChange={next => { setMobileView(next); if (next !== "document") setDesktopTab(next); }} />}
 
       {/* Main Split-Screen Desktop Workbench (12 cols: 6 Left Document / 6 Right Review Form) */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-start">
         {/* Left Pane: Desktop always visible & sticky; Mobile visible when Document tab active */}
         <section
-          aria-labelledby="workbench-doc-heading"
+          role={!isDesktopReview ? "tabpanel" : undefined}
+          id={`${mobileTabsId}-panel-document`}
+          aria-labelledby={!isDesktopReview ? `${mobileTabsId}-tab-document` : "workbench-doc-heading"}
+          tabIndex={!isDesktopReview ? 0 : undefined}
           className={cn(
             "lg:col-span-6 lg:block lg:sticky lg:top-[68px] lg:self-start",
             mobileView === "document" ? "block lg:hidden" : "hidden",
@@ -560,7 +528,7 @@ export function InvoiceReviewPage() {
             {/* Optimistic Concurrency Conflict Resolution (409 STALE_UPDATE) */}
             {review.concurrencyConflict && (
               <Alert variant="destructive" data-testid="concurrency-conflict-alert">
-                <AlertTitle>Concurrent Update Conflict (STALE_UPDATE)</AlertTitle>
+                <AlertTitle>This invoice has changed</AlertTitle>
                 <AlertDescription className="space-y-2.5">
                   <p>{review.concurrencyConflict.message}</p>
                   <div className="flex flex-wrap items-center gap-2">
@@ -605,6 +573,8 @@ export function InvoiceReviewPage() {
 
             {/* Workbench Sub-Tabs (hidden tablist bar on <768px where mobile top switcher controls tab) */}
             <InvoiceAuditAndJsonTabs
+              showTabs={isDesktopReview}
+              panelIdPrefix={!isDesktopReview ? mobileTabsId : undefined}
               activeTab={desktopTab}
               onTabChange={(nextTab) => {
                 setDesktopTab(nextTab);
@@ -816,13 +786,12 @@ export function InvoiceReviewPage() {
           <DialogHeader>
             <DialogTitle>Leave without saving changes?</DialogTitle>
             <DialogDescription>
-              You have unsaved invoice corrections on this workbench. Navigating away will
-              discard your unpersisted changes.
+              You have unsaved invoice changes. Leaving or switching workspace will discard them.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={navGuard.cancelLeave}>
-              Stay on Workbench
+              Keep editing
             </Button>
             <Button type="button" variant="destructive" onClick={navGuard.confirmLeave}>
               Discard &amp; Leave

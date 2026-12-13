@@ -45,8 +45,8 @@ describe("decimal fixed-point utilities", () => {
     expect(formatCurrency("14690.00", "USD")).toBe("$14,690.00");
     expect(formatCurrency("-120.50", "EUR")).toBe("-€120.50");
     expect(formatCurrency("999999999999.99", "USD")).toBe("$999,999,999,999.99");
-    expect(formatCurrency(null, "USD")).toBe("Not detected (null)");
-    expect(formatNullableField(null)).toBe("Not detected (null)");
+    expect(formatCurrency(null, "USD")).toBe("Not provided");
+    expect(formatNullableField(null)).toBe("Not provided");
     expect(formatNullableField("INV-2026-884")).toBe("INV-2026-884");
   });
 });

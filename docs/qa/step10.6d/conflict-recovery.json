@@ -1,0 +1,7 @@
+{
+  "result": "PASS",
+  "scope": "Isolated local private invoice; controlled 409 PATCH; no save persisted",
+  "internal_code_hidden": true,
+  "diagnostic_hidden": true,
+  "draft_preserved": true
+}

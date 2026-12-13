@@ -19,7 +19,7 @@ const SAMPLE_VISUAL_SPECS: Record<string, SampleVisualSpec> = {
     caption: "INV-2026-1042  •  $1,540.00  •  PDF",
   },
   "cascade-supply-eur": {
-    subtitle: "Multi-currency EUR • due_date=null",
+    subtitle: "EUR invoice • Payment due date missing",
     subtitleClass: "text-[#B45309]",
     caption: "INV-EU-2026-219  •  €1,011.50  •  PDF",
   },
@@ -29,7 +29,7 @@ const SAMPLE_VISUAL_SPECS: Record<string, SampleVisualSpec> = {
     caption: "INV-MES-2026-410  •  $2,014.00  •  PDF",
   },
   "apex-missing-tax": {
-    subtitle: "Blocking TOTAL_MISMATCH (+$90.00)",
+    subtitle: "Invoice total needs review",
     subtitleClass: "text-[#B91C1C]",
     caption: "INV-2026-884  •  Extracted $1,390.00  •  PDF",
   },
@@ -61,11 +61,10 @@ export function DemoSampleFixtureList({
       <div className="flex h-full flex-col justify-between gap-3.5">
         <div className="space-y-1">
           <h3 className="text-[15px] leading-[22px] font-semibold text-text-primary">
-            Live Extraction &amp; Validation Pipeline
+            How invoice processing works
           </h3>
           <p className="text-[13px] leading-[18px] text-text-secondary">
-            Every private workspace upload executes synchronously inside strict{" "}
-            <span className="font-mono-tabular">user_id</span> isolation.
+            Read invoice details and check the amounts before making a decision.
           </p>
         </div>
 
@@ -78,11 +77,10 @@ export function DemoSampleFixtureList({
               />
               <div className="space-y-0.5">
                 <p className="text-[13px] font-semibold text-text-primary">
-                  1. Magic-Byte &amp; 5-Page Container Gate
+                  1. Check the file
                 </p>
                 <p className="text-[12px] leading-[17px] text-text-secondary">
-                  Verifies PDF/PNG/JPEG structure, SHA-256 fingerprint, unencrypted container,
-                  and at most 5 PDF pages before extraction.
+                  Choose a PDF, JPG or PNG up to 5 MB and 5 PDF pages.
                 </p>
               </div>
             </div>
@@ -93,11 +91,10 @@ export function DemoSampleFixtureList({
               <Cpu className="mt-0.5 size-4 shrink-0 text-brand-primary" aria-hidden="true" />
               <div className="space-y-0.5">
                 <p className="text-[13px] font-semibold text-text-primary">
-                  2. Gemini Strict JSON Schema
+                  2. Read invoice details
                 </p>
                 <p className="text-[12px] leading-[17px] text-text-secondary">
-                  Extracts vendor details, line items, and totals directly from in-memory bytes
-                  with prompt-injection protection and explicit <span className="font-mono-tabular">null</span>s.
+                  Reads supplier details, line items and invoice amounts. Review any missing information.
                 </p>
               </div>
             </div>
@@ -111,12 +108,10 @@ export function DemoSampleFixtureList({
               />
               <div className="space-y-0.5">
                 <p className="text-[13px] font-semibold text-text-primary">
-                  3. Deterministic Decimal &amp; Duplicate Audit
+                  3. Check amounts and possible duplicates
                 </p>
                 <p className="text-[12px] leading-[17px] text-text-secondary">
-                  Python recalculates subtotal, tax, and line totals with fixed-point{" "}
-                  <span className="font-mono-tabular">Decimal</span> math and checks workspace
-                  duplicates before saving as <span className="font-mono-tabular">Pending Review</span>.
+                  Review calculated amounts and possible duplicates before approving or rejecting.
                 </p>
               </div>
             </div>
@@ -127,14 +122,14 @@ export function DemoSampleFixtureList({
   }
 
   return (
-    <div className="flex h-full flex-col gap-3">
+    <div id="sample-invoice-list" tabIndex={-1} className="flex h-full flex-col gap-3">
       <div className="space-y-0.5">
         <h3 className="text-[15px] leading-[22px] font-semibold text-text-primary">
-          Or Try Public Demo Synthetic Fixtures (No Auth Needed)
+          Try a sample invoice
         </h3>
         <p className="text-[12px] leading-[17px] text-text-secondary">
-          Instant deterministic replay stored only in your browser session—zero Gemini API cost
-          and zero database mutation.
+          Explore fictional invoices. Changes stay in this tab—no live AI processing
+          and no changes to other users' invoices.
         </p>
       </div>
 
@@ -160,7 +155,7 @@ export function DemoSampleFixtureList({
             <p>{error}</p>
             <Button type="button" variant="outline" size="sm" onClick={onRetrySamples}>
               <RefreshCw className="size-3.5" aria-hidden="true" />
-              <span>Retry Sample List</span>
+              <span>Try again</span>
             </Button>
           </AlertDescription>
         </Alert>

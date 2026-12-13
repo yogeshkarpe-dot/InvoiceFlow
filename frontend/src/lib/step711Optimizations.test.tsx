@@ -86,7 +86,7 @@ describe("Step 7.11 — Route Code Splitting, Error Boundaries, Caching & Resour
     const first = render(<Harness />);
 
     expect(screen.getByText("Isolated section failed")).toBeInTheDocument();
-    expect(screen.getByText("SECTION_FAILED")).toBeInTheDocument();
+    expect(screen.queryByText("SECTION_FAILED")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Navigate Away" })).toBeInTheDocument();
 
     // Retry while issue clears -> recovers inside same section
@@ -261,14 +261,14 @@ describe("Step 7.11 — Route Code Splitting, Error Boundaries, Caching & Resour
     );
 
     expect(
-      await screen.findByText(/Append-Only Immutable Compliance & State Transition Log/i),
+      await screen.findByRole("heading", { name: /Activity history/i }),
     ).toBeInTheDocument();
 
     // Keyboard Escape dismisses confirmation dialog cleanly without discarding edits
     const resetButtons = screen.getAllByRole("button", { name: /Reset Demo/i });
     fireEvent.click(resetButtons[0]);
     const dialog = await screen.findByRole("dialog");
-    expect(dialog).toHaveTextContent("Reset Demo Sandbox?");
+    expect(dialog).toHaveTextContent("Reset demo?");
 
     await act(async () => {
       fireEvent.keyDown(dialog, { key: "Escape" });

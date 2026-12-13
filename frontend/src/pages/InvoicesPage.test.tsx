@@ -212,9 +212,10 @@ describe("Step 7.5 — Invoice History & Management (S-02 / R-03)", () => {
     await screen.findAllByText("INV-2026-884");
     expect(screen.getAllByText("$1,440.00").length).toBeGreaterThan(0);
     expect(screen.getAllByText("€960.00").length).toBeGreaterThan(0);
-    expect(screen.getAllByText("Near Duplicate").length).toBeGreaterThan(0);
-    expect(screen.getAllByText("Math Error").length).toBeGreaterThan(0);
-    expect(screen.getAllByText("Math Passed").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Possible duplicate").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Needs correction").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Checks passed").length).toBeGreaterThan(0);
+    expect(screen.queryByText(/^AI \d+%$/)).not.toBeInTheDocument();
 
     // Null amount, vendor, invoice number never display fake $0.00
     expect(screen.getAllByText("Unknown vendor").length).toBeGreaterThan(0);
@@ -390,7 +391,7 @@ describe("Step 7.5 — Invoice History & Management (S-02 / R-03)", () => {
     // Unfiltered newly registered empty private workspace
     renderInvoicesPage(["/invoices"], makeUserBundle("user-empty", "empty@co.com", "New User"));
     await screen.findByText("No invoices in your private workspace yet");
-    expect(screen.getAllByRole("button", { name: /Upload Invoice/i }).length).toBeGreaterThan(0);
+    expect(screen.getAllByRole("button", { name: /View invoice options/i }).length).toBeGreaterThan(0);
 
     // Filtered zero matches on populated route -> shows Reset Filters
     fireEvent.change(screen.getByRole("searchbox"), { target: { value: "doesnotexist" } });
@@ -407,7 +408,7 @@ describe("Step 7.5 — Invoice History & Management (S-02 / R-03)", () => {
         new ApiClientError(
           503,
           "SERVICE_UNAVAILABLE",
-          "Database connection waking up.",
+          "This service is temporarily unavailable. Try again shortly.",
           null,
         ),
       )
@@ -416,7 +417,7 @@ describe("Step 7.5 — Invoice History & Management (S-02 / R-03)", () => {
     renderInvoicesPage(["/invoices"]);
 
     await screen.findByText("Unable to load invoice list");
-    expect(screen.getByText("Database connection waking up.")).toBeInTheDocument();
+    expect(screen.getByText("This service is temporarily unavailable. Try again shortly.")).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: /Try again/i }));
     await screen.findAllByText("INV-2026-884");
@@ -469,7 +470,7 @@ describe("Step 7.5 — Invoice History & Management (S-02 / R-03)", () => {
     );
   });
 
-  it("16 & 17. isolates Public Demo sandbox deletions in sessionStorage and clears private data across user switch/logout", async () => {
+  it("16 & 17. isolates Demo mode sandbox deletions in sessionStorage and clears private data across user switch/logout", async () => {
     const userA = makeUserBundle("user-a", "usera@company.com", "User Alpha");
     const listSpy = vi
       .spyOn(invoicesApi, "listInvoices")
@@ -497,13 +498,13 @@ describe("Step 7.5 — Invoice History & Management (S-02 / R-03)", () => {
     fireEvent.click(screen.getByRole("button", { name: "Switch User B" }));
     expect(workspaceCache.has("user:user-a:invoices:keep-check")).toBe(false);
 
-    // Logout clears private vendor and enters Public Demo strictly calling /demo/invoices
+    // Logout clears private vendor and enters Demo mode strictly calling /demo/invoices
     fireEvent.click(screen.getByRole("button", { name: "Logout Now" }));
     await screen.findAllByText("Apex Freight Logistics Inc.");
     expect(screen.queryByText("Secret Private Vendor Ltd")).not.toBeInTheDocument();
     expect(listSpy).toHaveBeenLastCalledWith("demo", expect.any(Object), expect.any(Object));
 
-    // Delete in Public Demo writes to sessionStorage without calling backend DELETE
+    // Delete in Demo mode writes to sessionStorage without calling backend DELETE
     const deleteSpy = vi.spyOn(invoicesApi, "deleteInvoice");
     fireEvent.keyDown(
       screen.getAllByRole("button", { name: /More actions for invoice INV-2026-884/i })[0],

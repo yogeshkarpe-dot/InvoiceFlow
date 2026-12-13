@@ -182,7 +182,7 @@ export function mapAuthErrorMessage(
         return {
           code: error.code,
           message:
-            "An account with this email already exists. Sign in instead or reset your password.",
+            "Unable to create this account. Try signing in or use another email.",
           isRateLimited: false,
           isDuplicateEmail: true,
           isInvalidResetToken: false,

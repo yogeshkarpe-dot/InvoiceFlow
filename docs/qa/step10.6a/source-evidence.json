@@ -1,0 +1,13 @@
+{
+  "environment": "isolated local fixture API, no production mutations",
+  "flagged_kpi": 2,
+  "flagged_link_results": 1,
+  "omitted_possible_duplicates": [
+    {
+      "number": "INV-MES-2026-41O",
+      "validation": "passed",
+      "duplicate": "potential_duplicate"
+    }
+  ],
+  "application_diff": ""
+}

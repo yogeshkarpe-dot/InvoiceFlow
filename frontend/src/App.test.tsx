@@ -41,7 +41,7 @@ describe("App router foundation, AuthLayout, WorkspaceShellLayout, and ErrorBoun
       "invoiceflow_csrf_token=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/";
   });
 
-  it("renders WorkspaceShellLayout with DashboardPage in Public Demo Mode and AuditLogPage + placeholder health", async () => {
+  it("renders WorkspaceShellLayout with DashboardPage in Demo mode Mode and AuditLogPage + placeholder health", async () => {
     vi.spyOn(dashboardApi, "getDashboardSummary").mockResolvedValueOnce({
       mode: "demo",
       active_currency: "USD",
@@ -70,9 +70,9 @@ describe("App router foundation, AuthLayout, WorkspaceShellLayout, and ErrorBoun
     const firstRender = render(<App skipInitialAuthRefresh />);
 
     expect(
-      await screen.findByRole("heading", { level: 1, name: "Accounts Payable Overview" }),
+      await screen.findByRole("heading", { level: 1, name: "Invoice overview" }),
     ).toBeInTheDocument();
-    expect(within(screen.getByRole("banner")).getByText("Public Demo Sandbox")).toBeInTheDocument();
+    expect(within(screen.getByRole("banner")).getByText("Demo mode")).toBeInTheDocument();
     await screen.findByText("$14,690.00");
     firstRender.unmount();
 
@@ -83,7 +83,7 @@ describe("App router foundation, AuthLayout, WorkspaceShellLayout, and ErrorBoun
     const auditRender = renderRoutesAt(["/audit"]);
     expect(
       await screen.findByText(
-        /Append-Only Immutable Compliance & State Transition Log/i,
+        /Activity history/i,
         {},
         { timeout: 5000 },
       ),
@@ -124,7 +124,7 @@ describe("App router foundation, AuthLayout, WorkspaceShellLayout, and ErrorBoun
     );
     await waitFor(() => {
       expect(
-        screen.getByRole("heading", { level: 1, name: "Account Profile & Security" }),
+        screen.getByRole("heading", { level: 1, name: "Account settings" }),
       ).toBeInTheDocument();
     });
     expect(await screen.findByDisplayValue("app@example.com")).toBeInTheDocument();
@@ -134,11 +134,11 @@ describe("App router foundation, AuthLayout, WorkspaceShellLayout, and ErrorBoun
     renderRoutesAt(["/login"]);
 
     expect(
-      screen.getByText("Private AI invoice triage & deterministic verification."),
+      screen.getByText("Review invoices with clarity."),
     ).toBeInTheDocument();
-    expect(screen.getByText(/OWASP Argon2id password hashing/i)).toBeInTheDocument();
+    expect(screen.getByText(/Password-protected access to your account/i)).toBeInTheDocument();
     expect(await screen.findByRole("heading", { name: "Sign In" })).toBeInTheDocument();
-    expect(screen.getAllByRole("link", { name: /Continue in Public Demo/i }).length).toBeGreaterThan(0);
+    expect(screen.getAllByRole("link", { name: /Try demo/i }).length).toBeGreaterThan(0);
   });
 
   it("redirects unauthenticated visits on /settings/profile cleanly to /login inside AuthLayout", async () => {
@@ -158,7 +158,7 @@ describe("App router foundation, AuthLayout, WorkspaceShellLayout, and ErrorBoun
 
     renderRoutesAt(["/unknown-route"]);
 
-    expect(await screen.findByText("Page not found (404)")).toBeInTheDocument();
+    expect(await screen.findByText("Page unavailable")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Back to Home/i })).toBeInTheDocument();
   });
 
@@ -174,7 +174,7 @@ describe("App router foundation, AuthLayout, WorkspaceShellLayout, and ErrorBoun
     expect(
       screen.getByText("Application encountered an unexpected error"),
     ).toBeInTheDocument();
-    expect(screen.getByText("UNHANDLED_UI_ERROR")).toBeInTheDocument();
+    expect(screen.queryByText("UNHANDLED_UI_ERROR")).not.toBeInTheDocument();
     expect(screen.queryByText(/Simulated component crash/)).not.toBeInTheDocument();
   });
 });

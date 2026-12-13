@@ -14,8 +14,8 @@ export function NotFoundPage() {
         </div>
         <EmptyState
           icon={<FileQuestion className="size-5 text-text-secondary" aria-hidden="true" />}
-          title="Page not found (404)"
-          description="The requested route does not exist in InvoiceFlow AI. Return to the workspace root to continue."
+          title="Page unavailable"
+          description="This page is unavailable. Return to the invoice overview to continue."
           action={
             <Button asChild variant="default">
               <Link to="/">
