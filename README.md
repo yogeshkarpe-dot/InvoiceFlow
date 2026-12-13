@@ -1,145 +1,136 @@
 # InvoiceFlow AI
 
-**AI-powered invoice intake, deterministic accounting verification, duplicate detection, and human-in-the-loop review for small businesses and accounting firms.**
+Invoice intake, deterministic accounting validation and human review for small businesses and bookkeeping practices.
 
-> **Project Status:** Backend implementation and migrations (`0001_initial_schema` → `0003_user_auth_workspaces`) are complete and verified against PostgreSQL 18: User authentication (`users`, `refresh_tokens`, `password_reset_tokens` with Argon2id + PyJWT in-memory access tokens + `HttpOnly` refresh cookies), strict `user_id` workspace isolation, Google Gemini extraction + file validation, deterministic `Decimal` validation, duplicate detection, transactional workflows, dashboard metrics, filtered search, CWE-1236 CSV export, audit log, and isolated Public Demo endpoints. Frontend UI workflows follow [docs/TASKS.md](docs/TASKS.md) and [docs/FRONTEND_SPEC.md](docs/FRONTEND_SPEC.md).
+[Explore the live demo](https://invoiceflow-b6x.pages.dev) ? [Documentation](docs/README.md) ? [Release acceptance](docs/FINAL-RELEASE-REPORT.md)
 
----
+InvoiceFlow brings vendor invoices into a review workspace, surfaces arithmetic discrepancies and possible duplicates, and records approval or rejection with an audit trail. It demonstrates the workflow from a source document to a reviewed, exportable ledger.
 
-## Overview
+**Hosted portfolio policy** ? the public experience replays synthetic invoice fixtures. Live Gemini extraction is intentionally disabled. Explore the demo without registering, uploading real invoices or consuming AI quota. Real Gemini extraction was separately verified in local testing, as recorded in the [integration report](docs/INTEGRATION-TEST-REPORT.md). Submit only synthetic or non-confidential data.
 
-**Step 10.1 (2026-12-11):** Deployment preparation is complete; nothing has been provisioned or deployed. See the [runbook](docs/DEPLOYMENT.md), [checklist](docs/DEPLOYMENT-CHECKLIST.md), [production environment template](backend/.env.production.example) and [preparation report](docs/DEPLOYMENT-PREPARATION-REPORT.md). Initial public release is a synthetic demo with live Gemini disabled, discarded originals and unavailable recovery email on default Render Free. Step 10.2 requires separate authorization and green CI on the reviewed release commit.
+## What you can explore
 
-**Step 9 release assessment (2026-12-10):** Security hardening and final local QA are complete with documented release gates. Deterministic regression: 148 backend/PostgreSQL passes plus one intentional live skip, 133 frontend passes and eight grouped Chrome E2E passes; typecheck, ESLint, Ruff and production build pass. The public synthetic demo is ready with limitations for separately authorized Step 10. Durable private-document review and confidential Gemini Free Tier processing remain blocked. Live `gemini-3.5-flash-lite` verification from Step 8.1 is preserved; no new real Gemini calls were made. See [release report](docs/RELEASE-READINESS-REPORT.md), [deployment prerequisites](docs/DEPLOYMENT-PREREQUISITES.md), [integration evidence](docs/INTEGRATION-TEST-REPORT.md) and [testing commands](docs/TESTING.md). No deployment has been performed.
+- Dashboard statistics, spend charts and flagged invoices.
+- Search, filters, sorting and paginated invoice history.
+- PDF review, editable headers and line items, financial validation and duplicate warnings.
+- Explicit approval, rejection and duplicate-review decisions with append-only audit events.
+- Summary and line-item CSV exports with formula-injection protection.
+- Account authentication and isolated private workspaces. Hosted private live intake is disabled; the public sample workflow stays in the visitor's browser sandbox.
 
-Small businesses and bookkeeping practices waste hours manually typing vendor invoices into spreadsheets while risking arithmetic errors and duplicate payments. **InvoiceFlow AI** automates invoice extraction with **Google Gemini structured JSON output**, then enforces strict **deterministic Python math validation** and **multi-signal duplicate detection** before a human reviewer approves or rejects the bill.
+![Synthetic invoice dashboard](docs/qa/step10.5/dashboard-1440x900.png)
 
-The application is engineered as a **zero-cost ($0), deployable modular monolith** featuring:
-- **Safe Public Demo Mode** out of the box using synthetic invoices (zero login barrier, zero AI quota exposure).
-- **Authenticated Private Workspaces** for self-serve registered users (`Argon2id` passwords, PyJWT access tokens + `HttpOnly` rotating refresh cookies), live PDF/image uploads, real Google Gemini extraction, and strict per-user persistent PostgreSQL workspaces.
+![Invoice review workbench](docs/qa/step10.5/review-1440x900.png)
 
----
+![Hosted extraction policy](docs/qa/step10.5b/disabled-desktop.png)
 
-## Core Capabilities
+## Architecture
 
-1. **Invoice Dashboard:** KPI summary cards, monthly spend trends, status breakdown, top vendors (Recharts), and flagged-invoice queue.
-2. **PDF & Image Upload:** Drag-and-drop upload (`PDF`, `PNG`, `JPEG`, up to 5 MB) with magic-byte validation and SHA-256 hashing.
-3. **AI Structured Extraction:** `google-genai` SDK extracting strict Pydantic-validated JSON directly from document bytes.
-4. **Vendor & Header Extraction:** Canonical vendor resolution plus invoice number, issue/due dates, currency, PO number, payment terms, subtotal, tax, discount, and total.
-5. **Line-Item Extraction:** Individual item descriptions, quantities, unit prices, taxes, and line totals.
-6. **Deterministic Math Validation:** Pure Python `Decimal` rules verifying line-item math, subtotal sums, total calculation, date order, and required fields.
-7. **Duplicate Invoice Detection:** Multi-signal detection across exact SHA-256 file hashes, normalized vendor + invoice number pairs, and near-duplicate `(vendor, amount, ±3 day date)` heuristics.
-8. **Split-Screen Human Review UI:** Side-by-side document preview paired with editable header fields, editable line items, validation badges, and duplicate match alerts.
-9. **Approval & Rejection Workflows:** Enforced state transitions (`needs_review` → `approved` / `rejected`), blocking approval when math validation fails and requiring explicit justification for duplicate overrides or rejections.
-10. **Invoice History & Search:** Paginated, sortable table with full-text search and multi-criteria filtering.
-11. **CSV Export:** Accounting-ready `summary` and `line_items` CSV exports respecting active filters with CSV formula-injection neutralization.
-12. **Audit Events:** Append-only timeline tracking uploads, AI extractions, field-level edit diffs, validations, approvals, and rejections.
-13. **Safe Public Demo Mode:** Synthetic seeded invoices + interactive sample extraction + isolated browser sandbox with one-click reset.
+```mermaid
+flowchart LR
+  Visitor[Browser SPA] --> Pages[Cloudflare Pages]
+  Pages --> Proxy[Pages Functions API proxy]
+  Proxy --> API[Render FastAPI service]
+  API --> DB[(Neon PostgreSQL)]
+  API -. Locally enabled live extraction .-> Gemini[Google Gemini]
+```
 
----
+| Layer | Technology |
+|---|---|
+| Frontend | React, TypeScript, Vite, Tailwind CSS, shadcn/ui, Lucide, Recharts, PDF.js |
+| Backend | Python 3.12, FastAPI, Pydantic v2, SQLAlchemy 2, psycopg 3, Alembic |
+| Authentication | Argon2id, PyJWT, rotating refresh sessions |
+| AI | google-genai SDK, schema-constrained extraction |
+| Delivery | GitHub Actions, Cloudflare Pages/Functions, Render Free, Neon Free |
 
-## Technology Stack & $0 Cloud Infrastructure
+The application is a modular monolith with two deployable units, frontend and backend. The same-origin proxy forwards only supported routes to the configured backend and supplies a server-only proxy credential.
 
-| Layer | Technology | Hosting / Tier |
-| :--- | :--- | :--- |
-| **Frontend** | React, TypeScript, Vite, Tailwind CSS, shadcn/ui, Lucide, Recharts | **Cloudflare Pages** (Free) |
-| **Backend** | Python 3.12, FastAPI, Pydantic v2, SQLAlchemy 2.0, Alembic | **Render** (Free Web Service, 512 MB RAM) |
-| **Database** | PostgreSQL 16 (CI) / 18 (local), `psycopg` v3 | **Neon** (Free Serverless Postgres, 1 GB) |
-| **AI Extraction** | Google Gemini API (`google-genai`, structured JSON schema) | **Google AI Studio** (Free Tier) |
-| **CI/CD & Repo** | GitHub + GitHub Actions | **GitHub** (Free) |
+## Invoice workflow
 
----
+1. Select a synthetic sample, or use a separately configured local authenticated Gemini upload.
+2. Extract vendor, invoice and line-item fields against a Pydantic schema. Missing information remains null.
+3. Validate financial calculations with Python Decimal and check duplicate signals.
+4. Inspect the document alongside extracted fields, correct values and revalidate.
+5. Approve or reject explicitly. Terminal decisions prevent further field edits.
+6. Inspect the audit timeline and export filtered CSV.
 
-## Safe Public Demo Mode vs. Authenticated User Workspaces
+Gemini supplies extracted fields. Deterministic application services calculate and verify financial amounts. Original uploaded bytes are discarded; a local visual reference may be attached in browser memory later. Public sample interactions do not modify shared demo database records.
 
-| Capability | Public Demo Mode (Default) | Authenticated Private Workspace (Sign-In) |
-| :--- | :--- | :--- |
-| Browse Dashboard, History, Audit Trail | Yes (seeded synthetic invoices) | Yes (strictly isolated `user_id` workspace in PostgreSQL) |
-| Inspect Split-Screen Review + PDF/PNG | Yes (bundled synthetic assets) | Yes (session blob preview + metadata in PostgreSQL) |
-| Try Sample AI Extraction | Yes (safe replay on 4 synthetic samples) | Yes + Arbitrary PDF/Image Upload |
-| Edit, Re-Validate, Approve, Reject | Yes (browser-local `sessionStorage` sandbox + Reset) | Yes (transactional PostgreSQL + append-only audit trail) |
-| Export CSV | Yes (reflects sandbox or seeded data) | Yes (`summary` / `line_items`, CWE-1236 safe) |
-| Live Google Gemini API Calls | Blocked (protects quota & privacy) | Enabled (rate-limited per user) |
+## Authentication and privacy
 
----
+Access tokens stay in application memory. Refresh tokens rotate through HttpOnly cookies, with Secure cookies in production, trusted-origin checks and double-submit CSRF protection. Private queries enforce user ownership, while public demo rows have no user owner. Refresh secrets are hashed in PostgreSQL and sessions can be revoked.
 
-## Documentation Index
+The portfolio does not offer durable original-document storage or default password-recovery email. [Security review](docs/SECURITY-REVIEW.md) describes the reviewed controls and remaining limitations.
 
-| Document | Purpose |
-| :--- | :--- |
-| [AGENTS.md](AGENTS.md) | Engineering rules, stack boundaries, and AI-agent operating instructions |
-| [docs/BRD.md](docs/BRD.md) | Business objectives, personas, business rules, scope, and assumptions |
-| [docs/PRD.md](docs/PRD.md) | Functional requirements, acceptance criteria, UX specs, and NFRs |
-| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Modular monolith design, ADRs, component boundaries, and data flows |
-| [docs/DATABASE_DESIGN.md](docs/DATABASE_DESIGN.md) | PostgreSQL ERD, tables, types, constraints, indexes, and storage budget |
-| [docs/API_CONTRACT.md](docs/API_CONTRACT.md) | REST endpoints, request/response schemas, status codes, and auth headers |
-| [docs/USER_FLOWS.md](docs/USER_FLOWS.md) | End-to-end user journeys, state transitions, and failure flows |
-| [docs/SECURITY.md](docs/SECURITY.md) | Threat model, upload hardening, AI prompt safety, CSV & auth controls |
-| [docs/TEST_PLAN.md](docs/TEST_PLAN.md) | Unit, integration, frontend, and manual QA test strategy |
-| [docs/TASKS.md](docs/TASKS.md) | 3-day execution schedule, dependency graph, and task definitions |
-| [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | Zero-cost cloud provisioning, env vars, CI/CD, and troubleshooting |
-| [docs/MANUAL_API_TESTING_GUIDE.md](docs/MANUAL_API_TESTING_GUIDE.md) | Manual Postman collection (`docs/postman/`) setup and execution order |
+## Local development
 
----
+Use Python 3.12, Node 22.24.0 from `.nvmrc`, and a dedicated local PostgreSQL database. Commands below use Windows PowerShell. POSIX systems use the corresponding `.venv/bin` executables.
 
-## Local Development Setup
+```powershell
+py -V:Astral/CPython3.12.13 -m venv backend/.venv
+backend/.venv/Scripts/pip.exe install -r backend/requirements-dev.txt
+Copy-Item backend/.env.example backend/.env
+Copy-Item frontend/.env.example frontend/.env
+```
 
-### Prerequisites
-- **Python 3.12**
-- **Node.js 22.24.0** & `npm` for local/CI parity (see `.nvmrc`); install frontend dependencies with `npm ci`. The locked tooling also supports Node `^22.22.2 || ^24.15.0 || >=26.0.0`.
-- **PostgreSQL 16+** (local instance or free Neon serverless database; backend `/api/v1/health` still starts cleanly and reports `database: "unavailable"` if PostgreSQL is not yet configured)
+Edit the local backend env privately to point at your local database and supply a generated signing secret. Keep development, test and production databases separate. The production env is never a substitute for a local test configuration.
 
-### 1. Environment & PostgreSQL Database Setup
+| Configuration | Existing variable names |
+|---|---|
+| Environment/database | APP_ENV, DATABASE_URL, DIRECT_DATABASE_URL |
+| Authentication | AUTH_SECRET, ACCESS_TOKEN_TTL_SECONDS, REFRESH_TOKEN_TTL_SECONDS |
+| Cookies and origins | COOKIE_SECURE, COOKIE_SAMESITE, CORS_ORIGINS, TRUSTED_ORIGINS, TRUSTED_FRONTEND_BASE_URL |
+| Backend proxy | PROXY_SHARED_SECRET |
+| AI policy | LIVE_EXTRACTION_ENABLED, GEMINI_API_KEY, GEMINI_MODEL, GEMINI_TIMEOUT_MS, GEMINI_MAX_RETRIES |
+| Resource limits | MAX_UPLOAD_BYTES, MAX_PDF_PAGES, EXTRACTION_MAX_CONCURRENT, EXTRACTION_REQUESTS_PER_MINUTE, EXTRACTION_REQUESTS_PER_DAY |
+| Logging/recovery | LOG_LEVEL, SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWORD, SMTP_FROM, SMTP_USE_TLS |
+| Browser public API path | VITE_API_BASE_URL |
 
-InvoiceFlow AI connects to PostgreSQL using `DATABASE_URL` loaded from **`backend/.env`** (or process environment variables; it never reads `backend/.env.example`). **FastAPI starts cleanly even if PostgreSQL is unreachable**, reporting `"database": "unavailable"` plus a sanitized `"database_issue"` code on `GET /api/v1/health` (and HTTP `503 DATABASE_UNAVAILABLE` on DB routes)—so verify `/api/v1/health` returns `"database": "ok"` before testing registration or uploads.
+Use the actual [backend template](backend/.env.example), [production template](backend/.env.production.example) and [frontend template](frontend/.env.example) for defaults and deployment requirements. The DB pool is configured in source as two connections plus one overflow. Keep credentials backend-only. Only explicitly opt in to local Gemini use with your own free-tier key; ordinary tests use deterministic fixtures.
 
-1. **Create your untracked environment files (`never commit .env` and never put credentials in `.env.example`):**
-   ```powershell
-   Copy-Item backend\.env.example backend\.env
-   Copy-Item frontend\.env.example frontend\.env
-   ```
+Initialize a new local database and synthetic demo, then run the backend from `backend/`.
 
-2. **Choose Local PostgreSQL or Neon Serverless PostgreSQL:**
-   - **Option A — Local PostgreSQL 16+ / 18:**
-     Verify PostgreSQL is accepting connections on `127.0.0.1:5432`, create the `invoiceflow` database if missing, and set `DATABASE_URL` in `backend/.env`:
-     ```powershell
-     pg_isready -h 127.0.0.1 -p 5432
-     psql -h 127.0.0.1 -p 5432 -U postgres -c "CREATE DATABASE invoiceflow;"
-     ```
-     ```env
-     DATABASE_URL=postgresql+psycopg://postgres:YOUR_URL_ENCODED_PASSWORD@localhost:5432/invoiceflow
-     ```
-   - **Option B — Neon Serverless PostgreSQL:**
-     Paste your Neon connection string into `backend/.env` (`DATABASE_URL=postgresql://...` or `postgresql+psycopg://...` — `Settings` automatically normalizes `postgres://` and `postgresql://` to `postgresql+psycopg://`).
-
-3. **Configure secrets & special-character encoding in `backend/.env`:**
-   - Replace `AUTH_SECRET` with a random 64-character hex string (for example: `python -c "import secrets; print(secrets.token_hex(32))"`).
-   - **Important — Percent-encode special characters in database passwords:** If your PostgreSQL password contains URL-reserved characters, encode them before pasting into `DATABASE_URL`:
-     `@` → `%40`, `:` → `%3A`, `/` → `%2F`, `?` → `%3F`, `#` → `%23`, `%` → `%25`, `+` → `%2B`, `&` → `%26`.
-   - Leave `DIRECT_DATABASE_URL` empty locally unless using separate Neon pooled (`DATABASE_URL`) and direct (`DIRECT_DATABASE_URL`) URLs for migrations.
-
-### 2. Backend Setup, Migration & Run (`backend/`)
 ```powershell
 cd backend
-py -V:Astral/CPython3.12.13 -m venv .venv   # On macOS/Linux: python3.12 -m venv .venv
-.\.venv\Scripts\pip.exe install -r requirements-dev.txt
-.\.venv\Scripts\ruff.exe check .
-.\.venv\Scripts\alembic.exe upgrade head
-.\.venv\Scripts\python.exe -m app.demo.seed
-.\.venv\Scripts\pytest.exe
-.\.venv\Scripts\uvicorn.exe app.main:app --reload --port 8000
+.venv/Scripts/alembic.exe upgrade head
+.venv/Scripts/python.exe -m app.demo.seed
+.venv/Scripts/uvicorn.exe app.main:app --reload --port 8000
 ```
-API docs & health diagnostics:
-- Health check: `http://localhost:8000/api/v1/health` (verify `"database": "ok"` and `"demo_seeded": true`; any `"database_issue"` such as `"authentication_failed"` or `"database_not_found"` indicates a local PostgreSQL setup mismatch without leaking credentials)
-- Swagger UI: `http://localhost:8000/docs`
 
-### 3. Frontend Setup & Run (`frontend/`)
+Run the frontend from a separate terminal.
+
 ```powershell
 cd frontend
-npm install
-npx tsc --noEmit
-npm test
-npm run build
+npm ci
 npm run dev
 ```
-Frontend dev server: `http://localhost:5173` (verifies live communication with `GET /api/v1/health`).
+
+Do not reset or seed an existing production database. Explicit production migration and direct-versus-pooled connection instructions are in the [deployment guide](docs/DEPLOYMENT.md).
+
+## Testing
+
+From `backend/`, use `.venv/Scripts/ruff.exe check .` and `.venv/Scripts/pytest.exe`. For PostgreSQL coverage, set an isolated `TEST_DATABASE_URL` ending in `_e2e` and use the documented integration runner.
+
+```powershell
+# From backend/, after setting the dedicated test database URL
+.venv/Scripts/python.exe scripts/integration.py prepare
+.venv/Scripts/python.exe scripts/integration.py test
+
+# From frontend/
+npm test
+npm run typecheck
+npm run lint
+npm run build
+npm run test:e2e
+```
+
+Browser tests require the local deterministic API and production preview running. Follow [TESTING.md](docs/TESTING.md) for the exact environment and server commands. Live Gemini tests remain explicitly opt-in and were not rerun for release closure. Release-closure verification passed 153 backend tests with one intentional live-provider skip, 140 frontend tests and eight browser groups. TypeScript, ESLint, Ruff and the production build passed. Exact commands and evidence are in the [final report](docs/FINAL-RELEASE-REPORT.md).
+
+## Deployment and release
+
+The hosted application uses free provider subdomains, provider-managed HTTPS, Cloudflare Pages plus Functions, a Render Free API and Neon PostgreSQL. The approved deployed application is `bfe43db4c94c4984b3a6cd29d1f300caef173ed5` on `release/portfolio-v1-verified`. The original rollback ref remains separate. See the [operations runbook](docs/OPERATIONS-RUNBOOK.md) for configuration, incidents and rollback.
+
+Version `v1.0.0` is prepared for owner approval. Commit, tag and GitHub release publication are pending separate authorization. Documentation closure does not redeploy the application.
+
+## Known limits
+
+Public live AI extraction is off. Original documents are not retained, password recovery email is unavailable, and Render/Neon may sleep. Counters are process-local, free-tier capacity is limited, and backup restoration has not been independently rehearsed. The accepted pytest development-tool advisory remains mitigated and unresolved. The portfolio makes no commercial uptime, compliance, accuracy or business-savings claim. See [performance evidence](docs/PERFORMANCE-REPORT.md), [production UAT](docs/PRODUCTION-UAT-REPORT.md) and [release notes](CHANGELOG.md).

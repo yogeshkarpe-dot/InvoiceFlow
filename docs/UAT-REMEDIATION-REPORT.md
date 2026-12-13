@@ -111,3 +111,58 @@ Fresh installed-environment Python audit completed with only the existing pytest
 5. Confirm the resulting production deployment explicitly serves invoiceflow-b6x.pages.dev and displays the full bfe43db SHA. A preview URL alone is insufficient. Supply nonsecret Render and Pages deployment confirmations, then resume the already authorized authentication, samples, local references, delayed-read and two-invoice private workflow checks. Full production UAT is pending and no result is claimed for these new deployed features yet.
 
 **GO for manual deployment of the exact CI-verified candidate within existing Free services. NO-GO for Step 10.6 until matched production deployments and production UAT pass.** No Gemini request, production write, reset, reseed or paid resource. Report/checklist/handover/task updates are uncommitted evidence and are distinct from the CI-verified revision.
+
+
+## Step 10.5B completed production reverification
+
+**GO for separately authorized Step 10.6 within the accepted synthetic portfolio scope. Step 10.6 has not started.** Verification date 2026-12-12. Approved release bfe43db4c94c4984b3a6cd29d1f300caef173ed5 on release/portfolio-v1-verified. Required GitHub jobs all passed in https://github.com/yogeshkarpe-dot/InvoiceFlow/actions/runs/48950626894. No application code changes, migrations, reseed, live Gemini calls or paid resources in this production test.
+
+### Deployment evidence
+
+Remote release/portfolio-v1-verified points exactly to the approved SHA. Original rollback release/portfolio-v1 remains 927bdce62e042ad35e3340ad65de2d4f66445886. Owner confirms successful Render and Pages deployments of bfe43db. Direct access to provider dashboards/logs remains unavailable, so the exact deployed Render SHA is owner-attested. HTTP independently confirms the new health contract and deployed frontend behavior.
+
+Production https://invoiceflow-b6x.pages.dev and deployment-specific https://cac5f46e.invoiceflow-b6x.pages.dev both serve /assets/index-DFCJMlkG.js, with identical SHA-256 28836ef1232f0c183faeb6350b915f9880475f8d2d1c7aaf4939423c841a7323. This independently verifies production promotion of the supplied deployment bundle. Direct Render HTTPS health returned 200, database ok, demo_seeded true, gemini_configured false, live_extraction_enabled false. The same-origin health and all tested proxy requests worked.
+
+### Production acceptance results
+
+| Scenario | Actual result | Status |
+|---|---|---|
+| Capability-aware upload | Authenticated dialog explains intentional hosted portfolio disablement and offers synthetic sample access; no Run Live Extraction action. Captured disabled-desktop.png. | PASS |
+| Synthetic sample workflow | Clean public sample opened PDF with 1540.00 total; invalid total blocked approval; correction allowed sandbox approval, audit and CSV. Separate browser context could not open the sandbox invoice. Shared list response unchanged. | PASS |
+| Local visual reference | Authorized private invoice displayed privacy card. Attached bundled northstar_clean.pdf in browser memory and rendered PDF canvas. No upload request or stored original. Captured private-reference.png. | PASS |
+| Cold-start recovery | Existing genuine idle wake evidence remains 42.922 seconds. In a controlled production-browser run, held the dashboard GET for 42.922 seconds then released it. Wake notice displayed and charts recovered automatically after 43.512 seconds, within the new 60-second bound. One held read, no keep-alive and no write replay. | PASS |
+| Authentication | Existing synthetic user login 200, page reload restored Private Workspace, refresh 200. Logout-all 200 and final service cleanup revoked sessions. No credentials in report or screenshots. | PASS |
+| Private persistence | Inserted exactly two labelled synthetic invoices through existing service-layer persistence, using deterministic data and model synthetic-no-gemini. Both had two lines and one shared new synthetic vendor. No public ledger import or provider execution. | PASS |
+| Editing and validation | First invoice edited to 999.00; validation failed and approval returned 409. Corrected to 1540.00, revalidated successfully. | PASS |
+| Duplicate guard and approval | Similar synthetic pair triggered 409 DUPLICATE_OVERRIDE_REQUIRED. Explicit supported duplicate confirmation recorded the synthetic verification reason, then first invoice approved. This was a review decision through existing security/business rules. | PASS |
+| Rejection | Second invoice revalidated and rejected with an explicit synthetic UAT reason. Both terminal invoices rejected subsequent PATCH with 409. | PASS |
+| Audit and CSV | API audit history includes extracted, updated, validated, duplicate and terminal decision events as applicable. Authenticated CSV contained both labelled invoices. | PASS |
+| Isolation | Anonymous private detail 401; demo detail for private ID 404; direct Render request with Bearer but no proxy secret 403. Existing workspace query service against real Neon data returned 404 for both invoices under a foreign UUID. No second user was created and no other account was modified. | PASS |
+| Browser behavior | Chrome 159.0.8154.58 at 1440 x 900. No uncaught authenticated page errors. Natural public telemetry recorded zero page exceptions, console errors or unexpected HTTP failures. Keyboard focus and sample modal focus return passed. | PASS |
+
+The two similar fixtures initially produced the expected duplicate-review conflict. The first run stopped safely and revoked sessions. Reverification reused the same invoice IDs, made no extra invoices or vendors, and completed through explicit duplicate confirmation. Audit history includes both verification attempts.
+
+### Retained authorized records
+
+| Number | ID | Final state | Total | Lines |
+|---|---|---|---|---|
+| IFLOW-UAT-BFE43DB-01 | 052f2917-8c26-4904-8b1e-7ce3f2ccf54b | approved | USD 1540.00 | 2 |
+| IFLOW-UAT-BFE43DB-02 | 3d58c1b5-5e04-41d8-a575-c929885af34b | rejected | USD 1540.00 | 2 |
+
+Both are is_demo=false and belong only to the existing Synthetic Deployment Verification workspace. One associated Synthetic Portfolio UAT Vendor was created. Provider metadata and audit descriptions explicitly identify synthetic maintenance with no Gemini. Original document bytes were not retained. Normal authentication reset/revocation history remains append-only as required. No new user was created.
+
+### Integrity and security evidence
+
+Read-only SQL confirms migration head 0003_user_auth_workspaces and client-to-Neon-pooler TLS. Public baseline remains 6 vendors, 8 invoices, 14 line items and 22 demo audit events. SHA-256 fingerprints of all public vendor/invoice/line/audit rows matched before and after testing. Aggregate totals are 7 vendors, 10 invoices and 18 line items. There are exactly 2 private invoices, 1 user, 0 stored originals, 0 active refresh sessions and 0 unused reset tokens. At the post-workflow count there were 38 private audit events including existing authentication history. Financial totals remain decimal 1540.00 and every retained invoice has the authorized owner.
+
+A scan fetched 35 deployed HTML/JS/CSS responses, including discovered review/PDF worker chunks, with zero fetch failures and zero configured-secret matches. This is a bounded known-secret scan, not a proof against every possible secret. No raw token, password, cookie or connection string appears in evidence. Production and development env files remain ignored and untracked; development env fingerprint is unchanged. Current installed Python audit remains the accepted unresolved pytest 8.4.2 advisory with private CI basetemp mitigation. No dependency changes occurred.
+
+### Evidence and limitations
+
+Sanitized screenshots are docs/qa/step10.5b/disabled-desktop.png, private-reference.png and controlled-loading.png. Raw status-only diagnostic JSON and maintenance runners remain ignored under .integration. Maintenance used the explicit production env, verified intended Neon target and reused existing service persistence/password-reset/session cleanup. Browser tests used existing authenticated endpoints. No insecure test route was added. After testing, private sessions were revoked even when a browser attempt failed.
+
+The deployment revision on Render, Free/Singapore/Python/startup settings remain owner-confirmed, with independent HTTP capability/database evidence. Full direct Figma canvas comparison remains unavailable; prior design-reference and seven-viewport coverage remains documented. Natural token lifetime was not waited out again; restoration, refresh and session revocation were exercised. Cross-workspace authenticated HTTP with a second real account was intentionally outside the authorized one-account scope; production service queries and HTTP public/private barriers provide the isolation evidence above.
+
+Accepted portfolio restrictions remain live extraction disabled, synthetic/non-confidential usage only, no durable originals, unavailable password recovery, free-tier capacity and cold starts, and the mitigated pytest advisory. No new commercial capability is claimed.
+
+All outstanding remediation and authorized two-invoice gates above passed. **GO for Step 10.6 only when the owner separately authorizes that milestone.** Documentation and screenshots from this verification remain uncommitted; they are distinct from the CI-verified application revision.

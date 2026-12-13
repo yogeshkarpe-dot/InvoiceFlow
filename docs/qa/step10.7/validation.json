@@ -1,0 +1,21 @@
+{
+  "backend_passed": 153,
+  "intentional_live_skip": 1,
+  "frontend_passed": 140,
+  "browser_groups_passed": 8,
+  "typecheck": "PASS",
+  "eslint": "PASS",
+  "ruff": "PASS",
+  "production_build": "PASS",
+  "changed_line_whitespace": "PASS",
+  "new_document_whitespace": "PASS",
+  "local_destinations_checked": 303,
+  "broken_local_destinations": [],
+  "known_configured_secret_matches": 0,
+  "actual_env_files_tracked": false,
+  "proposed_release_files": 26,
+  "application_config_diff": "empty",
+  "approved_ancestor": true,
+  "heading_anchors": "sampled new release links only",
+  "external_links": "not exhaustively checked"
+}
