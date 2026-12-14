@@ -1,5 +1,12 @@
 # Deployment preparation and runbook — InvoiceFlow AI
 
+## Current deployment overlay — 2026-12-14
+
+Implementation and production acceptance are complete at **ae46dd0cae9e90020e840f5922b3636f01933bfd**, branch **release/portfolio-v1-ux**. Frontend https://invoiceflow-b6x.pages.dev; backend https://invoiceflow-api-k49h.onrender.com. Current operational instructions are in [the runbook](OPERATIONS-RUNBOOK.md) and [production acceptance](PRODUCT-PRODUCTION-ACCEPTANCE-REPORT.md).
+
+The sections below retain initial setup history. `main`, placeholder provider domains and instructions to create/migrate/seed resources describe that preparation stage, not the existing production configuration. **Do not re-provision, migrate, seed or redeploy as part of documentation closure.** `render.yaml` remains a preparation template with branch main; it is not evidence of the current connected release branch. Keep manual deployment, current origins/secrets, live extraction off and existing database unchanged. Final integration into main will require matching CI but no automatic production promotion. Provider limits below are dated documentation checks, not newly inspected account quotas.
+
+
 Updated 2026-12-11 for **Step 10.1 only**. No cloud resources created, application deployed, commit made or push performed. These instructions are for the separately authorized Step 10.2. Read [checklist](DEPLOYMENT-CHECKLIST.md), [preparation report](DEPLOYMENT-PREPARATION-REPORT.md) and [Step 9 assessment](RELEASE-READINESS-REPORT.md) first.
 
 The supported initial release is a **synthetic portfolio demo with live extraction disabled**. It does not promise durable original-document storage, confidential processing or working recovery email. Do not invite users to rely on private accounts until recovery delivery is resolved or the limitation is explicitly accepted and disclosed.

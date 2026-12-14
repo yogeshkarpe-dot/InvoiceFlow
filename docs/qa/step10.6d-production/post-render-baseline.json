@@ -1,0 +1,169 @@
+{
+  "observed_at_utc": "2026-12-13T19:01:49.179973+00:00",
+  "authorized_candidate": "ae46dd0cae9e90020e840f5922b3636f01933bfd",
+  "phase": "POST-RENDER owner-confirmed candidate deploy; Pages unchanged",
+  "dashboard_access": "Unavailable native pipe; no authenticated provider tool",
+  "http": {
+    "frontend": {
+      "status": 200,
+      "https": true,
+      "cache_control": "public, max-age=0, must-revalidate",
+      "nosniff": "nosniff",
+      "entry_sha256": "13ccf2d137f64cd92343b9c4833bb6051a6959ad02cb1e62d990f27d37c8fd69",
+      "entry_assets": [
+        "/assets/index-DFCJMlkG.js",
+        "/assets/rolldown-runtime-BLXQ4ufn.js",
+        "/assets/react-vendor-Chmak6LL.js",
+        "/assets/utils-C-P_nyly.js",
+        "/assets/button-DVReftI9.js",
+        "/assets/dist-B6CugeaK.js",
+        "/assets/BrandLogo-BIXcuOfp.js",
+        "/assets/alert-BgZqVhBQ.js",
+        "/assets/skeleton-Ck5knYQN.js",
+        "/assets/index-Dd_DCxng.css"
+      ],
+      "matches_prior_production_entry": true
+    },
+    "backend_health": {
+      "status": 200,
+      "https": true,
+      "cache_control": "no-store",
+      "nosniff": "nosniff",
+      "health": {
+        "status": "ok",
+        "database": "ok",
+        "demo_seeded": true,
+        "gemini_configured": false,
+        "live_extraction_enabled": false,
+        "password_recovery_available": false
+      }
+    },
+    "proxy_health": {
+      "status": 200,
+      "https": true,
+      "cache_control": "private, no-store",
+      "nosniff": "nosniff",
+      "health": {
+        "status": "ok",
+        "database": "ok",
+        "demo_seeded": true,
+        "gemini_configured": false,
+        "live_extraction_enabled": false,
+        "password_recovery_available": false
+      }
+    },
+    "demo_summary": {
+      "status": 200,
+      "https": true,
+      "cache_control": "private, no-store",
+      "nosniff": "nosniff",
+      "kpis": {
+        "total_invoices": 8,
+        "needs_review_count": 3,
+        "needs_review_amount": "3290.00",
+        "approved_count": 4,
+        "approved_spend_amount": "14690.00",
+        "rejected_count": 1,
+        "failed_count": 0,
+        "flagged_issues_count": 2,
+        "avg_ai_confidence": "0.942"
+      }
+    },
+    "demo_list": {
+      "status": 200,
+      "https": true,
+      "cache_control": "private, no-store",
+      "nosniff": "nosniff",
+      "returned_invoices": 8,
+      "pagination": {
+        "page": 1,
+        "page_size": 100,
+        "total_items": 8,
+        "total_pages": 1
+      }
+    },
+    "direct_missing_proxy": {
+      "status": 403,
+      "https": true,
+      "cache_control": "no-store",
+      "nosniff": "nosniff",
+      "error_code": "PROXY_AUTH_REQUIRED"
+    },
+    "direct_invalid_proxy": {
+      "status": 403,
+      "https": true,
+      "cache_control": "no-store",
+      "nosniff": "nosniff",
+      "error_code": "PROXY_AUTH_REQUIRED"
+    },
+    "private_unauthenticated": {
+      "status": 401,
+      "https": true,
+      "cache_control": "private, no-store",
+      "nosniff": "nosniff",
+      "error_code": "AUTH_REQUIRED"
+    },
+    "candidate_preview_health": {
+      "status": 502,
+      "https": true,
+      "cache_control": "no-store",
+      "nosniff": "nosniff",
+      "health": {},
+      "error_code": "PROXY_MISCONFIGURED"
+    }
+  },
+  "local_production_configuration": {
+    "validation": "PASS",
+    "live_disabled": true,
+    "exact_frontend_origin": true,
+    "source_pool": "2 + 1, unchanged; no pool environment variable"
+  },
+  "database": {
+    "transaction_read_only": "on",
+    "head": "0003_user_auth_workspaces",
+    "tls": true,
+    "counts": {
+      "vendors": 6,
+      "invoices": 8,
+      "line_items": 14,
+      "demo_audits": 22,
+      "private_invoices": 2,
+      "originals": 0,
+      "active_sessions": 0
+    },
+    "private_verification_records": [
+      {
+        "id": "052f2917-8c26-4904-8b1e-7ce3f2ccf54b",
+        "invoice_number": "IFLOW-UAT-BFE43DB-01",
+        "status": "approved",
+        "total_amount": "1540.00"
+      },
+      {
+        "id": "3d58c1b5-5e04-41d8-a575-c929885af34b",
+        "invoice_number": "IFLOW-UAT-BFE43DB-02",
+        "status": "rejected",
+        "total_amount": "1540.00"
+      }
+    ],
+    "private_matches_prior_approved_records": true,
+    "fingerprints": {
+      "public_vendors": "a0a2237b9f3e7c6c94ca57d21f339431301acf803141ddbbc93fc525691cd95e",
+      "public_invoices": "f3cbad3e077f7240af9224fdfebbf998464d9b0b1792e30dfaecc499d555fefc",
+      "public_audit_events": "02f32323bb330c4a106ee5d5d907101210735b493e4092caa2c9c1194e22d0ef",
+      "public_line_items": "01f7fc1a7617007878ed8fc04f404c0a00537fc933f488560d20577eb36af262",
+      "private_vendors": "2985057cf1c7caf339ddfaeda89db6c268d2e56ab55fc0dcbb668316f1e3958b",
+      "private_invoices": "6515d12dcdc57b9c7235481d365f82a58faf61068b192294198481cfe43db187",
+      "private_audit_events": "0d62cf7c0eee17a89a3c81375649e00b46a689cb98eee22aeaffa37a492ee642",
+      "private_line_items": "7ecb52bbd0452119878c3e9853ba2aaa3acefda57bff75e28045f18257fc7ff0"
+    },
+    "public_matches_prior_fingerprints": {
+      "vendors": true,
+      "invoices": true,
+      "audit_events": true
+    },
+    "invoice_ownership_violations": 0
+  },
+  "development_env_matches_prior_bytes": true,
+  "tracked_real_environment_files": [],
+  "migration_model_diff_from_immediate_rollback": []
+}

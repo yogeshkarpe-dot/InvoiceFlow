@@ -1,0 +1,236 @@
+{
+  "observed_at_utc": "2026-12-14T06:01:09.873550+00:00",
+  "application_sha": "ae46dd0cae9e90020e840f5922b3636f01933bfd",
+  "reviewed_markdown_files": 27,
+  "relative_links_checked": 458,
+  "broken_paths": [],
+  "unresolved_anchors": [],
+  "image_references_validated": [
+    {
+      "path": "docs/qa/step10.6b/dashboard.png",
+      "width": 1440,
+      "height": 1531,
+      "bytes": 262659
+    },
+    {
+      "path": "docs/qa/step10.6b/demo-sample-selection.png",
+      "width": 1440,
+      "height": 1531,
+      "bytes": 264733
+    },
+    {
+      "path": "docs/qa/step10.6b/login.png",
+      "width": 1440,
+      "height": 900,
+      "bytes": 64992
+    },
+    {
+      "path": "docs/qa/step10.6b/mobile-review.png",
+      "width": 390,
+      "height": 3715,
+      "bytes": 212252
+    },
+    {
+      "path": "docs/qa/step10.6c/cold-start-43s-loading.png",
+      "width": 1440,
+      "height": 900,
+      "bytes": 72673
+    },
+    {
+      "path": "docs/qa/step10.6c/cold-start-43s-recovered.png",
+      "width": 1440,
+      "height": 900,
+      "bytes": 136114
+    },
+    {
+      "path": "docs/qa/step10.6c/dashboard.png",
+      "width": 1440,
+      "height": 1531,
+      "bytes": 257218
+    },
+    {
+      "path": "docs/qa/step10.6c/demo-sample-selection.png",
+      "width": 1440,
+      "height": 1531,
+      "bytes": 258458
+    },
+    {
+      "path": "docs/qa/step10.6c/financial-discrepancy.png",
+      "width": 1440,
+      "height": 2216,
+      "bytes": 239854
+    },
+    {
+      "path": "docs/qa/step10.6c/kpi-360-after.png",
+      "width": 360,
+      "height": 3394,
+      "bytes": 219512
+    },
+    {
+      "path": "docs/qa/step10.6c/kpi-360-before.png",
+      "width": 360,
+      "height": 3416,
+      "bytes": 220396
+    },
+    {
+      "path": "docs/qa/step10.6c/login.png",
+      "width": 1440,
+      "height": 900,
+      "bytes": 53375
+    },
+    {
+      "path": "docs/qa/step10.6c/mobile-review.png",
+      "width": 390,
+      "height": 3393,
+      "bytes": 183503
+    },
+    {
+      "path": "docs/qa/step10.6c/review-fields.png",
+      "width": 1440,
+      "height": 2137,
+      "bytes": 211527
+    },
+    {
+      "path": "docs/qa/step10.6c/workspace-switch-cancel.png",
+      "width": 390,
+      "height": 844,
+      "bytes": 38735
+    },
+    {
+      "path": "docs/qa/step10.6c/workspace-switch-confirm.png",
+      "width": 390,
+      "height": 844,
+      "bytes": 16248
+    },
+    {
+      "path": "docs/qa/step10.6c/workspace-unsaved-confirmation.png",
+      "width": 390,
+      "height": 844,
+      "bytes": 75120
+    },
+    {
+      "path": "docs/qa/step10.6d-production/authenticated-disabled-extraction.png",
+      "width": 1440,
+      "height": 900,
+      "bytes": 157475
+    },
+    {
+      "path": "docs/qa/step10.6d-production/authenticated-private-invoice.png",
+      "width": 1440,
+      "height": 900,
+      "bytes": 173417
+    },
+    {
+      "path": "docs/qa/step10.6d-production/old-frontend-new-backend.png",
+      "width": 1440,
+      "height": 1509,
+      "bytes": 267118
+    },
+    {
+      "path": "docs/qa/step10.6d-production/production-dashboard.png",
+      "width": 1440,
+      "height": 900,
+      "bytes": 136114
+    },
+    {
+      "path": "docs/qa/step10.6d-production/production-financial-validation.png",
+      "width": 1440,
+      "height": 900,
+      "bytes": 151386
+    },
+    {
+      "path": "docs/qa/step10.6d-production/production-flagged-invoices.png",
+      "width": 1440,
+      "height": 900,
+      "bytes": 138086
+    },
+    {
+      "path": "docs/qa/step10.6d-production/production-mobile-review.png",
+      "width": 390,
+      "height": 844,
+      "bytes": 48673
+    }
+  ],
+  "mermaid_diagrams": [
+    {
+      "source": "README.md",
+      "type": "flowchart LR",
+      "structural_check": "PASS"
+    },
+    {
+      "source": "README.md",
+      "type": "flowchart LR",
+      "structural_check": "PASS"
+    },
+    {
+      "source": "docs/ARCHITECTURE.md",
+      "type": "flowchart LR",
+      "structural_check": "PASS"
+    },
+    {
+      "source": "docs/ARCHITECTURE.md",
+      "type": "sequenceDiagram",
+      "structural_check": "PASS"
+    },
+    {
+      "source": "docs/DATABASE_DESIGN.md",
+      "type": "erDiagram",
+      "structural_check": "PASS"
+    },
+    {
+      "source": "docs/TASKS.md",
+      "type": "flowchart TD",
+      "structural_check": "PASS"
+    }
+  ],
+  "mermaid_limitation": "Structural balance/type inspection only; Mermaid renderer/parser not installed. No rendering or comprehensive syntax guarantee claimed. No dependencies added.",
+  "known_secret_scan": {
+    "proposed_files_scanned": 45,
+    "matches": [],
+    "tracked_real_environment_files": [],
+    "scope": "Private comparison with known local/production configuration and database password values plus bounded key/private-key signatures; not every unknown secret format or image OCR."
+  },
+  "application_and_deployment_content_equal_to_approved": true,
+  "index_empty": true,
+  "owner_status_only_paths_excluded": 33,
+  "excluded_intermediate": "docs/qa/step10.6c/baseline.json",
+  "inventory_count": 45,
+  "inventory_categories": {
+    "Final documentation and current technical references": 18,
+    "Preserved production acceptance evidence": 23,
+    "Step 10.7A review evidence and exact inventory": 4
+  },
+  "commands": [
+    "backend/.venv/Scripts/python .integration/release107a-review.py",
+    "backend/.venv/Scripts/python .integration/release107a-closeout.py",
+    "backend/.venv/Scripts/python .integration/release107a-verify.py",
+    "git diff --check",
+    "git diff --cached --name-only",
+    "git diff --name-only HEAD -- backend frontend render.yaml .github .nvmrc AGENTS.md samples"
+  ],
+  "result": "PASS",
+  "inventory_total_working_tree_bytes": 1637645,
+  "largest_files": [
+    {
+      "path": "docs/qa/step10.6d-production/old-frontend-new-backend.png",
+      "bytes": 267118
+    },
+    {
+      "path": "docs/qa/step10.6d-production/authenticated-private-invoice.png",
+      "bytes": 173417
+    },
+    {
+      "path": "docs/qa/step10.6d-production/authenticated-disabled-extraction.png",
+      "bytes": 157475
+    },
+    {
+      "path": "docs/qa/step10.6d-production/production-financial-validation.png",
+      "bytes": 151386
+    },
+    {
+      "path": "docs/qa/step10.6d-production/production-flagged-invoices.png",
+      "bytes": 138086
+    }
+  ],
+  "git_whitespace": "PASS"
+}

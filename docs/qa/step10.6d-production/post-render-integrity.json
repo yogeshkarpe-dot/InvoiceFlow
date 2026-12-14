@@ -1,0 +1,29 @@
+{
+  "observed_at_utc": "2026-12-13T19:06:33.414054+00:00",
+  "scope": "Read-only SQL after backend HTTP/CSRF probes and anonymous browser compatibility checks",
+  "financial_fingerprints_match_predeployment": true,
+  "fingerprints": {
+    "public_vendors": "a0a2237b9f3e7c6c94ca57d21f339431301acf803141ddbbc93fc525691cd95e",
+    "public_invoices": "f3cbad3e077f7240af9224fdfebbf998464d9b0b1792e30dfaecc499d555fefc",
+    "public_audit_events": "02f32323bb330c4a106ee5d5d907101210735b493e4092caa2c9c1194e22d0ef",
+    "public_line_items": "01f7fc1a7617007878ed8fc04f404c0a00537fc933f488560d20577eb36af262",
+    "private_vendors": "2985057cf1c7caf339ddfaeda89db6c268d2e56ab55fc0dcbb668316f1e3958b",
+    "private_invoices": "6515d12dcdc57b9c7235481d365f82a58faf61068b192294198481cfe43db187",
+    "private_audit_events": "0d62cf7c0eee17a89a3c81375649e00b46a689cb98eee22aeaffa37a492ee642",
+    "private_line_items": "7ecb52bbd0452119878c3e9853ba2aaa3acefda57bff75e28045f18257fc7ff0"
+  },
+  "counts": {
+    "vendors": 6,
+    "invoices": 8,
+    "line_items": 14,
+    "demo_audits": 22,
+    "private_invoices": 2,
+    "originals": 0,
+    "active_sessions": 0
+  },
+  "head": "0003_user_auth_workspaces",
+  "result": "PASS",
+  "gemini_requests_by_verification": 0,
+  "test_sessions_created": 0,
+  "financial_writes_by_verification": 0
+}

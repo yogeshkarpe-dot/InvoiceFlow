@@ -1,5 +1,54 @@
 # Step10.4C final production verification ? 2026-12-11
 
+## Step 10.6D.3 authenticated acceptance completed — 2026-12-14
+
+**PASS; GO for Step 10.7 within accepted portfolio limitations, pending owner direction.** The previous unavailable-credentials hold is superseded. Explicitly authorized reset of the uniquely identified existing synthetic account enabled successful login/refresh/cookie/CSRF/private read/logout/revocation checks. Final scoped cleanup: zero unrevoked verification sessions and zero unused reset tokens. All eight financial fingerprints, both retained invoices, public counts 6/8/14/22 and migration head 0003_user_auth_workspaces remain unchanged. No other account, financial records, deployment settings or application code changed. No live Gemini calls, merge, commit, push or tag. Account-only password/session/reset/audit changes are separately documented. See [final authenticated acceptance and evidence](PRODUCT-PRODUCTION-ACCEPTANCE-REPORT.md). Deployed application remains ae46dd0cae9e90020e840f5922b3636f01933bfd; these documentation updates remain uncommitted. Existing deployment evidence provenance and accepted limitations still apply. Step 10.7 has not begun.
+
+Earlier checkpoint entries below are historical and do not override this closeout.
+
+## Current production acceptance — deployed candidate; authenticated gate BLOCKED
+
+2026-12-14: Both services are owner-reported deployed at **ae46dd0cae9e90020e840f5922b3636f01933bfd**. Pages production identity is independently corroborated by its exact-head GitHub check, deployment `https://8caba07e.invoiceflow-b6x.pages.dev`, and byte-equal production/deployment HTML plus 12 entry assets. Production now serves index-COmJK84m.js; same-origin health reaches the updated live-off backend. Render exact SHA/Live/runtime/infrastructure settings remain **owner-confirmed**, not independently dashboard-inspected.
+
+Independent production evidence passes: 14 public browser groups (samples, correction/validation, local approval/rejection, audit/CSV, reset, second-visitor isolation, capability messaging, keyboard/focus, error recovery); seven viewport checks over three data routes (21 route/size combinations); nine-route console sweep with no events; 40 deployed JS/CSS/worker resources scanned with no known-secret/pattern matches; HTTPS/security/negative-auth/CSRF checks; eight public/private financial fingerprints unchanged against pre-deployment. Demo counts 6/8/14/22, private invoices two unchanged, originals zero, active sessions zero, migration head0003 unchanged. No persistent mutation endpoint was called by demo browser workflows.
+
+**Required positive authentication, refresh/session/cookie lifecycle, logout/revocation and private workspace acceptance remain BLOCKED.** The owner explicitly confirms existing credentials are unavailable; no account creation or password reset is authorized. No credentials were requested in chat, no account/reset was created, no session opened and no private invoice modified. Prior local/CI/historical auth evidence is retained but is not relabeled as fresh candidate production acceptance.
+
+See [production acceptance report](PRODUCT-PRODUCTION-ACCEPTANCE-REPORT.md) and [final evidence summary](qa/step10.6d-production/final-acceptance-summary.json). **NO-GO for Step 10.7/final closure; Step 10.6D.3 is partially complete due to the required evidence gap.** No demonstrated availability/security/data defect justifies rollback. One Low residual demo-toast wording observation is documented for future polish, not a redesign or security blocker.
+
+Candidate CI remains three required jobs SUCCESS in run49148136234; PR#1 remains open/unmerged. Main and both rollback refs remain unchanged (bfe43db immediate;927bdce original). No app/config source change, commit, push, merge, tag, secret change, infrastructure purchase, financial record write or live Gemini request occurred. All reporting updates are uncommitted and outside the deployed/CI-verified application. Do not reset credentials, create accounts, waive blocked tests or start final closure without a separately authorized resolution of the gate. Historical checkpoints below retain their context.
+
+
+## Current checkpoint — Render verified; GO for manual Pages production deployment
+
+2026-12-14: Owner confirms existing Render service Live on `release/portfolio-v1-ux`, full SHA **ae46dd0cae9e90020e840f5922b3636f01933bfd**, with production settings/infrastructure unchanged. This is **owner-confirmed deployment identity**, not an independently read dashboard/runtime SHA. HTTPS health, new capability behavior, financial filters, security denials and database integrity are independently verified.
+
+**Backend gate PASS. GO for the already-authorized manual Cloudflare Pages production deployment of the same exact SHA. NO-GO for Step 10.7/final closure; candidate frontend deployment and final production acceptance are pending.** Do not merge PR #1 or advance either rollback branch.
+
+Independent checks: health and same-origin API 200/database ok; live extraction false; new password recovery availability false; flagged destination exactly two matching KPI and including possible duplicate; pagination/date/currency/Decimal totals consistent. Direct missing/invalid proxy 403; private unauthenticated/invalid-token requests 401/private-no-store; foreign-origin and wrong-CSRF refresh requests 403 before session rotation. No valid credentials or real sessions used. Browser read-only compatibility passes dashboard/list/review/PDF/activity/auth-entry routes at desktop/tablet/mobile, with no unexpected page/network errors or mutation requests. Existing production frontend assets remain unchanged; old copy/UX is not misrepresented as candidate product acceptance.
+
+Read-only post-test SQL verifies all eight public/private financial fingerprints equal the pre-deployment baseline, head 0003_user_auth_workspaces unchanged, public 6/8/14/22, private invoices 2 unchanged, originals 0 and active sessions 0. No migration, seed, financial write, account creation/reset, Gemini call or provider-setting change was executed. Positive authenticated lifecycle awaits securely available existing-account credentials/session; do not reset or create accounts without separate authorization.
+
+See [production acceptance report](PRODUCT-PRODUCTION-ACCEPTANCE-REPORT.md) for precise Pages production instructions and evidence links. Current preview still fails closed; do not promote/retry the unconfigured preview as a substitute for a fresh Production Git build. Preserve Production BACKEND_ORIGIN/encrypted PROXY_SHARED_SECRET and existing build settings. Return the actual production deployment URL/full SHA/build-success evidence for same-origin, browser and post-deployment integrity verification. These reporting changes remain uncommitted, outside the deployed/CI-verified application SHA.
+
+Earlier checkpoints below retain their historical context.
+
+
+## Current deployment checkpoint — Step 10.6D.3 (2026-12-14)
+
+Owner authorized controlled production deployment of **ae46dd0cae9e90020e840f5922b3636f01933bfd**, branch `release/portfolio-v1-ux`, backend first. Fresh exact-head PR/CI checks still pass; PR #1 remains unmerged. **Dashboard control is unavailable, so no deployment was performed. Stop at manual Render action; do not change Cloudflare production yet.**
+
+See [production acceptance report](PRODUCT-PRODUCTION-ACCEPTANCE-REPORT.md) for the exact existing-service Render instructions and all pending acceptance gates. [Pre-deployment baseline](qa/step10.6d-production/pre-deployment-baseline.json): production HTML unchanged; frontend/backend/same-origin health 200; database healthy/live extraction false; direct missing/invalid proxy 403; unauthenticated private 401. Read-only Neon head 0003_user_auth_workspaces, demo 6 vendors / 8 invoices / 14 lines / 22 audits, two private verification records unchanged, originals 0, active sessions 0; prior public fingerprints match. New full public/private financial hashes saved for post-deployment comparison. No production migrations/seeding/writes or Gemini call.
+
+Both browser and native dashboard discovery fail with native pipe unavailable; no authenticated provider connector exists. Render exact runtime/config/Free-Singapore and branch controls retain prior owner-confirmed provenance. Pages preview discrepancy remains: candidate preview exists despite earlier disabled-preview statement; preview API fails closed, production assets are still old. No preview secrets were copied and no preview was promoted.
+
+Manual owner action now: existing Render service only; preserve Free/Singapore/one instance/Python3.12.13/root ./commands/health/origins/secrets/live-off, Auto-Deploy Off; select candidate branch and Manual Deploy → Deploy a specific commit → full ae46dd0 SHA. Return non-secret Live deployment SHA/event/runtime/startup evidence. No Pages action until backend smoke passes. No new account/password reset is authorized; positive production authentication and candidate browser UAT are pending, not represented by old/local tests.
+
+**GO for the already-authorized manual backend deployment; NO-GO for Step 10.7/final closure. Step 10.6D.3 is incomplete.** Rollbacks remain bfe43db4c94c4984b3a6cd29d1f300caef173ed5 (immediate) and 927bdce62e042ad35e3340ad65de2d4f66445886 (original); main remains c188705fbfe641f01b1b455d24589c25a5609409. No commit/push/merge/tag/provider configuration change or paid resource occurred. These documentation/status additions are uncommitted and outside the CI-verified application SHA; previous working changes are preserved.
+
+Historical entries below retain their stated context.
+
+
 **GO for separately authorized Step10.5 within the accepted synthetic portfolio scope. Step10.5 NOT started.** Operational origin/authentication/session/proxy/integrity gates pass. Render host settings are explicitly owner-attested evidence, distinguished below from independently observed HTTP/browser/SQL results. No code/config security change, commit/push, paid resource, migration/reseed or Gemini call. Existing reports preserved.
 
 ## Final pass/fail checklist

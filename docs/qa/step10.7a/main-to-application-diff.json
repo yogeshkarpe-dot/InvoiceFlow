@@ -1,0 +1,477 @@
+{
+  "base": "c188705fbfe641f01b1b455d24589c25a5609409",
+  "candidate": "ae46dd0cae9e90020e840f5922b3636f01933bfd",
+  "file_count": 94,
+  "files": [
+    {
+      "path": "backend/app/api/routes/demo.py",
+      "insertions": "2",
+      "deletions": "0"
+    },
+    {
+      "path": "backend/app/api/routes/health.py",
+      "insertions": "3",
+      "deletions": "0"
+    },
+    {
+      "path": "backend/app/api/routes/invoices.py",
+      "insertions": "6",
+      "deletions": "0"
+    },
+    {
+      "path": "backend/app/schemas/health.py",
+      "insertions": "1",
+      "deletions": "0"
+    },
+    {
+      "path": "backend/app/services/invoice_workflow.py",
+      "insertions": "6",
+      "deletions": "0"
+    },
+    {
+      "path": "backend/tests/test_product_content_pg.py",
+      "insertions": "91",
+      "deletions": "0"
+    },
+    {
+      "path": "frontend/e2e/integration.spec.cjs",
+      "insertions": "21",
+      "deletions": "17"
+    },
+    {
+      "path": "frontend/e2e/release-security.spec.cjs",
+      "insertions": "4",
+      "deletions": "4"
+    },
+    {
+      "path": "frontend/src/App.test.tsx",
+      "insertions": "10",
+      "deletions": "10"
+    },
+    {
+      "path": "frontend/src/components/audit/AuditEventCard.tsx",
+      "insertions": "10",
+      "deletions": "8"
+    },
+    {
+      "path": "frontend/src/components/auth/AccountUserMenu.tsx",
+      "insertions": "1",
+      "deletions": "1"
+    },
+    {
+      "path": "frontend/src/components/auth/SessionExpiredDialog.tsx",
+      "insertions": "2",
+      "deletions": "3"
+    },
+    {
+      "path": "frontend/src/components/dashboard/AttentionQueueCard.tsx",
+      "insertions": "10",
+      "deletions": "5"
+    },
+    {
+      "path": "frontend/src/components/dashboard/DashboardStates.tsx",
+      "insertions": "7",
+      "deletions": "7"
+    },
+    {
+      "path": "frontend/src/components/dashboard/KpiCard.tsx",
+      "insertions": "13",
+      "deletions": "19"
+    },
+    {
+      "path": "frontend/src/components/dashboard/SpendCharts.tsx",
+      "insertions": "2",
+      "deletions": "2"
+    },
+    {
+      "path": "frontend/src/components/feedback/ErrorBoundary.tsx",
+      "insertions": "1",
+      "deletions": "1"
+    },
+    {
+      "path": "frontend/src/components/invoices/DeleteInvoiceDialog.tsx",
+      "insertions": "1",
+      "deletions": "1"
+    },
+    {
+      "path": "frontend/src/components/invoices/ExportCsvDialog.tsx",
+      "insertions": "9",
+      "deletions": "4"
+    },
+    {
+      "path": "frontend/src/components/invoices/InvoiceFiltersBar.tsx",
+      "insertions": "5",
+      "deletions": "1"
+    },
+    {
+      "path": "frontend/src/components/invoices/InvoiceManagementStates.tsx",
+      "insertions": "5",
+      "deletions": "4"
+    },
+    {
+      "path": "frontend/src/components/invoices/InvoiceTable.tsx",
+      "insertions": "1",
+      "deletions": "28"
+    },
+    {
+      "path": "frontend/src/components/layout/AuthLayout.tsx",
+      "insertions": "8",
+      "deletions": "25"
+    },
+    {
+      "path": "frontend/src/components/layout/MobileBottomNav.tsx",
+      "insertions": "2",
+      "deletions": "2"
+    },
+    {
+      "path": "frontend/src/components/layout/MobileNavDrawer.tsx",
+      "insertions": "1",
+      "deletions": "1"
+    },
+    {
+      "path": "frontend/src/components/layout/SidebarNav.tsx",
+      "insertions": "6",
+      "deletions": "11"
+    },
+    {
+      "path": "frontend/src/components/layout/TopContextBar.tsx",
+      "insertions": "5",
+      "deletions": "5"
+    },
+    {
+      "path": "frontend/src/components/layout/WorkspaceShellLayout.test.tsx",
+      "insertions": "15",
+      "deletions": "15"
+    },
+    {
+      "path": "frontend/src/components/layout/navigation-config.ts",
+      "insertions": "9",
+      "deletions": "9"
+    },
+    {
+      "path": "frontend/src/components/review/DuplicateComparisonPanel.tsx",
+      "insertions": "8",
+      "deletions": "8"
+    },
+    {
+      "path": "frontend/src/components/review/ExtractedInfoForm.tsx",
+      "insertions": "14",
+      "deletions": "15"
+    },
+    {
+      "path": "frontend/src/components/review/InvoiceAuditAndJsonTabs.tsx",
+      "insertions": "27",
+      "deletions": "70"
+    },
+    {
+      "path": "frontend/src/components/review/InvoiceDocumentViewer.tsx",
+      "insertions": "8",
+      "deletions": "19"
+    },
+    {
+      "path": "frontend/src/components/review/LedgerInputField.tsx",
+      "insertions": "6",
+      "deletions": "5"
+    },
+    {
+      "path": "frontend/src/components/review/LineItemsEditor.tsx",
+      "insertions": "13",
+      "deletions": "12"
+    },
+    {
+      "path": "frontend/src/components/review/ReviewStepHeader.tsx",
+      "insertions": "2",
+      "deletions": "38"
+    },
+    {
+      "path": "frontend/src/components/review/ValidationIssuesPanel.tsx",
+      "insertions": "16",
+      "deletions": "21"
+    },
+    {
+      "path": "frontend/src/components/review/WorkflowDecisionModals.tsx",
+      "insertions": "6",
+      "deletions": "7"
+    },
+    {
+      "path": "frontend/src/components/settings/ChangePasswordCard.tsx",
+      "insertions": "6",
+      "deletions": "14"
+    },
+    {
+      "path": "frontend/src/components/settings/ProfileDetailsCard.tsx",
+      "insertions": "6",
+      "deletions": "10"
+    },
+    {
+      "path": "frontend/src/components/ui/components.test.tsx",
+      "insertions": "2",
+      "deletions": "2"
+    },
+    {
+      "path": "frontend/src/components/ui/empty-state.tsx",
+      "insertions": "1",
+      "deletions": "1"
+    },
+    {
+      "path": "frontend/src/components/ui/error-state.tsx",
+      "insertions": "1",
+      "deletions": "6"
+    },
+    {
+      "path": "frontend/src/components/ui/segmented-tabs.tsx",
+      "insertions": "28",
+      "deletions": "0"
+    },
+    {
+      "path": "frontend/src/components/ui/status-badge.tsx",
+      "insertions": "6",
+      "deletions": "6"
+    },
+    {
+      "path": "frontend/src/components/upload/DemoSampleFixtureList.tsx",
+      "insertions": "15",
+      "deletions": "20"
+    },
+    {
+      "path": "frontend/src/components/upload/ExtractionProgressPanel.tsx",
+      "insertions": "19",
+      "deletions": "57"
+    },
+    {
+      "path": "frontend/src/components/upload/FileDropzoneCard.tsx",
+      "insertions": "8",
+      "deletions": "15"
+    },
+    {
+      "path": "frontend/src/components/upload/ProcessingAvailability.tsx",
+      "insertions": "9",
+      "deletions": "0"
+    },
+    {
+      "path": "frontend/src/components/upload/UploadSampleModal.test.tsx",
+      "insertions": "39",
+      "deletions": "36"
+    },
+    {
+      "path": "frontend/src/components/upload/UploadSampleModal.tsx",
+      "insertions": "28",
+      "deletions": "24"
+    },
+    {
+      "path": "frontend/src/contexts/AuthContext.test.tsx",
+      "insertions": "1",
+      "deletions": "1"
+    },
+    {
+      "path": "frontend/src/contexts/DemoSandboxContext.tsx",
+      "insertions": "7",
+      "deletions": "10"
+    },
+    {
+      "path": "frontend/src/hooks/useCapabilities.ts",
+      "insertions": "34",
+      "deletions": "0"
+    },
+    {
+      "path": "frontend/src/hooks/useInvoiceDocument.ts",
+      "insertions": "1",
+      "deletions": "1"
+    },
+    {
+      "path": "frontend/src/hooks/useInvoiceExtraction.ts",
+      "insertions": "11",
+      "deletions": "11"
+    },
+    {
+      "path": "frontend/src/hooks/useInvoiceReview.ts",
+      "insertions": "13",
+      "deletions": "13"
+    },
+    {
+      "path": "frontend/src/hooks/useInvoicesList.ts",
+      "insertions": "1",
+      "deletions": "0"
+    },
+    {
+      "path": "frontend/src/hooks/useMediaQuery.ts",
+      "insertions": "11",
+      "deletions": "0"
+    },
+    {
+      "path": "frontend/src/hooks/useUnsavedNavigationGuard.ts",
+      "insertions": "19",
+      "deletions": "1"
+    },
+    {
+      "path": "frontend/src/lib/api.ts",
+      "insertions": "4",
+      "deletions": "1"
+    },
+    {
+      "path": "frontend/src/lib/auditLog.ts",
+      "insertions": "8",
+      "deletions": "8"
+    },
+    {
+      "path": "frontend/src/lib/authValidation.ts",
+      "insertions": "1",
+      "deletions": "1"
+    },
+    {
+      "path": "frontend/src/lib/decimal.test.ts",
+      "insertions": "2",
+      "deletions": "2"
+    },
+    {
+      "path": "frontend/src/lib/decimal.ts",
+      "insertions": "8",
+      "deletions": "2"
+    },
+    {
+      "path": "frontend/src/lib/demoCsvExport.test.tsx",
+      "insertions": "2",
+      "deletions": "1"
+    },
+    {
+      "path": "frontend/src/lib/demoSandboxHardening.test.tsx",
+      "insertions": "7",
+      "deletions": "7"
+    },
+    {
+      "path": "frontend/src/lib/demoSandboxInvoices.ts",
+      "insertions": "3",
+      "deletions": "2"
+    },
+    {
+      "path": "frontend/src/lib/invoiceListParams.ts",
+      "insertions": "10",
+      "deletions": "4"
+    },
+    {
+      "path": "frontend/src/lib/invoiceReviewForm.test.ts",
+      "insertions": "1",
+      "deletions": "1"
+    },
+    {
+      "path": "frontend/src/lib/invoiceWorkflow.ts",
+      "insertions": "10",
+      "deletions": "10"
+    },
+    {
+      "path": "frontend/src/lib/productMessages.test.tsx",
+      "insertions": "55",
+      "deletions": "0"
+    },
+    {
+      "path": "frontend/src/lib/productMessages.ts",
+      "insertions": "97",
+      "deletions": "0"
+    },
+    {
+      "path": "frontend/src/lib/productUx.test.tsx",
+      "insertions": "50",
+      "deletions": "0"
+    },
+    {
+      "path": "frontend/src/lib/step711Optimizations.test.tsx",
+      "insertions": "3",
+      "deletions": "3"
+    },
+    {
+      "path": "frontend/src/lib/uploadValidation.test.ts",
+      "insertions": "2",
+      "deletions": "1"
+    },
+    {
+      "path": "frontend/src/pages/AuditLogPage.test.tsx",
+      "insertions": "9",
+      "deletions": "7"
+    },
+    {
+      "path": "frontend/src/pages/AuditLogPage.tsx",
+      "insertions": "8",
+      "deletions": "11"
+    },
+    {
+      "path": "frontend/src/pages/DashboardPage.test.tsx",
+      "insertions": "35",
+      "deletions": "12"
+    },
+    {
+      "path": "frontend/src/pages/DashboardPage.tsx",
+      "insertions": "9",
+      "deletions": "30"
+    },
+    {
+      "path": "frontend/src/pages/InvoiceReviewPage.test.tsx",
+      "insertions": "20",
+      "deletions": "17"
+    },
+    {
+      "path": "frontend/src/pages/InvoiceReviewPage.tsx",
+      "insertions": "24",
+      "deletions": "55"
+    },
+    {
+      "path": "frontend/src/pages/InvoiceWorkflows.test.tsx",
+      "insertions": "17",
+      "deletions": "14"
+    },
+    {
+      "path": "frontend/src/pages/InvoicesPage.test.tsx",
+      "insertions": "10",
+      "deletions": "9"
+    },
+    {
+      "path": "frontend/src/pages/InvoicesPage.tsx",
+      "insertions": "9",
+      "deletions": "12"
+    },
+    {
+      "path": "frontend/src/pages/NotFoundPage.tsx",
+      "insertions": "2",
+      "deletions": "2"
+    },
+    {
+      "path": "frontend/src/pages/auth/AuthPages.test.tsx",
+      "insertions": "31",
+      "deletions": "21"
+    },
+    {
+      "path": "frontend/src/pages/auth/ForgotPasswordPage.tsx",
+      "insertions": "9",
+      "deletions": "1"
+    },
+    {
+      "path": "frontend/src/pages/auth/LoginPage.tsx",
+      "insertions": "4",
+      "deletions": "3"
+    },
+    {
+      "path": "frontend/src/pages/auth/RegisterPage.tsx",
+      "insertions": "4",
+      "deletions": "3"
+    },
+    {
+      "path": "frontend/src/pages/auth/ResetPasswordPage.tsx",
+      "insertions": "2",
+      "deletions": "2"
+    },
+    {
+      "path": "frontend/src/pages/settings/ProfileSettingsPage.test.tsx",
+      "insertions": "11",
+      "deletions": "11"
+    },
+    {
+      "path": "frontend/src/pages/settings/ProfileSettingsPage.tsx",
+      "insertions": "5",
+      "deletions": "5"
+    },
+    {
+      "path": "frontend/src/types/api.ts",
+      "insertions": "2",
+      "deletions": "0"
+    }
+  ]
+}

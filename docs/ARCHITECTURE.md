@@ -1,5 +1,10 @@
 # System Architecture — InvoiceFlow AI
 
+## Current release context — 2026-12-14
+
+The approved deployed application is ae46dd0cae9e90020e840f5922b3636f01933bfd. The diagram and connection-pool decision below have been reconciled with the implementation. File trees and initial ADR context are historical design references, not a promise of every planned component or a throughput guarantee. Production uses same-origin Pages Functions, pooled Neon TLS and explicit direct-connection migrations. Hosted extraction remains disabled; the capability-aware UI reflects backend availability. See [current acceptance](PRODUCT-PRODUCTION-ACCEPTANCE-REPORT.md) and [closure plan](FINAL-RELEASE-CLOSURE-REPORT.md).
+
+
 **Version:** 1.0  
 **Architecture Style:** Modular Monolith (SPA + Single REST Backend + Serverless PostgreSQL)  
 **Target Budget:** \$0.00/month
@@ -17,10 +22,11 @@ InvoiceFlow AI follows a **two-unit modular monolith** pattern designed for clar
 
 ```mermaid
 flowchart LR
-    User["User Browser\n(Desktop / Mobile)"] -->|"HTTPS Static Assets"| CF["Cloudflare Pages\nReact + Vite SPA"]
-    User -->|"HTTPS REST + Bearer Token"| Render["Render Free Web Service\nFastAPI Modular Monolith (1 Worker)"]
-    Render -->|"SQLAlchemy 2.0 + psycopg\nSSL + pool_pre_ping"| Neon["Neon Free PostgreSQL\n(1 GB Storage)"]
-    Render -->|"google-genai SDK\nPart.from_bytes + JSON Schema"| Gemini["Google Gemini API\n(Free Tier)"]
+    Browser["React SPA browser"] --> Static["Cloudflare Pages static assets"]
+    Browser --> Proxy["Same-origin Pages Functions API proxy"]
+    Proxy -->|"HTTPS and server-only proxy credential"| API["Render Free FastAPI: one worker"]
+    API -->|"TLS, SQLAlchemy and psycopg"| DB[("Neon PostgreSQL")]
+    API -. "Backend-only extraction when enabled; hosted OFF" .-> Gemini["Google Gemini"]
 ```
 
 ---
@@ -177,7 +183,7 @@ sequenceDiagram
 ### ADR-04: Pure Python `Decimal` Validation Separate from AI
 - **Context:** LLMs hallucinate arithmetic and miss subtle rounding or date inconsistencies.
 - **Decision:** Keep all mathematical checks, tolerance bounds (`0.02` per line, `0.05` aggregate), required-field checks, and duplicate matching strictly in deterministic Python (`Decimal`) services.
-- **Consequences:** 100% reproducible, unit-testable verification; `validation_status` refreshes automatically after every human edit.
+- **Consequences:** Reproducible, unit-testable verification; `validation_status` refreshes automatically after every human edit.
 
 ### ADR-05: Dual-Mode Access (Isolated Public Demo Sandbox + Per-User Private Workspaces)
 - **Context:** Public portfolio visitors must still explore the full product in `< 60s` with zero signup, while registered operators require independent user accounts (`users`), profile/password self-service, password reset, and strict workspace isolation (`user_id`), without introducing enterprise multi-tenancy or RBAC complexity.
@@ -186,14 +192,14 @@ sequenceDiagram
   2. **Authenticated User Workspaces (`/api/v1/auth/*`, `/api/v1/invoices/*`, `/api/v1/dashboard/summary`, `/api/v1/audit-events`):** Users register (`POST /auth/register`) and sign in (`POST /auth/login`) via Argon2id password verification, receiving a short-lived **PyJWT (`HS256`)** Bearer access token held strictly in memory (`15 min`, validated against `iss`, `aud`, `exp`, `nbf`, `sub`, and `users.token_version`) alongside a stateful opaque refresh token (`7 days`, stored SHA-256 hashed in `refresh_tokens` with single-use `FOR UPDATE` rotation and durable family replay detection) delivered strictly inside an `HttpOnly; SameSite=Lax; Secure` cookie (`Path=/api/v1/auth`). Every query scopes strictly to `is_demo = false AND user_id = auth.user_id`.
   3. **Same-Origin Cloudflare Pages Functions Proxy & CSRF:** Production `/api/*` requests route through a Cloudflare Pages Function (`frontend/functions/api/[[path]].ts`, free tier, zero purchased domain required) so `HttpOnly` refresh cookies remain first-party (`*.pages.dev`). Cookie endpoints (`/auth/refresh`, `/auth/logout`) enforce trusted `Origin`/`Referer` verification + Double-Submit `X-CSRF-Token` validation, with explicit `CORS_ORIGINS` (`allow_credentials=True`).
   4. **Local Development Opt-In:** `ALLOW_LOCAL_DEV_UNAUTHENTICATED_EXTRACTION=true` (strictly invalid in `APP_ENV=production`) resolves a deterministic synthetic local-dev user row solely on `/invoices/upload` for local CLI/Swagger debugging.
-- **Consequences:** Instant unauthenticated portfolio evaluation with zero Gemini/DB abuse risk, paired with genuine user authentication, refresh rotation, password reset, and strict `user_id` data isolation at \$0 cost.
+- **Consequences:** Anonymous sample evaluation without Gemini requests, paired with user authentication, refresh rotation and owner-scoped data. Demo reads still consume backend/database resources; recovery email is unavailable in the hosted configuration.
 
 ### ADR-06: Render 512 MB RAM & Neon Scale-to-Zero Tuning
 - **Context:** Render Free has `512 MB` RAM and sleeps after 15 min; Neon Free scales to zero after 5 min and uses PgBouncer pooling.
 - **Decision:**
   - Launch Uvicorn with `--workers 1` and stream CSV exports via `StreamingResponse`.
-  - Configure SQLAlchemy with `pool_size=5`, `max_overflow=5`, `pool_recycle=300`, `pool_pre_ping=True`, and `connect_args={"prepare_threshold": None}` for `psycopg` v3 compatibility with Neon pooler.
-  - Frontend runs a silent `/api/v1/health` wake-up ping on load and displays a friendly cold-start notice if latency exceeds `2.5 s`.
+  - Configure SQLAlchemy with `pool_size=2`, `max_overflow=1`, `pool_timeout=10`, `pool_recycle=300`, `pool_pre_ping=True`, and `connect_args={"prepare_threshold": None}` for `psycopg` v3 compatibility with Neon pooler.
+  - Dashboard reads allow a 60-second request window with slow-start guidance; the Pages proxy allows 65 seconds. Cancellation and explicit recovery preserve existing data without uncontrolled write retries. No scheduled keep-alive is installed.
 - **Consequences:** Resilient free-tier UX with predictable memory overhead.
 
 ---

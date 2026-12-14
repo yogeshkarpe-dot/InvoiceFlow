@@ -1,0 +1,9 @@
+{
+  "result": "PASS",
+  "pdf_canvas_contains_rendered_ink": true,
+  "calculated": "1540.00",
+  "entered": "999.00",
+  "difference_magnitude": "541.00",
+  "approval_blocked": true,
+  "scope": "Anonymous browser-local sample; no persistent or private invoice mutation"
+}

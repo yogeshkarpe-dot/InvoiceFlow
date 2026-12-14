@@ -1,0 +1,30 @@
+[
+  {
+    "origin": "https://invoiceflow-b6x.pages.dev",
+    "status": 200,
+    "body": {
+      "status": "ok",
+      "database": "ok",
+      "database_issue": null,
+      "demo_seeded": true,
+      "gemini_configured": false,
+      "live_extraction_enabled": false,
+      "password_recovery_available": false,
+      "timestamp": "2026-12-13T19:52:39.144637Z"
+    }
+  },
+  {
+    "origin": "https://invoiceflow-api-k49h.onrender.com",
+    "status": 200,
+    "body": {
+      "status": "ok",
+      "database": "ok",
+      "database_issue": null,
+      "demo_seeded": true,
+      "gemini_configured": false,
+      "live_extraction_enabled": false,
+      "password_recovery_available": false,
+      "timestamp": "2026-12-13T19:52:39.412065Z"
+    }
+  }
+]

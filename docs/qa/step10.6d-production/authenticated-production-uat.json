@@ -1,0 +1,134 @@
+{
+  "result": "PASS",
+  "checks": [
+    {
+      "check": "password recovery limitation is accurately displayed",
+      "result": "PASS"
+    },
+    {
+      "check": "invalid credentials rejected with safe customer guidance",
+      "result": "PASS",
+      "status": 401
+    },
+    {
+      "check": "existing verification account login",
+      "result": "PASS",
+      "status": 200,
+      "expected_owner": true
+    },
+    {
+      "check": "host-only Secure cookie attributes and HttpOnly boundary",
+      "result": "PASS",
+      "refresh": {
+        "secure": true,
+        "httpOnly": true,
+        "sameSite": "Lax",
+        "path": "/api/v1/auth",
+        "hostOnly": true
+      },
+      "csrf": {
+        "secure": true,
+        "httpOnly": false,
+        "sameSite": "Lax",
+        "path": "/"
+      }
+    },
+    {
+      "check": "short access lifetime and no bearer/refresh material in browser web storage",
+      "result": "PASS",
+      "access_lifetime_seconds": 900,
+      "expiry_wall_clock_waited": false
+    },
+    {
+      "check": "browser refresh restores authenticated session and rotates refresh token",
+      "result": "PASS",
+      "status": 200
+    },
+    {
+      "check": "untrusted origin, wrong and missing CSRF rejected without consuming valid refresh",
+      "result": "PASS",
+      "statuses": [
+        403,
+        403,
+        403
+      ]
+    },
+    {
+      "check": "trusted origin and matching CSRF allow refresh rotation",
+      "result": "PASS",
+      "status": 200
+    },
+    {
+      "check": "private list, both retained invoices, decimal totals and invoice activity",
+      "result": "PASS",
+      "private_invoices": 2,
+      "total_each": "1540.00",
+      "line_items_each": 2,
+      "statuses": [
+        "approved",
+        "rejected"
+      ],
+      "cache": "no-store"
+    },
+    {
+      "check": "private navigation, financial readability, original-discard and activity UI",
+      "result": "PASS"
+    },
+    {
+      "check": "account settings read-only view",
+      "result": "PASS"
+    },
+    {
+      "check": "private workspace does not unlock disabled live extraction",
+      "result": "PASS"
+    },
+    {
+      "check": "authenticated/demo/anonymous scope isolation",
+      "result": "PASS",
+      "private_route_for_demo_id": 404,
+      "demo_route_for_private_id": 404,
+      "anonymous_private": 401,
+      "second_user_account_tested": false
+    },
+    {
+      "check": "UI logout-all clears both cookies",
+      "result": "PASS",
+      "status": 200
+    },
+    {
+      "check": "revoked access observed",
+      "status": 401
+    },
+    {
+      "check": "revoked refresh observed",
+      "status": 401,
+      "code": "AUTH_REFRESH_REUSE_DETECTED"
+    },
+    {
+      "check": "logout-all invalidates previous access and refresh credentials",
+      "result": "PASS",
+      "access": 401,
+      "refresh": 401,
+      "scope": "revoke_all; ordinary short-lived access JWT behavior not redefined"
+    },
+    {
+      "check": "post-logout protected-route redirect and private cache separation",
+      "result": "PASS"
+    }
+  ],
+  "blockedRequests": [],
+  "unexpectedBrowserResponses": [],
+  "expectedResponses": [
+    {
+      "path": "/api/v1/auth/login",
+      "status": 401
+    },
+    {
+      "path": "/api/v1/invoices/052f2917-8c26-4904-8b1e-7ce3f2ccf54b/document",
+      "status": 501
+    }
+  ],
+  "financialWrites": 0,
+  "newAccounts": 0,
+  "passwordResetByBrowser": false
+}

@@ -1,5 +1,10 @@
 # Final security review
 
+## Release closure provenance — 2026-12-14
+
+The detailed review below was measured against bfe43db and is retained as historical evidence. The newer approved application ae46dd0 includes the product/content/workflow changes reviewed in [the release candidate](PRODUCT-RELEASE-CANDIDATE-REPORT.md). Its [production acceptance](PRODUCT-PRODUCTION-ACCEPTANCE-REPORT.md) verifies authentication, refresh/CSRF, cookies, revocation, ownership boundaries, proxy denials and known-secret scans. This addendum is not a new penetration test or a re-audit of every historical finding. The pytest 8.4.2 advisory remains **mitigated, not resolved**; no dependency correction or new advisory-database query was performed during documentation-only Step 10.7A. No security certification is claimed.
+
+
 2026-12-12 ? Approved application bfe43db4c94c4984b3a6cd29d1f300caef173ed5. **GO for separately authorized Step 10.7 within the accepted synthetic portfolio scope.** No confirmed Critical or High vulnerability was identified in the reviewed paths. This is a scoped engineering review, not penetration-test certification.
 
 ## Methods and evidence

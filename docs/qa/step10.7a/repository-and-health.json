@@ -1,0 +1,251 @@
+{
+  "head": "ae46dd0cae9e90020e840f5922b3636f01933bfd",
+  "branch": "release/portfolio-v1-ux",
+  "content_changes": [
+    "docs/DEPLOYMENT-CHECKLIST.md",
+    "docs/PRODUCT-RELEASE-CANDIDATE-REPORT.md",
+    "docs/PRODUCTION-INTEGRATION-REPORT.md",
+    "docs/PROJECT-HANDOVER.md",
+    "docs/RENDER-DEPLOYMENT-REPORT.md",
+    "docs/TASKS.md"
+  ],
+  "staged": [],
+  "untracked": [
+    "docs/PRODUCT-PRODUCTION-ACCEPTANCE-REPORT.md",
+    "docs/qa/step10.6c/baseline.json",
+    "docs/qa/step10.6d-production/auth-account-maintenance.json",
+    "docs/qa/step10.6d-production/authenticated-closeout-health.json",
+    "docs/qa/step10.6d-production/authenticated-disabled-extraction.png",
+    "docs/qa/step10.6d-production/authenticated-private-invoice.png",
+    "docs/qa/step10.6d-production/authenticated-production-uat.json",
+    "docs/qa/step10.6d-production/backend-smoke.json",
+    "docs/qa/step10.6d-production/console-sweep.json",
+    "docs/qa/step10.6d-production/deployed-secret-scan.json",
+    "docs/qa/step10.6d-production/final-acceptance-summary.json",
+    "docs/qa/step10.6d-production/final-backend-smoke.json",
+    "docs/qa/step10.6d-production/final-production-integrity.json",
+    "docs/qa/step10.6d-production/old-frontend-compatibility.json",
+    "docs/qa/step10.6d-production/old-frontend-new-backend.png",
+    "docs/qa/step10.6d-production/pdf-financial-evidence.json",
+    "docs/qa/step10.6d-production/post-render-baseline.json",
+    "docs/qa/step10.6d-production/post-render-integrity.json",
+    "docs/qa/step10.6d-production/pre-deployment-baseline.json",
+    "docs/qa/step10.6d-production/production-asset-identity.json",
+    "docs/qa/step10.6d-production/production-dashboard.png",
+    "docs/qa/step10.6d-production/production-financial-validation.png",
+    "docs/qa/step10.6d-production/production-flagged-invoices.png",
+    "docs/qa/step10.6d-production/production-mobile-review.png",
+    "docs/qa/step10.6d-production/public-production-uat.json"
+  ],
+  "refs": [
+    "c188705fbfe641f01b1b455d24589c25a5609409 refs/heads/main",
+    "b684b0e160bb13f681e0df1c71f6600618cd4a0f refs/heads/release/portfolio-v1-remediation",
+    "ae46dd0cae9e90020e840f5922b3636f01933bfd refs/heads/release/portfolio-v1-ux",
+    "bfe43db4c94c4984b3a6cd29d1f300caef173ed5 refs/heads/release/portfolio-v1-verified",
+    "c188705fbfe641f01b1b455d24589c25a5609409 refs/remotes/origin/HEAD",
+    "c188705fbfe641f01b1b455d24589c25a5609409 refs/remotes/origin/main",
+    "927bdce62e042ad35e3340ad65de2d4f66445886 refs/remotes/origin/release/portfolio-v1",
+    "ae46dd0cae9e90020e840f5922b3636f01933bfd refs/remotes/origin/release/portfolio-v1-ux",
+    "bfe43db4c94c4984b3a6cd29d1f300caef173ed5 refs/remotes/origin/release/portfolio-v1-verified"
+  ],
+  "license_files": [],
+  "pr": {
+    "state": "open",
+    "merged": false,
+    "mergeable": true,
+    "mergeable_state": "clean",
+    "draft": false,
+    "merge_commit_sha": "ac380731b2edc871b6ee526590139be82f073c77",
+    "html_url": "https://github.com/yogeshkarpe-dot/InvoiceFlow/pull/1",
+    "head": {
+      "ref": "release/portfolio-v1-ux",
+      "sha": "ae46dd0cae9e90020e840f5922b3636f01933bfd"
+    },
+    "base": {
+      "ref": "main",
+      "sha": "c188705fbfe641f01b1b455d24589c25a5609409"
+    }
+  },
+  "merge_methods": {
+    "allow_merge_commit": null,
+    "allow_squash_merge": null,
+    "allow_rebase_merge": null
+  },
+  "remote_refs": {
+    "main": "c188705fbfe641f01b1b455d24589c25a5609409",
+    "release/portfolio-v1": "927bdce62e042ad35e3340ad65de2d4f66445886",
+    "release/portfolio-v1-verified": "bfe43db4c94c4984b3a6cd29d1f300caef173ed5",
+    "release/portfolio-v1-ux": "ae46dd0cae9e90020e840f5922b3636f01933bfd"
+  },
+  "ci": {
+    "head_sha": "ae46dd0cae9e90020e840f5922b3636f01933bfd",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/yogeshkarpe-dot/InvoiceFlow/actions/runs/49148136234",
+    "event": "pull_request",
+    "jobs": [
+      {
+        "name": "Frontend Typecheck, Test & Build",
+        "conclusion": "success",
+        "status": "completed",
+        "html_url": "https://github.com/yogeshkarpe-dot/InvoiceFlow/actions/runs/49148136234/job/151188533262"
+      },
+      {
+        "name": "Backend Lint, Migrate & Test",
+        "conclusion": "success",
+        "status": "completed",
+        "html_url": "https://github.com/yogeshkarpe-dot/InvoiceFlow/actions/runs/49148136234/job/151188533553"
+      },
+      {
+        "name": "Browser Integration (Synthetic)",
+        "conclusion": "success",
+        "status": "completed",
+        "html_url": "https://github.com/yogeshkarpe-dot/InvoiceFlow/actions/runs/49148136234/job/151188533557"
+      }
+    ]
+  },
+  "tag": {
+    "http_status": 404
+  },
+  "release": {
+    "http_status": 404
+  },
+  "main_candidate_compare": {
+    "status": "ahead",
+    "ahead_by": 1,
+    "behind_by": 0,
+    "total_commits": 1
+  },
+  "main_candidate_application_files": [
+    "backend/app/api/routes/demo.py",
+    "backend/app/api/routes/health.py",
+    "backend/app/api/routes/invoices.py",
+    "backend/app/schemas/health.py",
+    "backend/app/services/invoice_workflow.py",
+    "backend/tests/test_product_content_pg.py",
+    "frontend/e2e/integration.spec.cjs",
+    "frontend/e2e/release-security.spec.cjs",
+    "frontend/src/App.test.tsx",
+    "frontend/src/components/audit/AuditEventCard.tsx",
+    "frontend/src/components/auth/AccountUserMenu.tsx",
+    "frontend/src/components/auth/SessionExpiredDialog.tsx",
+    "frontend/src/components/dashboard/AttentionQueueCard.tsx",
+    "frontend/src/components/dashboard/DashboardStates.tsx",
+    "frontend/src/components/dashboard/KpiCard.tsx",
+    "frontend/src/components/dashboard/SpendCharts.tsx",
+    "frontend/src/components/feedback/ErrorBoundary.tsx",
+    "frontend/src/components/invoices/DeleteInvoiceDialog.tsx",
+    "frontend/src/components/invoices/ExportCsvDialog.tsx",
+    "frontend/src/components/invoices/InvoiceFiltersBar.tsx",
+    "frontend/src/components/invoices/InvoiceManagementStates.tsx",
+    "frontend/src/components/invoices/InvoiceTable.tsx",
+    "frontend/src/components/layout/AuthLayout.tsx",
+    "frontend/src/components/layout/MobileBottomNav.tsx",
+    "frontend/src/components/layout/MobileNavDrawer.tsx",
+    "frontend/src/components/layout/SidebarNav.tsx",
+    "frontend/src/components/layout/TopContextBar.tsx",
+    "frontend/src/components/layout/WorkspaceShellLayout.test.tsx",
+    "frontend/src/components/layout/navigation-config.ts",
+    "frontend/src/components/review/DuplicateComparisonPanel.tsx",
+    "frontend/src/components/review/ExtractedInfoForm.tsx",
+    "frontend/src/components/review/InvoiceAuditAndJsonTabs.tsx",
+    "frontend/src/components/review/InvoiceDocumentViewer.tsx",
+    "frontend/src/components/review/LedgerInputField.tsx",
+    "frontend/src/components/review/LineItemsEditor.tsx",
+    "frontend/src/components/review/ReviewStepHeader.tsx",
+    "frontend/src/components/review/ValidationIssuesPanel.tsx",
+    "frontend/src/components/review/WorkflowDecisionModals.tsx",
+    "frontend/src/components/settings/ChangePasswordCard.tsx",
+    "frontend/src/components/settings/ProfileDetailsCard.tsx",
+    "frontend/src/components/ui/components.test.tsx",
+    "frontend/src/components/ui/empty-state.tsx",
+    "frontend/src/components/ui/error-state.tsx",
+    "frontend/src/components/ui/segmented-tabs.tsx",
+    "frontend/src/components/ui/status-badge.tsx",
+    "frontend/src/components/upload/DemoSampleFixtureList.tsx",
+    "frontend/src/components/upload/ExtractionProgressPanel.tsx",
+    "frontend/src/components/upload/FileDropzoneCard.tsx",
+    "frontend/src/components/upload/ProcessingAvailability.tsx",
+    "frontend/src/components/upload/UploadSampleModal.test.tsx",
+    "frontend/src/components/upload/UploadSampleModal.tsx",
+    "frontend/src/contexts/AuthContext.test.tsx",
+    "frontend/src/contexts/DemoSandboxContext.tsx",
+    "frontend/src/hooks/useCapabilities.ts",
+    "frontend/src/hooks/useInvoiceDocument.ts",
+    "frontend/src/hooks/useInvoiceExtraction.ts",
+    "frontend/src/hooks/useInvoiceReview.ts",
+    "frontend/src/hooks/useInvoicesList.ts",
+    "frontend/src/hooks/useMediaQuery.ts",
+    "frontend/src/hooks/useUnsavedNavigationGuard.ts",
+    "frontend/src/lib/api.ts",
+    "frontend/src/lib/auditLog.ts",
+    "frontend/src/lib/authValidation.ts",
+    "frontend/src/lib/decimal.test.ts",
+    "frontend/src/lib/decimal.ts",
+    "frontend/src/lib/demoCsvExport.test.tsx",
+    "frontend/src/lib/demoSandboxHardening.test.tsx",
+    "frontend/src/lib/demoSandboxInvoices.ts",
+    "frontend/src/lib/invoiceListParams.ts",
+    "frontend/src/lib/invoiceReviewForm.test.ts",
+    "frontend/src/lib/invoiceWorkflow.ts",
+    "frontend/src/lib/productMessages.test.tsx",
+    "frontend/src/lib/productMessages.ts",
+    "frontend/src/lib/productUx.test.tsx",
+    "frontend/src/lib/step711Optimizations.test.tsx",
+    "frontend/src/lib/uploadValidation.test.ts",
+    "frontend/src/pages/AuditLogPage.test.tsx",
+    "frontend/src/pages/AuditLogPage.tsx",
+    "frontend/src/pages/DashboardPage.test.tsx",
+    "frontend/src/pages/DashboardPage.tsx",
+    "frontend/src/pages/InvoiceReviewPage.test.tsx",
+    "frontend/src/pages/InvoiceReviewPage.tsx",
+    "frontend/src/pages/InvoiceWorkflows.test.tsx",
+    "frontend/src/pages/InvoicesPage.test.tsx",
+    "frontend/src/pages/InvoicesPage.tsx",
+    "frontend/src/pages/NotFoundPage.tsx",
+    "frontend/src/pages/auth/AuthPages.test.tsx",
+    "frontend/src/pages/auth/ForgotPasswordPage.tsx",
+    "frontend/src/pages/auth/LoginPage.tsx",
+    "frontend/src/pages/auth/RegisterPage.tsx",
+    "frontend/src/pages/auth/ResetPasswordPage.tsx",
+    "frontend/src/pages/settings/ProfileSettingsPage.test.tsx",
+    "frontend/src/pages/settings/ProfileSettingsPage.tsx",
+    "frontend/src/types/api.ts"
+  ],
+  "production": [
+    {
+      "url": "https://invoiceflow-b6x.pages.dev/",
+      "status": 200,
+      "sha256": "5a653cc518793501f2d1a522561bbea7c0f4cf7505b4deb30bf178863e98bbe4"
+    },
+    {
+      "url": "https://invoiceflow-b6x.pages.dev/api/v1/health",
+      "status": 200,
+      "body": {
+        "status": "ok",
+        "database": "ok",
+        "database_issue": null,
+        "demo_seeded": true,
+        "gemini_configured": false,
+        "live_extraction_enabled": false,
+        "password_recovery_available": false,
+        "timestamp": "2026-12-14T05:52:35.836462Z"
+      }
+    },
+    {
+      "url": "https://invoiceflow-api-k49h.onrender.com/api/v1/health",
+      "status": 200,
+      "body": {
+        "status": "ok",
+        "database": "ok",
+        "database_issue": null,
+        "demo_seeded": true,
+        "gemini_configured": false,
+        "live_extraction_enabled": false,
+        "password_recovery_available": false,
+        "timestamp": "2026-12-14T05:52:36.074385Z"
+      }
+    }
+  ],
+  "observed_at_utc": "2026-12-14T05:58:22.832276+00:00"
+}

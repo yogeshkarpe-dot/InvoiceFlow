@@ -1,5 +1,10 @@
 # Version 1.0.0 final release report
 
+## Historical report notice — 2026-12-14
+
+This report records the earlier bfe43db release preparation. It does not describe the final ae46dd0 product maturity release. Use [current production acceptance](PRODUCT-PRODUCTION-ACCEPTANCE-REPORT.md), [the prepared release notes](RELEASE-NOTES-v1.0.0.md) and [final closure preparation](FINAL-RELEASE-CLOSURE-REPORT.md) for current status. Historical measurements/claims below retain their original revision and scope. No v1.0.0 tag or GitHub Release is published by this documentation step.
+
+
 2026-12-12 ? **GO for engineering closure within the accepted synthetic portfolio scope. Release publication awaits separate owner authorization. Step 11 remains unstarted and requires its own scope and authorization.**
 
 ## Release identity

@@ -1,5 +1,10 @@
 # Production performance and reliability review
 
+## Release closure provenance — 2026-12-14
+
+The timings below belong to the measured bfe43db deployment and sample/environment described here; they are not fresh ae46dd0 benchmarks. Current ae46dd0 acceptance preserves the controlled local 43-second recovery evidence and completed bounded production checks. Documentation-only Step 10.7A reused these results and made only three read-only availability requests. No new p95, Lighthouse score, real-user performance or production cold-start measurement is claimed. See [current acceptance](PRODUCT-PRODUCTION-ACCEPTANCE-REPORT.md).
+
+
 2026-12-12 ? Approved release bfe43db4c94c4984b3a6cd29d1f300caef173ed5. Warm production API latency was suitable for the small synthetic portfolio sample. Cold startup and sparse recovery coverage remain free-tier limitations. **GO for separately authorized Step 10.7 within that scope.**
 
 ## Method
