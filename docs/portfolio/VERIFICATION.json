@@ -1,0 +1,85 @@
+{
+  "result": "PASS",
+  "branch": "docs/portfolio-assets",
+  "release_target": "2b64f3b3bde4975f7780c6d529171981549e20ed",
+  "presentation_documents": 7,
+  "relative_links_checked": 102,
+  "broken_links": [],
+  "questions_with_source_references": 25,
+  "images": [
+    {
+      "name": "01-invoice-dashboard.png",
+      "bytes": 136114,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "name": "02-invoices-requiring-attention.png",
+      "bytes": 138086,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "name": "03-sample-invoice-selection.png",
+      "bytes": 227610,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "name": "04-invoice-review.png",
+      "bytes": 136967,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "name": "05-financial-discrepancy.png",
+      "bytes": 139088,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "name": "06-approval-decision.png",
+      "bytes": 215695,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "name": "07-activity-history.png",
+      "bytes": 119687,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "name": "08-mobile-document-review.png",
+      "bytes": 47169,
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "restored_screenshot_hashes_verified": 6,
+  "approved_production_images_copied": 2,
+  "new_screenshot_captures_this_resume": 0,
+  "mermaid_diagrams": 5,
+  "mermaid_scope": "Structural checks only; no renderer installed, no rendered-layout claim",
+  "known_secret_scan": {
+    "files_scanned": 17,
+    "matches": [],
+    "scope": "Known configuration values/passwords plus bounded key patterns; screenshots visually reviewed separately, not OCR certified"
+  },
+  "visual_review": "Eight authentic fictional-data views reviewed across preparation/resumption; no login credentials, private accounts, developer consoles or open raw technical panels",
+  "tracked_changes": [],
+  "index_empty": true,
+  "all_new_files_under": "docs/portfolio/",
+  "application_dependencies_configuration_migrations_unchanged": true,
+  "release_and_rollback_refs_preserved": true,
+  "archive_closure_and_intermediate_files_not_restored": true,
+  "live_requests_to_Gemini": 0,
+  "production_mutations": 0,
+  "regression_suites_rerun": false,
+  "verification_notes": "Presentation-only local checks; completed release tests reused, no new acceptance or performance claim. Historical release publication evidence and tag source used; earlier anonymous API rate limit was not bypassed/retried.",
+  "remaining_manual_tasks": [
+    "Record actual video/narration and captions",
+    "Review destination length limits and publish profiles manually",
+    "Separately authorize any Git commit/push"
+  ]
+}
