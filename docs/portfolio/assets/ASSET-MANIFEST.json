@@ -1,0 +1,56 @@
+{
+  "release": "v1.0.0",
+  "application_sha": "ae46dd0cae9e90020e840f5922b3636f01933bfd",
+  "images": [
+    {
+      "asset": "01-invoice-dashboard.png",
+      "source": "docs/qa/step10.6d-production/production-dashboard.png",
+      "provenance": "Existing approved production acceptance evidence",
+      "sha256": "4755743094ebc5db4124da2ee5f8a6c9decc7300d2115cd4f38656b8a20aadfe"
+    },
+    {
+      "asset": "02-invoices-requiring-attention.png",
+      "source": "docs/qa/step10.6d-production/production-flagged-invoices.png",
+      "provenance": "Existing approved production acceptance evidence",
+      "sha256": "f7173f49b808a36c0106b939524f7434c36623b80fed2fdd8ac61bc219246eb8"
+    },
+    {
+      "asset": "03-sample-invoice-selection.png",
+      "source": "docs/portfolio/assets/03-sample-invoice-selection.png",
+      "provenance": "Archived Step 11 real production public-demo capture; GET/HEAD only, no decisions confirmed",
+      "sha256": "adec16c51bbff64bca60746cb9c8bb37d2483692405548a15312aa15d75b999d"
+    },
+    {
+      "asset": "04-invoice-review.png",
+      "source": "docs/portfolio/assets/04-invoice-review.png",
+      "provenance": "Archived Step 11 real production public-demo capture; GET/HEAD only, no decisions confirmed",
+      "sha256": "743751aa918326a95c6dc7b9c9517fd80c770a9dc30a9bb82fa9583d29c1b311"
+    },
+    {
+      "asset": "05-financial-discrepancy.png",
+      "source": "docs/portfolio/assets/05-financial-discrepancy.png",
+      "provenance": "Archived Step 11 real production public-demo capture; GET/HEAD only, no decisions confirmed",
+      "sha256": "195b25c7f148d0f342204d2b41daf8bf658cde16827acae0eba42813c5d98b02"
+    },
+    {
+      "asset": "06-approval-decision.png",
+      "source": "docs/portfolio/assets/06-approval-decision.png",
+      "provenance": "Archived Step 11 real production public-demo capture; GET/HEAD only, no decisions confirmed",
+      "sha256": "6d7c7547cf39e36b7dcc4a91a2909d347dedccddec5752d657c00bf6a698d790"
+    },
+    {
+      "asset": "07-activity-history.png",
+      "source": "docs/portfolio/assets/07-activity-history.png",
+      "provenance": "Archived Step 11 real production public-demo capture; GET/HEAD only, no decisions confirmed",
+      "sha256": "917c7bbdeb729eeb7012e982e34ef1805b7c76f08ea051e4e8ceaf817b420f55"
+    },
+    {
+      "asset": "08-mobile-document-review.png",
+      "source": "docs/portfolio/assets/08-mobile-document-review.png",
+      "provenance": "Archived Step 11 real production public-demo capture; GET/HEAD only, no decisions confirmed",
+      "sha256": "9a08b77aaabf01c0ed9a7ba7abbdd181bfd1d4bf4420bfd164e54d2cd42a5930"
+    }
+  ],
+  "editing": "None; all eight PNGs copied byte-for-byte",
+  "new_captures_this_resume": 0
+}
