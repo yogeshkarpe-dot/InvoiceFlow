@@ -1,3 +1,4 @@
+import { validationMessage } from "@/lib/productMessages";
 import {
   AlertCircle,
   AlertTriangle,
@@ -114,7 +115,7 @@ export function ExtractionProgressPanel({
     : "none";
 
   const sourceDescription = isDemoSampleRun && activeSample
-    ? `Synthetic fixture: ${activeSample.filename}`
+    ? `Sample invoice: ${activeSample.filename}`
     : selectedFile
       ? `${detectFriendlyFileType(selectedFile)} (${formatFileSize(selectedFile.size)})`
       : "Invoice document";
@@ -153,46 +154,17 @@ export function ExtractionProgressPanel({
 
   const headingText =
     stage === "succeeded"
-      ? "Invoice Extracted — Ready for Review"
+      ? isDemoSampleRun ? "Sample ready for review" : "Invoice ready for review"
       : stage === "failed"
         ? "Extraction Stopped — Action Required"
         : stage === "reconciling"
-          ? "Verifying Server Persistence..."
-          : "Extracting Invoice Data...";
+          ? "Checking whether the invoice was saved..."
+          : isDemoSampleRun ? "Preparing your sample..." : "Processing invoice...";
 
-  const pageCountNote =
-    result?.metadata.page_count != null
-      ? ` • ${result.metadata.page_count} page${result.metadata.page_count === 1 ? "" : "s"}`
-      : "";
 
-  const step1Label =
-    stage === "uploading"
-      ? `Step 1: Uploading ${sourceDescription}${uploadPercent !== null ? ` (${uploadPercent}%)` : "..."}`
-      : step1Status === "done"
-        ? `Step 1: Verified ${result ? `${result.metadata.original_filename} (${formatFileSize(result.metadata.file_size_bytes)}${pageCountNote})` : sourceDescription} & SHA-256 hash`
-        : `Step 1: Document check failed for ${sourceDescription}`;
-
-  const step2Label =
-    stage === "uploading"
-      ? "Step 2: Waiting for upload to finish before AI extraction"
-      : stage === "extracting"
-        ? isDemoSampleRun
-          ? "Step 2: Replaying documented DemoExtractionProvider fixture..."
-          : "Step 2: Running Gemini Pydantic JSON schema extraction..."
-        : stage === "reconciling"
-          ? "Step 2: Request interrupted — checking workspace ledger for newly saved invoice..."
-          : stage === "succeeded" && result
-            ? `Step 2: Structured JSON completed via ${result.metadata.model} (${result.metadata.prompt_version})`
-            : errorInfo
-              ? `Step 2: Failed (${errorInfo.code})`
-              : "Step 2: Extraction incomplete";
-
-  const step3Label =
-    stage === "succeeded" && result
-      ? result.validation_status === "passed" && effectiveDuplicate === "none"
-        ? "Step 3: Deterministic Python Decimal math & duplicate checks passed"
-        : "Step 3: Deterministic checks completed — review flagged math or duplicate alerts"
-      : "Step 3: Waiting for deterministic Python math & duplicate validation";
+  const step1Label = stage === "uploading" ? `Uploading ${sourceDescription}${uploadPercent !== null ? ` (${uploadPercent}%)` : "..."}` : step1Status === "done" ? "File checked" : "File check incomplete";
+  const step2Label = stage === "reconciling" ? "Checking whether this invoice was saved..." : stage === "succeeded" ? (isDemoSampleRun ? "Sample invoice ready for review" : "Invoice details ready for review") : stage === "failed" ? "Invoice processing did not finish" : isDemoSampleRun ? "Preparing sample invoice..." : "Reading invoice details...";
+  const step3Label = stage === "succeeded" ? "Checks complete. Review amounts and any possible duplicate before deciding." : "Checking amounts and possible duplicates...";
 
   return (
     <div className="space-y-4" aria-live="polite">
@@ -228,7 +200,7 @@ export function ExtractionProgressPanel({
                 />
               </div>
               <p className="font-mono-tabular text-[11px] text-text-secondary">
-                {uploadPercent !== null ? `${uploadPercent}% uploaded` : "Uploading multipart payload..."}
+                {uploadPercent !== null ? `${uploadPercent}% uploaded` : "Uploading your file..."}
               </p>
             </div>
           )}
@@ -238,7 +210,7 @@ export function ExtractionProgressPanel({
           {(stage === "extracting" || stage === "reconciling") && (
             <div
               role="progressbar"
-              aria-label="Structured AI extraction in progress"
+              aria-label="Invoice processing in progress"
               className="h-1.5 w-full overflow-hidden rounded-full bg-bg-muted"
             >
               <div className="h-full w-2/3 animate-pulse rounded-full bg-brand-primary" />
@@ -252,10 +224,9 @@ export function ExtractionProgressPanel({
       {isBusy && isSlowWake && (
         <Alert variant="info">
           <Clock className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-          <AlertTitle>Waking backend service...</AlertTitle>
+          <AlertTitle>Loading your workspace...</AlertTitle>
           <AlertDescription>
-            The free-tier backend may take 15–30 seconds on cold start before returning structured
-            results. Keep this window open.
+            The service is starting after inactivity. This may take about a minute. Keep this window open.
           </AlertDescription>
         </Alert>
       )}
@@ -292,12 +263,6 @@ export function ExtractionProgressPanel({
                     result.extracted_data.currency,
                   )}
                 </p>
-                <p className="text-[11px] text-text-secondary">
-                  AI confidence:{" "}
-                  <span className="font-mono-tabular">
-                    {formatNullableField(result.extracted_data.ai_confidence)}
-                  </span>
-                </p>
               </div>
             </div>
 
@@ -318,10 +283,8 @@ export function ExtractionProgressPanel({
                       aria-hidden="true"
                     />
                     <span>
-                      <span className="font-mono-tabular font-semibold text-text-primary">
-                        {issue.code}:
-                      </span>{" "}
-                      {issue.message}
+
+                      {validationMessage(issue)}
                     </span>
                   </p>
                 ))}
@@ -330,8 +293,8 @@ export function ExtractionProgressPanel({
                   <p className="flex items-start gap-1.5 text-status-warning-fg">
                     <AlertTriangle className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
                     <span>
-                      {result.duplicate_details[0]?.reason ??
-                        "Matching vendor and invoice number detected in your active session. Inspect in Review before any decision."}
+                      {
+                        "This may be a duplicate. Compare the invoices before deciding."}
                     </span>
                   </p>
                 )}
@@ -340,8 +303,7 @@ export function ExtractionProgressPanel({
 
             {mode === "user" && !result.metadata.persisted_original_file && (
               <p className="text-[11px] text-text-secondary">
-                Note: Original uploaded bytes are not stored on disk; an ephemeral in-memory preview
-                remains ready for immediate review in this tab until sign-out.
+                The original file is not saved. You can compare it in this tab until you sign out or close the page.
               </p>
             )}
           </div>
@@ -373,7 +335,7 @@ export function ExtractionProgressPanel({
               errorInfo.isAuthExpired || errorInfo.isConflict ? "warning" : "destructive"
             }
           >
-            <AlertTitle>{errorInfo.code}</AlertTitle>
+            <AlertTitle>Invoice processing did not finish</AlertTitle>
             <AlertDescription className="space-y-1.5">
               <p>{errorInfo.message}</p>
               {errorInfo.reconciliationNote && (
@@ -402,7 +364,7 @@ export function ExtractionProgressPanel({
               {errorInfo.isAuthExpired && (
                 <Button asChild variant="default" size="sm">
                   <Link to="/login" onClick={onCloseModal}>
-                    Sign In to Workspace →
+                    Sign in →
                   </Link>
                 </Button>
               )}

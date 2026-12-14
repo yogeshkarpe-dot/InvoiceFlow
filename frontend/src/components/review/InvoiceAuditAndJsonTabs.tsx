@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Check, Clock, Code2, Copy, FileEdit } from "lucide-react";
+import { Check, Copy } from "lucide-react";
 
 import { AuditEventCard } from "@/components/audit/AuditEventCard";
 import { Button } from "@/components/ui/button";
@@ -11,12 +11,14 @@ import type {
   InvoiceReviewFormDraft,
   ReviewFormValidationResult,
 } from "@/lib/invoiceReviewForm";
-import { cn } from "@/lib/utils";
+import { SegmentedTabs } from "@/components/ui/segmented-tabs";
 import type { InvoiceDetailResponse, ValidationIssueResponse } from "@/types/api";
 
 export type WorkbenchSubTab = "fields" | "audit" | "raw_json";
 
 export interface InvoiceAuditAndJsonTabsProps {
+  showTabs?: boolean;
+  panelIdPrefix?: string;
   activeTab: WorkbenchSubTab;
   onTabChange: (tab: WorkbenchSubTab) => void;
   invoice: InvoiceDetailResponse;
@@ -40,6 +42,8 @@ export interface InvoiceAuditAndJsonTabsProps {
 }
 
 export function InvoiceAuditAndJsonTabs({
+  showTabs = true,
+  panelIdPrefix,
   activeTab,
   onTabChange,
   invoice,
@@ -54,6 +58,8 @@ export function InvoiceAuditAndJsonTabs({
   onUpdateRow,
   onApplyLineSumToSubtotal,
 }: InvoiceAuditAndJsonTabsProps) {
+  const generatedId = React.useId();
+  const tabsId = panelIdPrefix ?? generatedId;
   const [copiedJson, setCopiedJson] = React.useState(false);
 
   const rawJsonString = React.useMemo(() => {
@@ -80,63 +86,12 @@ export function InvoiceAuditAndJsonTabs({
 
   return (
     <div className="space-y-4">
-      {/* Figma S-04 Segmented Tabs (Extracted Fields & Math | Audit Trail (N) | Raw AI JSON) */}
-      <div
-        role="tablist"
-        aria-label="Invoice workbench inspection sections"
-        className="inline-flex flex-wrap items-center gap-1.5 rounded-[var(--radius-sm)] bg-bg-muted p-1"
-      >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={activeTab === "fields"}
-          onClick={() => onTabChange("fields")}
-          className={cn(
-            "inline-flex items-center gap-1.5 rounded-[var(--radius-xs)] px-3 py-1.5 text-[12px] font-medium transition-colors cursor-pointer",
-            activeTab === "fields"
-              ? "bg-bg-surface text-brand-primary shadow-[var(--shadow-subtle)]"
-              : "text-text-secondary hover:text-text-primary",
-          )}
-        >
-          <FileEdit className="size-3.5" aria-hidden="true" />
-          <span>Extracted Fields &amp; Math</span>
-        </button>
+      {showTabs && <SegmentedTabs id={tabsId} label="Invoice workbench inspection sections" value={activeTab}
+        items={[{value:"fields",label:"Invoice details"},{value:"audit",label:`Audit Trail (${invoice.audit_events.length})`}]}
+        onChange={onTabChange} />}
 
-        <button
-          type="button"
-          role="tab"
-          aria-selected={activeTab === "audit"}
-          onClick={() => onTabChange("audit")}
-          className={cn(
-            "inline-flex items-center gap-1.5 rounded-[var(--radius-xs)] px-3 py-1.5 text-[12px] font-medium transition-colors cursor-pointer",
-            activeTab === "audit"
-              ? "bg-bg-surface text-brand-primary shadow-[var(--shadow-subtle)]"
-              : "text-text-secondary hover:text-text-primary",
-          )}
-        >
-          <Clock className="size-3.5" aria-hidden="true" />
-          <span>Audit Trail ({invoice.audit_events.length})</span>
-        </button>
-
-        <button
-          type="button"
-          role="tab"
-          aria-selected={activeTab === "raw_json"}
-          onClick={() => onTabChange("raw_json")}
-          className={cn(
-            "inline-flex items-center gap-1.5 rounded-[var(--radius-xs)] px-3 py-1.5 text-[12px] font-medium transition-colors cursor-pointer",
-            activeTab === "raw_json"
-              ? "bg-bg-surface text-brand-primary shadow-[var(--shadow-subtle)]"
-              : "text-text-secondary hover:text-text-primary",
-          )}
-        >
-          <Code2 className="size-3.5" aria-hidden="true" />
-          <span>Raw AI JSON</span>
-        </button>
-      </div>
-
-      {activeTab === "fields" && (
-        <div role="tabpanel" aria-label="Extracted Fields & Math" className="space-y-4">
+        <div role="tabpanel" hidden={activeTab !== "fields"} id={`${tabsId}-panel-fields`} aria-labelledby={`${tabsId}-tab-fields`} tabIndex={0} className="space-y-4">
+        {activeTab === "fields" && <>
           <ExtractedInfoForm
             invoice={invoice}
             draft={draft}
@@ -158,17 +113,19 @@ export function InvoiceAuditAndJsonTabs({
             onUpdateRow={onUpdateRow}
             onApplyLineSumToSubtotal={onApplyLineSumToSubtotal}
           />
+        </>}
         </div>
-      )}
 
-      {activeTab === "audit" && (
         <div
           role="tabpanel"
-          aria-label="Invoice Audit Trail"
+          hidden={activeTab !== "audit"}
+          id={`${tabsId}-panel-audit`}
+          aria-labelledby={`${tabsId}-tab-audit`}
+          tabIndex={0}
           className="space-y-2.5"
           data-testid="invoice-audit-trail"
         >
-          {invoice.audit_events.length === 0 ? (
+          {activeTab === "audit" && (invoice.audit_events.length === 0 ? (
             <div className="rounded-[var(--radius-sm)] border border-border-default bg-bg-subtle p-4 text-[13px] text-text-secondary">
               No audit events recorded for this invoice yet.
             </div>
@@ -176,14 +133,14 @@ export function InvoiceAuditAndJsonTabs({
             invoice.audit_events.map((ev) => (
               <AuditEventCard key={ev.id} event={ev} showInvoiceLink={false} />
             ))
-          )}
+          ))}
         </div>
-      )}
 
-      {activeTab === "raw_json" && (
+      <details className="space-y-2 rounded-[var(--radius-sm)] border border-border-default p-3">
+        <summary className="cursor-pointer text-sm text-text-secondary">Technical extraction details</summary>
+        <p className="text-xs text-text-secondary">Troubleshooting information. Any extraction score is an estimate or sample value, not measured accuracy.</p>
         <div
-          role="tabpanel"
-          aria-label="Raw Extraction JSON"
+          aria-label="Technical extraction details"
           className="space-y-2.5"
           data-testid="invoice-raw-json"
         >
@@ -209,7 +166,7 @@ export function InvoiceAuditAndJsonTabs({
                 ) : (
                   <>
                     <Copy className="size-3.5" aria-hidden="true" />
-                    <span>Copy JSON</span>
+                    <span>Copy details</span>
                   </>
                 )}
               </Button>
@@ -222,11 +179,11 @@ export function InvoiceAuditAndJsonTabs({
             </pre>
           ) : (
             <div className="rounded-[var(--radius-sm)] border border-border-default bg-bg-subtle p-4 text-[13px] text-text-secondary">
-              No raw extraction JSON recorded for this invoice.
+              No technical extraction details are available for this invoice.
             </div>
           )}
         </div>
-      )}
+      </details>
     </div>
   );
 }

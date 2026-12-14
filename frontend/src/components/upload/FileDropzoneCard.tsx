@@ -6,7 +6,6 @@ import {
   Trash2,
   UploadCloud,
 } from "lucide-react";
-import { Link } from "react-router-dom";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -50,7 +49,6 @@ export function FileDropzoneCard({
   onDropFiles,
   onClearFile,
   onSubmitLiveUpload,
-  onCloseModal,
 }: FileDropzoneCardProps) {
   const inputRef = React.useRef<HTMLInputElement | null>(null);
   const dragDepthRef = React.useRef(0);
@@ -134,12 +132,11 @@ export function FileDropzoneCard({
               <UploadCloud className="size-4" aria-hidden="true" />
             </div>
             <h3 className="text-[15px] leading-[22px] font-semibold text-text-primary">
-              Live AI Upload (Authenticated User Workspace)
+              {mode === "demo" ? "Check a file format" : "Upload an invoice"}
             </h3>
           </div>
           <p className="text-[13px] leading-[19px] text-text-secondary">
-            Drop PDF, PNG, or JPEG invoice here (max 5 MB, max 5 PDF pages). Validated via
-            magic bytes &amp; <span className="font-mono-tabular">pypdf</span>
+            Drop PDF, PNG, or JPEG invoice here (max 5 MB, max 5 PDF pages). File type and page limits are checked
             {mode === "demo" ? " (Sign in required)." : "."}
           </p>
         </div>
@@ -254,17 +251,15 @@ export function FileDropzoneCard({
             <span className="font-semibold">Document handling:</span>{" "}
             {mode === "user"
               ? "Use synthetic or non-confidential documents only. Files are sent to Google Gemini's free tier, which may use inputs and outputs to improve its products. Original files are not stored by InvoiceFlow; extracted fields remain in your workspace."
-              : "Public Demo uses synthetic documents. Local files are never sent to Google Gemini in Demo mode."}
+              : "Demo mode uses fictional invoices. Files selected here are checked in this browser and are not uploaded."}
           </p>
         </div>
 
         {mode === "demo" && selectedFile && (
           <Alert variant="info">
-            <AlertTitle>Demo Mode Safeguard</AlertTitle>
+            <AlertTitle>File format check only</AlertTitle>
             <AlertDescription>
-              Local files are validated only inside your browser and are never uploaded or sent
-              to Gemini from Public Demo mode. Sign in to run live AI extraction, or choose a
-              synthetic fixture on the right.
+              This checks the file format only. Choose a sample invoice to explore review without uploading your file.
             </AlertDescription>
           </Alert>
         )}
@@ -279,13 +274,11 @@ export function FileDropzoneCard({
             onClick={onSubmitLiveUpload}
             className="w-full sm:w-auto"
           >
-            Run Live Extraction →
+            Process invoice →
           </Button>
         ) : (
-          <Button asChild variant="default" className="w-full sm:w-auto">
-            <Link to="/login" onClick={onCloseModal}>
-              Sign In to Upload Live →
-            </Link>
+          <Button type="button" variant="default" className="w-full sm:w-auto" onClick={() => document.getElementById("sample-invoice-list")?.focus()}>
+            Try a sample invoice
           </Button>
         )}
       </div>

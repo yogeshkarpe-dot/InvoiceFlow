@@ -1,0 +1,81 @@
+{
+  "scope": "Fresh isolated local acceptance of uncommitted combined B/C/D.1 candidate; production observations read-only",
+  "environment": {
+    "python": "3.12.13",
+    "node": "v26.14.0",
+    "browser": "Chrome channel / Windows",
+    "api": "http://127.0.0.1:8004",
+    "preview": "http://localhost:4178"
+  },
+  "backend": {
+    "passed": 158,
+    "intentional_live_skip": 1,
+    "warnings": 2
+  },
+  "frontend": {
+    "passed": 153,
+    "files": 23
+  },
+  "browser_groups": 8,
+  "core_states": 31,
+  "extra_states": 6,
+  "matrix_checks": 78,
+  "unexpected_matrix_page_errors": [],
+  "interactions": [
+    {
+      "name": "keyboard-review-tabs",
+      "status": "PASS"
+    },
+    {
+      "name": "workspace-switch-cancel",
+      "status": "PASS"
+    },
+    {
+      "name": "workspace-switch-confirm",
+      "status": "PASS"
+    },
+    {
+      "name": "cold-start-43s-loading",
+      "status": "PASS"
+    },
+    {
+      "name": "controlled-cold-start-timing",
+      "status": "PASS",
+      "elapsed_ms": 43615,
+      "requests": 1
+    },
+    {
+      "name": "cold-start-43s-recovered",
+      "status": "PASS"
+    }
+  ],
+  "rc01_conflict": {
+    "result": "PASS",
+    "scope": "Isolated local private invoice; controlled 409 PATCH; no save persisted",
+    "internal_code_hidden": true,
+    "diagnostic_hidden": true,
+    "draft_preserved": true
+  },
+  "static_checks": {
+    "TypeScript": "PASS",
+    "ESLint": "PASS",
+    "Ruff": "PASS",
+    "production_build": "PASS",
+    "whitespace": "PASS"
+  },
+  "documentation_link_scope": [
+    "docs/PRODUCT-RELEASE-CANDIDATE-REPORT.md",
+    "docs/qa/step10.6d/finding-status.md",
+    "docs/qa/step10.6d/release-inventory.md"
+  ],
+  "broken_relative_links": [],
+  "original_confirmed_findings": 61,
+  "separate_recommendations": 4,
+  "content_occurrences_accounted": 127,
+  "limitations": [
+    "No remote CI on the uncommitted candidate",
+    "No new deployment or edge-runtime/cookie verification",
+    "Targeted accessibility only; Figma unavailable"
+  ],
+  "result": "PASS"
+}

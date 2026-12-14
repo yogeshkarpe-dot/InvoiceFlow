@@ -44,8 +44,7 @@ export function SessionExpiredDialog() {
           </div>
           <DialogTitle>Session Expired</DialogTitle>
           <DialogDescription>
-            {sessionExpiredReason} Any unsaved in-memory workspace state has been cleared for
-            security.
+            {sessionExpiredReason} Unsaved changes are no longer available. Sign in again to continue.
           </DialogDescription>
         </DialogHeader>
 
@@ -58,7 +57,7 @@ export function SessionExpiredDialog() {
               navigate("/");
             }}
           >
-            Continue in Public Demo
+            Try demo
           </Button>
           <Button
             type="button"

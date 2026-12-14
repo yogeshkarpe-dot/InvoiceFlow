@@ -39,25 +39,25 @@ export interface DuplicateSignalDisplayMeta {
 
 const DUPLICATE_SIGNAL_META: Record<string, DuplicateSignalDisplayMeta> = {
   exact_file_duplicate: {
-    badgeLabel: "Exact File Duplicate (SHA-256)",
+    badgeLabel: "Matching file",
     severityLabel: "High Severity",
     isExactSignal: true,
     explanation:
-      "Document bytes match an active invoice in this workspace (identical SHA-256 checksum).",
+      "The same file was already added to your invoices.",
   },
   vendor_invoice_number_duplicate: {
-    badgeLabel: "Exact Business ID Duplicate",
+    badgeLabel: "Matching vendor and invoice number",
     severityLabel: "High Severity",
     isExactSignal: true,
     explanation:
-      "Normalized vendor name and normalized invoice number match an existing active invoice.",
+      "The vendor and invoice number match an existing invoice.",
   },
   near_duplicate: {
-    badgeLabel: "Near Duplicate Heuristic (±3 Days)",
+    badgeLabel: "Possible duplicate",
     severityLabel: "Medium Severity",
     isExactSignal: false,
     explanation:
-      "Same normalized vendor, identical grand total, and invoice date within ±3 days. Heuristic match only — verify before deciding.",
+      "The vendor and total match another invoice dated within three days. Compare both invoices before deciding.",
   },
 };
 
@@ -179,7 +179,7 @@ export function evaluateApprovalEligibility(params: {
       requiresDuplicateOverride,
       blockCode: "UNSAVED_CHANGES",
       blockReason:
-        "You have unsaved edits. Save Changes so deterministic backend validation runs on your updates before approving.",
+        "You have unsaved changes. Save them to check the amounts before approving.",
     };
   }
 
@@ -210,7 +210,7 @@ export function evaluateApprovalEligibility(params: {
 export function describeDuplicateSignal(signalType: string): DuplicateSignalDisplayMeta {
   return (
     DUPLICATE_SIGNAL_META[signalType] ?? {
-      badgeLabel: signalType,
+      badgeLabel: "Possible duplicate",
       severityLabel: "Flagged",
       isExactSignal: false,
       explanation:
@@ -237,7 +237,7 @@ export function resolveValidationFieldTarget(field: string): {
   if (lineMatch) {
     const idx = Number.parseInt(lineMatch[1] ?? "0", 10);
     const subField = lineMatch[2] ?? "line_total";
-    const subLabel = LINE_SUBFIELD_LABELS[subField] ?? subField;
+    const subLabel = LINE_SUBFIELD_LABELS[subField] ?? "Amount";
     return {
       label: `Line #${idx + 1} · ${subLabel}`,
       domId: null,
@@ -246,7 +246,7 @@ export function resolveValidationFieldTarget(field: string): {
   }
 
   return {
-    label: field,
+    label: "Invoice detail",
     domId: null,
     dataAttrField: null,
   };

@@ -43,6 +43,7 @@ from app.services.workspace import validate_workspace_owner, workspace_condition
 @dataclass(frozen=True, slots=True)
 class InvoiceListFilters:
     q: str | None = None
+    flagged: bool = False
     status_filter: str | None = None
     validation_status: str | None = None
     duplicate_status: str | None = None
@@ -263,6 +264,11 @@ def list_invoices_for_workspace(
 
     conditions = list(workspace_conditions(Invoice, is_demo=is_demo, user_id=user_id))
 
+    if f.flagged:
+        conditions.append(or_(
+            Invoice.validation_status == "failed",
+            Invoice.duplicate_status == "potential_duplicate",
+        ))
     if f.status_filter:
         conditions.append(Invoice.status == f.status_filter)
     if f.validation_status:

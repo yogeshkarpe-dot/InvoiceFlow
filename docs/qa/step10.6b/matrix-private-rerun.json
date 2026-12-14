@@ -1,0 +1,62 @@
+{
+  "results": [
+    {
+      "name": "private-disabled-empty",
+      "status": "PASS"
+    },
+    {
+      "name": "private-disabled-add",
+      "status": "PASS"
+    },
+    {
+      "name": "responsive",
+      "path": "/settings/profile",
+      "width": 1920,
+      "height": 1080,
+      "status": "PASS"
+    },
+    {
+      "name": "responsive",
+      "path": "/settings/profile",
+      "width": 1440,
+      "height": 900,
+      "status": "PASS"
+    },
+    {
+      "name": "responsive",
+      "path": "/settings/profile",
+      "width": 1366,
+      "height": 768,
+      "status": "PASS"
+    },
+    {
+      "name": "responsive",
+      "path": "/settings/profile",
+      "width": 1024,
+      "height": 768,
+      "status": "PASS"
+    },
+    {
+      "name": "responsive",
+      "path": "/settings/profile",
+      "width": 768,
+      "height": 1024,
+      "status": "PASS"
+    },
+    {
+      "name": "responsive",
+      "path": "/settings/profile",
+      "width": 390,
+      "height": 844,
+      "status": "PASS"
+    },
+    {
+      "name": "responsive",
+      "path": "/settings/profile",
+      "width": 360,
+      "height": 800,
+      "status": "PASS"
+    }
+  ],
+  "pageErrors": []
+}

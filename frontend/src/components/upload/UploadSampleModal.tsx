@@ -16,7 +16,8 @@ import { FileDropzoneCard } from "@/components/upload/FileDropzoneCard";
 import { useAuth } from "@/contexts/auth-context";
 import { useInvoiceExtraction } from "@/hooks/useInvoiceExtraction";
 import { cn } from "@/lib/utils";
-import { checkHealth } from "@/lib/api";
+import { useCapabilities } from "@/hooks/useCapabilities";
+import { requestWorkspaceChange } from "@/hooks/useUnsavedNavigationGuard";
 
 export interface UploadSampleModalProps {
   open: boolean;
@@ -25,17 +26,12 @@ export interface UploadSampleModalProps {
 
 export function UploadSampleModal({ open, onOpenChange }: UploadSampleModalProps) {
   const { mode, logout } = useAuth();
+  const switchingRef = React.useRef(false);
+  const [switching, setSwitching] = React.useState(false);
   const navigate = useNavigate();
   const workflow = useInvoiceExtraction(open);
-  const [liveCapability, setLiveCapability] = React.useState<boolean | null>(null);
-  React.useEffect(() => {
-    if (!open) return;
-    let active = true;
-    void checkHealth().then((health) => {
-      if (active) setLiveCapability(typeof health.live_extraction_enabled === "boolean" ? health.live_extraction_enabled : null);
-    }).catch(() => { if (active) setLiveCapability(null); });
-    return () => { active = false; };
-  }, [open]);
+  const capability = useCapabilities(open);
+  const liveCapability = capability.status === "ready" ? capability.liveExtraction : null;
 
   const activeSample = React.useMemo(
     () =>
@@ -51,12 +47,12 @@ export function UploadSampleModal({ open, onOpenChange }: UploadSampleModalProps
         return;
       }
       if (!nextOpen) {
-        setLiveCapability(null);
+        capability.reset();
         workflow.resetWorkflow();
       }
       onOpenChange(nextOpen);
     },
-    [onOpenChange, workflow],
+    [onOpenChange, workflow, capability],
   );
 
   const handleOpenReview = React.useCallback(
@@ -70,10 +66,10 @@ export function UploadSampleModal({ open, onOpenChange }: UploadSampleModalProps
 
   const handleCloseImmediate = React.useCallback(() => {
     if (workflow.isBusy) return;
-    setLiveCapability(null);
+    capability.reset();
     workflow.resetWorkflow();
     onOpenChange(false);
-  }, [onOpenChange, workflow]);
+  }, [onOpenChange, workflow, capability]);
 
   const isSelectionView = workflow.stage === "idle";
 
@@ -100,16 +96,17 @@ export function UploadSampleModal({ open, onOpenChange }: UploadSampleModalProps
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2">
               <DialogTitle className="text-[18px] leading-[26px] font-semibold text-text-primary">
-                Process Invoice — AI Structured Extraction
+                {mode === "user" && liveCapability === true ? "Add invoice" : "Try a sample invoice"}
               </DialogTitle>
               <Badge variant={mode === "user" ? "info" : "secondary"}>
-                {mode === "user" ? "Private Workspace" : "Public Demo"}
+                {mode === "user" ? "Private Workspace" : "Demo mode"}
               </Badge>
             </div>
             <DialogDescription>
               {mode === "user" && liveCapability === true
-                ? "Upload a single PDF, PNG, or JPEG invoice (max 5 MB, max 5 pages) for schema-locked Gemini extraction and deterministic accounting validation."
-                : "Inspect local file format validation or replay a synthetic demo invoice into your browser session without calling Google Gemini."}
+                ? "Choose a PDF, JPG or PNG invoice up to 5 MB and 5 PDF pages. Review the extracted details before approving."
+                : mode === "user" ? "Explore fictional invoices in demo mode. Your private invoices will not change."
+                : "Choose a sample to explore invoice review. Sample invoices contain fictional business data."}
             </DialogDescription>
           </div>
 
@@ -132,13 +129,20 @@ export function UploadSampleModal({ open, onOpenChange }: UploadSampleModalProps
                 <div className="space-y-3">
                 <p role="status" className="rounded-[var(--radius-sm)] border border-border-default bg-bg-muted p-4 text-sm text-text-secondary">
                   {liveCapability === false
-                    ? "Live AI extraction is intentionally disabled in this hosted portfolio. Choose a synthetic sample to explore extraction and review without Gemini processing."
-                    : "Live extraction availability could not be confirmed. Synthetic samples remain available without Gemini processing. Close and reopen to check again."}
+                    ? "Live invoice processing is intentionally disabled in this hosted demo. Explore sample invoices in demo mode."
+                    : capability.status === "loading" ? "Checking invoice processing availability..." : "Invoice processing availability could not be checked. Close and reopen to try again, or explore samples."}
                 </p>
-                <Button onClick={() => void logout().then(() => workflow.resetWorkflow())}>Sign out and try synthetic samples</Button>
+                <Button disabled={switching} aria-busy={switching} onClick={() => requestWorkspaceChange(() => {
+                  if (switchingRef.current) return;
+                  switchingRef.current = true; setSwitching(true);
+                  void logout().then(() => {
+                    workflow.resetWorkflow(); onOpenChange(false); navigate("/");
+                    requestAnimationFrame(() => document.getElementById("main-content")?.focus());
+                  }).finally(() => { switchingRef.current = false; setSwitching(false); });
+                })}>{switching ? "Opening demo…" : "Sign out and open demo"}</Button>
                 </div>
               ) : (
-              <FileDropzoneCard
+              mode === "user" ? <FileDropzoneCard
                 mode={mode}
                 selectedFile={workflow.selectedFile}
                 validationError={workflow.fileValidationError}
@@ -148,13 +152,13 @@ export function UploadSampleModal({ open, onOpenChange }: UploadSampleModalProps
                 onClearFile={workflow.clearFile}
                 onSubmitLiveUpload={() => void workflow.submitLiveUpload()}
                 onCloseModal={handleCloseImmediate}
-              />
+              /> : <p className="text-sm text-text-secondary">Choose a sample invoice to review fictional business data. Your changes stay in this tab; reset demo to start again. No file upload or live AI processing is needed.</p>
               )}
             </div>
 
             <div className="md:col-span-6">
               {mode === "user" && liveCapability !== true ? (
-                <p className="text-sm text-text-secondary">Synthetic samples replay documented invoice fixtures in the public demo. Changes stay in your browser session and do not create private invoices.</p>
+                <p className="text-sm text-text-secondary">Opening demo signs you out. Samples use fictional data; changes stay in this tab and do not enter your private invoice list.</p>
               ) : (
               <DemoSampleFixtureList
                 mode={mode}

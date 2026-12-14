@@ -248,7 +248,7 @@ function renderDashboard(initialEntries: string[] = ["/"], bundle: AuthTokenResp
   );
 }
 
-describe("Step 7.4 — Executive Dashboard (KPIs, Recharts, Date Filters, Workspaces & Security)", () => {
+describe("Step 7.4 — Invoice overview (KPIs, Recharts, Date Filters, Workspaces & Security)", () => {
   afterEach(() => {
     cleanup();
     vi.restoreAllMocks();
@@ -269,10 +269,33 @@ describe("Step 7.4 — Executive Dashboard (KPIs, Recharts, Date Filters, Worksp
     expect(within(metricsSection).getByText("3")).toBeInTheDocument();
     expect(within(metricsSection).getByText("$3,290.00 USD awaiting decision")).toBeInTheDocument();
     expect(within(metricsSection).getByText("2")).toBeInTheDocument();
-    expect(screen.getByText(/Avg AI Confidence: 94.2%/i)).toBeInTheDocument();
+    expect(screen.queryByText(/Avg AI Confidence/i)).not.toBeInTheDocument();
+    expect(within(metricsSection).getByRole("link", { name: /Needs attention/i })).toHaveAttribute("href", "/invoices?flagged=true");
+    expect(within(metricsSection).getByRole("link", { name: /Approved invoice total/i })).toHaveAttribute("href", "/invoices?status=approved&currency=USD");
     // Null total_amount on failed record renders explicitly as Not detected, never $0.00
     expect(screen.getAllByText("Not detected").length).toBeGreaterThan(0);
     expect(screen.getAllByText("€960.00").length).toBeGreaterThan(0);
+  });
+
+  it("preserves date scope on count links and currency scope only on monetary links", async () => {
+    const summary = makeDemoSummaryUsd();
+    summary.date_from = "2026-11-01";
+    summary.date_to = "2026-11-30";
+    vi.spyOn(dashboardApi, "getDashboardSummary").mockResolvedValue(summary);
+    vi.spyOn(invoicesApi, "listInvoices").mockResolvedValue(makeRecentList(DEMO_RECENT_ITEMS));
+    renderDashboard(["/"]);
+    await screen.findByText("$14,690.00");
+    const metrics = within(screen.getByRole("region", { name: "Workspace key metrics" }));
+    const pendingUrl = new URL(screen.getByRole("link", { name: /View pending invoices/i }).getAttribute("href")!, "https://local.example");
+    expect(pendingUrl.searchParams.get("date_from")).toBe("2026-11-01");
+    expect(pendingUrl.searchParams.get("date_to")).toBe("2026-11-30");
+    expect(pendingUrl.searchParams.get("status")).toBe("needs_review");
+    for (const label of [/Total Invoices/i, /Pending Review/i, /Needs attention/i, /Approved invoice total/i]) {
+      const url = new URL(metrics.getByRole("link", { name: label }).getAttribute("href")!, "https://local.example");
+      expect(url.searchParams.get("date_from")).toBe("2026-11-01");
+      expect(url.searchParams.get("date_to")).toBe("2026-11-30");
+      expect(url.searchParams.get("currency")).toBe(label.source.includes("Approved") ? "USD" : null);
+    }
   });
 
   it("3. renders Monthly Spend, Top Vendors, and Status Distribution charts from API responses", async () => {
@@ -281,7 +304,7 @@ describe("Step 7.4 — Executive Dashboard (KPIs, Recharts, Date Filters, Worksp
 
     renderDashboard(["/"]);
 
-    await screen.findByText("Monthly Approved Spend (USD)", {}, { timeout: 5000 });
+    await screen.findByText("Monthly Approved invoice total (USD)", {}, { timeout: 5000 });
     expect(screen.getByText("Top Vendors by Volume (USD)")).toBeInTheDocument();
     expect(screen.getByText("Status Distribution")).toBeInTheDocument();
 
@@ -385,9 +408,9 @@ describe("Step 7.4 — Executive Dashboard (KPIs, Recharts, Date Filters, Worksp
       screen.getByText(/No approved USD invoices recorded for this period/i),
     ).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: /Upload Invoice/i }));
+    fireEvent.click(screen.getByRole("button", { name: /View invoice options/i }));
     expect(
-      await screen.findByText("Process Invoice — AI Structured Extraction"),
+      await screen.findByRole("heading", { name: "Try a sample invoice" }),
     ).toBeInTheDocument();
   });
 
@@ -406,7 +429,7 @@ describe("Step 7.4 — Executive Dashboard (KPIs, Recharts, Date Filters, Worksp
     renderDashboard(["/"]);
 
     expect(screen.getByLabelText("Loading dashboard metrics")).toBeInTheDocument();
-    expect(screen.getByText("Waking backend service...")).toBeInTheDocument();
+    expect(screen.getByText("Loading your workspace...")).toBeInTheDocument();
 
     await act(async () => {
       resolveDash(makeDemoSummaryUsd());
@@ -428,7 +451,7 @@ describe("Step 7.4 — Executive Dashboard (KPIs, Recharts, Date Filters, Worksp
     renderDashboard(["/"]);
 
     await screen.findByText("Unable to load dashboard metrics");
-    expect(screen.getByText("DATABASE_UNAVAILABLE")).toBeInTheDocument();
+    expect(screen.queryByText("DATABASE_UNAVAILABLE")).not.toBeInTheDocument();
     expect(screen.queryByText("$14,690.00")).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: /Try again/i }));
@@ -443,8 +466,8 @@ describe("Step 7.4 — Executive Dashboard (KPIs, Recharts, Date Filters, Worksp
     renderDashboard(["/"]);
     await screen.findByText("$14,690.00");
 
-    expect(screen.getAllByText("Math Error").length).toBeGreaterThan(0);
-    expect(screen.getAllByText("Near Duplicate").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Needs correction").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Possible duplicate").length).toBeGreaterThan(0);
     expect(screen.getAllByText("Pending Review").length).toBeGreaterThan(0);
     expect(screen.getAllByText("Rejected").length).toBeGreaterThan(0);
     expect(screen.getAllByText("Failed").length).toBeGreaterThan(0);
@@ -503,7 +526,7 @@ describe("Step 7.4 — Executive Dashboard (KPIs, Recharts, Date Filters, Worksp
 
     // 14690.00 + 1440.00 reflected solely in visitor's local demo sandbox
     await screen.findByText("$16,130.00");
-    expect(screen.getByText("Synthetic Data")).toBeInTheDocument();
+    expect(screen.getAllByText("Demo mode").length).toBeGreaterThan(0);
     expect(fetchSpy).toHaveBeenCalled();
     const calledUrls = fetchSpy.mock.calls.map(([arg]) =>
       typeof arg === "string" ? arg : arg instanceof Request ? arg.url : "",
@@ -547,7 +570,7 @@ describe("Step 7.4 — Executive Dashboard (KPIs, Recharts, Date Filters, Worksp
     expect(screen.queryByText("Alpha Private Corp")).not.toBeInTheDocument();
     expect(workspaceCache.keys().some((k) => k.startsWith("user:user-a"))).toBe(false);
 
-    // Logout -> clears User B caches and returns to Public Demo Sandbox
+    // Logout -> clears User B caches and returns to Demo mode
     fireEvent.click(screen.getByRole("button", { name: "Trigger Logout" }));
     await waitFor(() => {
       expect(screen.getByTestId("dash-mode")).toHaveTextContent("demo");
@@ -590,7 +613,7 @@ describe("Step 7.4 — Executive Dashboard (KPIs, Recharts, Date Filters, Worksp
     const currencyGroup = screen.getByRole("group", { name: "Currency scope" });
     fireEvent.click(within(currencyGroup).getByRole("button", { name: /EUR/i }));
 
-    await screen.findByText("Approved Spend (EUR)");
+    await screen.findByText("Approved invoice total (EUR)");
     expect(screen.getByText("€0.00")).toBeInTheDocument();
     expect(screen.getByText("€960.00 EUR awaiting decision")).toBeInTheDocument();
     expect(dashSpy).toHaveBeenLastCalledWith(

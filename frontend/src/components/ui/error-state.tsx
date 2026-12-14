@@ -16,7 +16,7 @@ export interface ErrorStateProps extends React.HTMLAttributes<HTMLDivElement> {
 export function ErrorState({
   title = "Something went wrong",
   message,
-  errorCode,
+  errorCode: _errorCode,
   onRetry,
   retryLabel = "Try again",
   action,
@@ -39,11 +39,6 @@ export function ErrorState({
             <h3 className="text-[14px] leading-[20px] font-semibold text-status-danger-fg">
               {title}
             </h3>
-            {errorCode && (
-              <code className="font-mono-tabular rounded-[var(--radius-xs)] border border-status-danger-border bg-bg-surface px-1.5 py-0.5 text-[11px] text-status-danger-fg">
-                {errorCode}
-              </code>
-            )}
           </div>
           <p className="text-[13px] leading-[18px] text-status-danger-fg/90">{message}</p>
         </div>

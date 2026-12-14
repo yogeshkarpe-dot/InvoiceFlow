@@ -1,0 +1,22 @@
+[
+  {
+    "name": "activity",
+    "width": 1440,
+    "height": 900,
+    "heading": [
+      "Activity history"
+    ],
+    "overflow": false,
+    "status": "PASS"
+  },
+  {
+    "name": "mobile-activity",
+    "width": 390,
+    "height": 844,
+    "heading": [
+      "Activity history"
+    ],
+    "overflow": false,
+    "status": "PASS"
+  }
+]

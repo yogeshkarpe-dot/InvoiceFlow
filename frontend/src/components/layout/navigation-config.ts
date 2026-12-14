@@ -32,7 +32,7 @@ export const WORKSPACE_NAV_ITEMS: readonly NavItemConfig[] = [
   },
   {
     id: "audit",
-    label: "Audit Log",
+    label: "Activity",
     to: "/audit",
     icon: Clock,
   },
@@ -41,7 +41,7 @@ export const WORKSPACE_NAV_ITEMS: readonly NavItemConfig[] = [
 export const ACCOUNT_NAV_ITEMS: readonly NavItemConfig[] = [
   {
     id: "profile",
-    label: "Profile & Security",
+    label: "Account settings",
     to: "/settings/profile",
     icon: UserCog,
   },
@@ -50,13 +50,13 @@ export const ACCOUNT_NAV_ITEMS: readonly NavItemConfig[] = [
 export function resolveRouteHeaderMetadata(pathname: string): ShellHeaderMetadata {
   if (pathname === "/") {
     return {
-      title: "Executive Dashboard",
+      title: "Invoice overview",
       breadcrumbs: [{ label: "Workspace" }, { label: "Dashboard" }],
     };
   }
   if (pathname === "/invoices") {
     return {
-      title: "Invoice History & Ledger Queue",
+      title: "Invoices",
       breadcrumbs: [{ label: "Workspace", to: "/" }, { label: "Invoices" }],
     };
   }
@@ -70,7 +70,7 @@ export function resolveRouteHeaderMetadata(pathname: string): ShellHeaderMetadat
       }
     })();
     return {
-      title: "Invoice Review Workbench",
+      title: "Invoice review",
       breadcrumbs: [
         { label: "Invoices", to: "/invoices" },
         { label: decodedId || "Detail" },
@@ -79,14 +79,14 @@ export function resolveRouteHeaderMetadata(pathname: string): ShellHeaderMetadat
   }
   if (pathname === "/audit") {
     return {
-      title: "Global Audit Log",
-      breadcrumbs: [{ label: "Workspace", to: "/" }, { label: "Audit Log" }],
+      title: "Activity",
+      breadcrumbs: [{ label: "Workspace", to: "/" }, { label: "Activity" }],
     };
   }
   if (pathname === "/settings/profile") {
     return {
-      title: "Account Profile & Security",
-      breadcrumbs: [{ label: "Workspace", to: "/" }, { label: "Profile & Security" }],
+      title: "Account settings",
+      breadcrumbs: [{ label: "Workspace", to: "/" }, { label: "Account settings" }],
     };
   }
   return {

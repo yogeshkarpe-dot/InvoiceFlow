@@ -201,13 +201,13 @@ describe("UploadSampleModal (S-03 & S-03b)", () => {
   it.each([false, undefined])("fails closed for capability %s", async capability => {
     vi.mocked(api.checkHealth).mockResolvedValue({ status: "ok", database: "ok", demo_seeded: true, gemini_configured: false, live_extraction_enabled: capability, timestamp: new Date().toISOString() });
     await renderModalHarness({authenticated:true});
-    expect(screen.queryByRole("button", {name:/Run Live Extraction/})).not.toBeInTheDocument();
-    expect(screen.getByRole("status")).toHaveTextContent(capability === false ? "intentionally disabled" : "could not be confirmed");
+    expect(screen.queryByRole("button", {name:/Process invoice/})).not.toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent(capability === false ? "intentionally disabled in this hosted demo" : "could not be checked");
   });
   it("fails closed for unavailable capability", async () => {
     vi.mocked(api.checkHealth).mockRejectedValue(new Error("unavailable"));
     await renderModalHarness({authenticated:true});
-    expect(screen.queryByRole("button", {name:/Run Live Extraction/})).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", {name:/Process invoice/})).not.toBeInTheDocument();
   });
   afterEach(() => {
     URL.createObjectURL = ORIGINAL_CREATE_OBJECT_URL;
@@ -254,7 +254,7 @@ describe("UploadSampleModal (S-03 & S-03b)", () => {
     expect(screen.getByText("northstar.pdf")).toBeInTheDocument();
     expect(screen.getByText("PDF Document")).toBeInTheDocument();
 
-    const submitBtn = screen.getByRole("button", { name: "Run Live Extraction →" });
+    const submitBtn = screen.getByRole("button", { name: "Process invoice →" });
     expect(submitBtn).toBeEnabled();
 
     // Double-click must submit strictly once
@@ -273,27 +273,28 @@ describe("UploadSampleModal (S-03 & S-03b)", () => {
     act(() => {
       triggerPct?.(null);
     });
-    expect(screen.getByText("Uploading multipart payload...")).toBeInTheDocument();
+    expect(screen.getByText("Uploading your file...")).toBeInTheDocument();
 
     act(() => {
       triggerComplete?.();
       triggerSlow?.();
     });
     expect(
-      screen.getByText(/Running Gemini Pydantic JSON schema extraction/i),
+      screen.getByText(/Reading invoice details/i),
     ).toBeInTheDocument();
-    expect(screen.getByText("Waking backend service...")).toBeInTheDocument();
+    expect(screen.getByText("Loading your workspace...")).toBeInTheDocument();
 
     // Complete upload + extraction
     await act(async () => {
       resolveUpload(makeExtractionResponse());
     });
 
-    expect(screen.getByText("Invoice Extracted — Ready for Review")).toBeInTheDocument();
+    expect(screen.getByText("Invoice ready for review")).toBeInTheDocument();
+    expect(screen.queryByText(/AI confidence/i)).not.toBeInTheDocument();
     expect(screen.getByText("Northstar Cloud Hosting LLC")).toBeInTheDocument();
     expect(screen.getByText("$1,540.00")).toBeInTheDocument();
     expect(screen.getByText("Pending Review")).toBeInTheDocument();
-    expect(screen.getByText("Math Passed")).toBeInTheDocument();
+    expect(screen.getByText("Checks passed")).toBeInTheDocument();
     expect(screen.getByText("No Duplicate")).toBeInTheDocument();
 
     // Ephemeral in-memory File cached; private user caches invalidated; demo cache preserved
@@ -372,7 +373,7 @@ describe("UploadSampleModal (S-03 & S-03b)", () => {
     });
     expect(screen.queryByAltText("Preview of receipt.png")).not.toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "Run Live Extraction →" }),
+      screen.getByRole("button", { name: "Process invoice →" }),
     ).toBeDisabled();
   });
 
@@ -394,7 +395,7 @@ describe("UploadSampleModal (S-03 & S-03b)", () => {
     fireEvent.change(screen.getByLabelText("Choose invoice file (PDF, PNG, or JPEG)"), {
       target: { files: [pdf] },
     });
-    fireEvent.click(screen.getByRole("button", { name: "Run Live Extraction →" }));
+    fireEvent.click(screen.getByRole("button", { name: "Process invoice →" }));
 
     expect(screen.getByRole("button", { name: "Cancel Upload" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Cancel Upload" }));
@@ -403,7 +404,7 @@ describe("UploadSampleModal (S-03 & S-03b)", () => {
       expect(screen.getByText("cancel-me.pdf")).toBeInTheDocument();
     });
     expect(
-      screen.getByRole("button", { name: "Run Live Extraction →" }),
+      screen.getByRole("button", { name: "Process invoice →" }),
     ).toBeEnabled();
   });
 
@@ -453,12 +454,12 @@ describe("UploadSampleModal (S-03 & S-03b)", () => {
     fireEvent.change(screen.getByLabelText("Choose invoice file (PDF, PNG, or JPEG)"), {
       target: { files: [pdf] },
     });
-    fireEvent.click(screen.getByRole("button", { name: "Run Live Extraction →" }));
+    fireEvent.click(screen.getByRole("button", { name: "Process invoice →" }));
 
-    await screen.findByText("Invoice Extracted — Ready for Review");
+    await screen.findByText("Invoice ready for review");
     expect(screen.getByText("<script>alert('xss')</script>")).toBeInTheDocument();
     expect(document.querySelector("script")).toBeNull();
-    expect(screen.getAllByText(/Not detected \(null\)/i).length).toBeGreaterThanOrEqual(2);
+    expect(screen.getAllByText(/Not provided/i).length).toBeGreaterThanOrEqual(2);
     expect(screen.queryByText("$0.00")).not.toBeInTheDocument();
     expect(screen.getByText("Pending Review")).toBeInTheDocument();
   });
@@ -522,16 +523,18 @@ describe("UploadSampleModal (S-03 & S-03b)", () => {
     fireEvent.change(screen.getByLabelText("Choose invoice file (PDF, PNG, or JPEG)"), {
       target: { files: [pdf] },
     });
-    fireEvent.click(screen.getByRole("button", { name: "Run Live Extraction →" }));
+    fireEvent.click(screen.getByRole("button", { name: "Process invoice →" }));
 
-    await screen.findByText(expectCode);
+    expect((await screen.findAllByText("Invoice processing did not finish")).length).toBeGreaterThan(0);
+    expect(err.code).toBe(expectCode);
+    expect(screen.queryByText(expectCode)).not.toBeInTheDocument();
     if (expectCode === "CONFLICT") {
       expect(screen.getByRole("link", { name: /Open Invoices Ledger/i })).toBeInTheDocument();
     }
     if (expectRetry) {
       uploadSpy.mockResolvedValueOnce(makeExtractionResponse({ invoice_id: "inv-after-retry" }));
       fireEvent.click(screen.getByRole("button", { name: "Retry Extraction" }));
-      await screen.findByText("Invoice Extracted — Ready for Review");
+      await screen.findByText("Invoice ready for review");
       expect(uploadSpy).toHaveBeenCalledTimes(2);
     } else {
       expect(screen.queryByRole("button", { name: "Retry Extraction" })).not.toBeInTheDocument();
@@ -573,9 +576,9 @@ describe("UploadSampleModal (S-03 & S-03b)", () => {
     fireEvent.change(screen.getByLabelText("Choose invoice file (PDF, PNG, or JPEG)"), {
       target: { files: [pdf] },
     });
-    fireEvent.click(screen.getByRole("button", { name: "Run Live Extraction →" }));
+    fireEvent.click(screen.getByRole("button", { name: "Process invoice →" }));
 
-    await screen.findByText(/open Review directly instead of re-uploading/i);
+    await screen.findByText(/This invoice was saved. Open it for review instead of uploading it again/i);
     expect(listSpy).toHaveBeenCalledTimes(1);
     expect(sessionFileCache.get("inv-reconciled-9")).toBe(pdf);
     expect(screen.queryByRole("button", { name: "Retry Extraction" })).not.toBeInTheDocument();
@@ -604,9 +607,9 @@ describe("UploadSampleModal (S-03 & S-03b)", () => {
     fireEvent.change(screen.getByLabelText("Choose invoice file (PDF, PNG, or JPEG)"), {
       target: { files: [pdf] },
     });
-    fireEvent.click(screen.getByRole("button", { name: "Run Live Extraction →" }));
+    fireEvent.click(screen.getByRole("button", { name: "Process invoice →" }));
 
-    await screen.findByText(/no new invoice was created from this interrupted request/i);
+    await screen.findByText(/No new invoice was found. Check your invoice list before trying again/i);
     expect(screen.getByRole("button", { name: "Retry Extraction" })).toBeInTheDocument();
     expect(uploadSpy).toHaveBeenCalledTimes(1);
   });
@@ -628,10 +631,11 @@ describe("UploadSampleModal (S-03 & S-03b)", () => {
     fireEvent.change(screen.getByLabelText("Choose invoice file (PDF, PNG, or JPEG)"), {
       target: { files: [makeFile("expired.pdf", 1024, "application/pdf")] },
     });
-    fireEvent.click(screen.getByRole("button", { name: "Run Live Extraction →" }));
+    fireEvent.click(screen.getByRole("button", { name: "Process invoice →" }));
 
-    await screen.findByText("AUTH_TOKEN_EXPIRED");
-    expect(screen.getByRole("link", { name: "Sign In to Workspace →" })).toBeInTheDocument();
+    await screen.findByText(/Your session expired before processing finished/);
+    expect(screen.queryByText("AUTH_TOKEN_EXPIRED")).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Sign in →" })).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Close" }));
     fireEvent.click(screen.getByRole("button", { name: "Trigger Logout" }));
@@ -641,7 +645,7 @@ describe("UploadSampleModal (S-03 & S-03b)", () => {
     });
   });
 
-  it("runs Public Demo sample extraction strictly in sessionStorage, keeps local files off Gemini, supports sample retry, and detects session duplicates", async () => {
+  it("runs Demo mode sample extraction strictly in sessionStorage, keeps local files off Gemini, supports sample retry, and detects session duplicates", async () => {
     const uploadSpy = vi.spyOn(invoicesApi, "uploadInvoice");
     const listSpy = vi
       .spyOn(demoApi, "listDemoSamples")
@@ -675,20 +679,19 @@ describe("UploadSampleModal (S-03 & S-03b)", () => {
     await screen.findByText("Sample library unavailable");
     expect(listSpy).toHaveBeenCalledTimes(1);
 
-    fireEvent.click(screen.getByRole("button", { name: "Retry Sample List" }));
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
     await screen.findByText("Northstar Cloud Hosting LLC");
 
-    // Local file picked in Demo mode shows safeguard notice and NEVER triggers uploadInvoice
-    fireEvent.change(screen.getByLabelText("Choose invoice file (PDF, PNG, or JPEG)"), {
-      target: { files: [makeFile("private-draft.pdf", 1024, "application/pdf")] },
-    });
-    expect(screen.getByText("Demo Mode Safeguard")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Sign In to Upload Live →" })).toBeInTheDocument();
+    // Demo offers samples directly, without an unused file-format chooser.
+    expect(screen.queryByLabelText("Choose invoice file (PDF, PNG, or JPEG)")).not.toBeInTheDocument();
+    expect(screen.queryByText(/You can also check a local file format/)).not.toBeInTheDocument();
+    expect(screen.getByText(/No file upload or live AI processing is needed/)).toBeInTheDocument();
     expect(uploadSpy).not.toHaveBeenCalled();
 
     // Extracting Northstar sample persists only to DemoSandbox sessionStorage
     fireEvent.click(screen.getByRole("button", { name: /Northstar Cloud Hosting LLC/i }));
-    await screen.findByText("Invoice Extracted — Ready for Review");
+    await screen.findByText("Sample ready for review");
+    expect(screen.queryByText(/AI confidence/i)).not.toBeInTheDocument();
     expect(extractSpy).toHaveBeenCalledWith("northstar-clean", expect.any(Object));
     expect(screen.getByText("No Duplicate")).toBeInTheDocument();
 
@@ -701,8 +704,8 @@ describe("UploadSampleModal (S-03 & S-03b)", () => {
     // Extracting matching vendor + invoice number again flags GAP-07 near duplicate cleanly in Demo session
     fireEvent.click(screen.getByRole("button", { name: "Process Another" }));
     fireEvent.click(screen.getByRole("button", { name: /Northstar Cloud Hosting LLC/i }));
-    await screen.findByText("Invoice Extracted — Ready for Review");
-    expect(screen.getByText("Near Duplicate")).toBeInTheDocument();
+    await screen.findByText("Sample ready for review");
+    expect(screen.getByText("Possible duplicate")).toBeInTheDocument();
     expect(uploadSpy).not.toHaveBeenCalled();
 
     // Navigating via Review Invoice -> routes cleanly

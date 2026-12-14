@@ -1,3 +1,4 @@
+import { ProcessingAvailability } from "@/components/upload/ProcessingAvailability";
 import * as React from "react";
 import { ArrowLeft } from "lucide-react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
@@ -123,8 +124,8 @@ export function RegisterPage() {
           Create Account
         </h1>
         <CardDescription>
-          Provision your isolated private workspace with Gemini extraction and persistent audit logs.
-          New accounts start empty — synthetic Public Demo invoices stay in the demo sandbox.
+          <ProcessingAvailability />
+          Your workspace starts empty — sample invoices remain in demo mode.
         </CardDescription>
       </CardHeader>
 
@@ -300,7 +301,7 @@ export function RegisterPage() {
                 <span>Creating workspace...</span>
               </>
             ) : (
-              <span>Create Private Workspace</span>
+              <span>Create account</span>
             )}
           </Button>
         </form>

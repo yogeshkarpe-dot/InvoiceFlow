@@ -94,7 +94,7 @@ function mapUploadError(err: unknown, reconciliationNote: string | null = null):
   if (code === "LIVE_EXTRACTION_DISABLED") {
     return {
       code,
-      message: "Live AI extraction is intentionally disabled in this hosted portfolio. Choose a synthetic sample without Gemini processing.",
+      message: "Live invoice processing is intentionally disabled in this hosted demo. Try a sample invoice.",
       details: err.details,
       isAuthExpired: false,
       isConflict: false,
@@ -112,7 +112,7 @@ function mapUploadError(err: unknown, reconciliationNote: string | null = null):
     return {
       code,
       message:
-        "Your authenticated session expired before processing finished. Sign in again to upload this invoice.",
+        "Your session expired before processing finished. Sign in again to continue.",
       details: err.details,
       isAuthExpired: true,
       isConflict: false,
@@ -194,7 +194,7 @@ function mapUploadError(err: unknown, reconciliationNote: string | null = null):
     return {
       code,
       message:
-        "Rate limit reached while extracting invoices. Wait a few seconds before retrying.",
+        "Invoice processing limit reached. Wait a moment before trying again.",
       details: err.details,
       isAuthExpired: false,
       isConflict: false,
@@ -211,7 +211,7 @@ function mapUploadError(err: unknown, reconciliationNote: string | null = null):
     return {
       code,
       message:
-        "Google Gemini extraction service is unavailable or not configured on the server right now.",
+        "Invoice processing is temporarily unavailable. Try again later.",
       details: err.details,
       isAuthExpired: false,
       isConflict: false,
@@ -225,7 +225,7 @@ function mapUploadError(err: unknown, reconciliationNote: string | null = null):
       code,
       message:
         code === "REQUEST_TIMEOUT" || code === "EXTRACTION_TIMEOUT"
-          ? "AI extraction timed out while awaiting a response from the server."
+          ? "Invoice processing timed out. Check your invoice list before trying again."
           : "Network connection was interrupted during upload or extraction.",
       details: err.details,
       isAuthExpired: false,
@@ -239,7 +239,7 @@ function mapUploadError(err: unknown, reconciliationNote: string | null = null):
     code,
     message:
       err.message ||
-      "Unable to extract structured invoice data from this document. You can keep this file selected and retry.",
+      "Invoice details could not be read. Check the file and try again.",
     details: err.details,
     isAuthExpired: false,
     isConflict: false,
@@ -333,9 +333,9 @@ export function useInvoiceExtraction(isOpen: boolean): UseInvoiceExtractionResul
         if (cancelled || !mountedRef.current) return;
         if (err instanceof ApiClientError && err.code === "REQUEST_ABORTED") return;
         setDemoSamplesError(
-          err instanceof Error
+          err instanceof ApiClientError
             ? err.message
-            : "Could not load synthetic demo sample fixtures.",
+            : "Sample invoices could not be loaded. Try again.",
         );
       });
 
@@ -438,17 +438,17 @@ export function useInvoiceExtraction(isOpen: boolean): UseInvoiceExtractionResul
           invalidateWorkspaceInvoiceCaches("user", userId);
           return {
             matched: match,
-            note: "Workspace check found a newly persisted invoice from this upload attempt — open Review directly instead of re-uploading.",
+            note: "This invoice was saved. Open it for review instead of uploading it again.",
           };
         }
         return {
           matched: null,
-          note: "Verified workspace ledger: no new invoice was created from this interrupted request. Safe to retry.",
+          note: "No new invoice was found. Check your invoice list before trying again.",
         };
       } catch {
         return {
           matched: null,
-          note: "Could not confirm whether the server completed persistence before timeout. Check Invoices before retrying if unsure.",
+          note: "We could not confirm whether the invoice was saved. Check your invoice list before trying again.",
         };
       }
     },

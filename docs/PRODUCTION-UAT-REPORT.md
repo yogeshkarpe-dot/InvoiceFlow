@@ -1,5 +1,9 @@
 # Step 10.5 Production User Acceptance Testing
 
+## Step 10.6B local remediation boundary (2026-12-13)
+
+The [product content/correctness candidate](PRODUCT-CONTENT-REMEDIATION-REPORT.md) has passed local deterministic regression and rendered-page checks. It is not committed or deployed. Production evidence below remains attached to its original revisions and is not evidence of this new candidate. Production records were not changed in Step 10.6B. Final closure remains paused for the explicitly deferred Step 10.6C work and owner review.
+
 Step 10.5A has a local candidate for capability-aware intake and a longer dashboard wake window. See [the remediation report](UAT-REMEDIATION-REPORT.md). Historical production results below remain evidence for the deployed approved revision. Candidate deployment and production synthetic record verification require separate authorization.
 
 **2026-12-12 · NO-GO for Step 10.6.** Production demo and core authentication passed. The private upload interface offered live extraction and treated the deliberately disabled response as a Gemini outage or configuration problem. The 42.922-second delay test also showed that a first visitor may have to retry manually after about 15 seconds. Private invoice lifecycle acceptance and direct comparison to the approved Figma canvas remain blocked.

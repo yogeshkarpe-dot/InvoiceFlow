@@ -9,7 +9,7 @@ export const AUDIT_EVENT_TYPE_OPTIONS: ReadonlyArray<{
   label: string;
 }> = [
   { value: "invoice.uploaded", label: "Uploaded" },
-  { value: "invoice.extracted", label: "AI Extracted" },
+  { value: "invoice.extracted", label: "Details added" },
   { value: "invoice.updated", label: "Edited / Corrected" },
   { value: "invoice.validated", label: "Validation Check" },
   { value: "invoice.duplicate_detected", label: "Duplicate Flagged" },
@@ -28,7 +28,7 @@ export const AUDIT_ACTOR_TYPE_OPTIONS: ReadonlyArray<{
 }> = [
   { value: "user", label: "User" },
   { value: "system", label: "System" },
-  { value: "demo_seed", label: "Demo Seed" },
+  { value: "demo_seed", label: "Demo setup" },
   { value: "operator", label: "Operator" },
 ];
 
@@ -123,10 +123,10 @@ export function getAuditEventBadgeMeta(eventType: string): AuditEventBadgeMeta {
     case "invoice.uploaded":
       return { label: "Uploaded", variant: "secondary" };
     case "invoice.extracted":
-      return { label: "Extracted", variant: "info" };
+      return { label: "Details added", variant: "info" };
     default:
       return {
-        label: eventType.startsWith("auth.") ? "Security" : eventType,
+        label: eventType.startsWith("auth.") ? "Security" : "Activity",
         variant: "secondary",
       };
   }
@@ -137,15 +137,15 @@ export function getAuditActorLabel(actorType: string): string {
     case "user":
       return "User";
     case "demo_visitor":
-      return "Sandbox Visitor";
+      return "Demo visitor";
     case "system":
       return "System";
     case "demo_seed":
-      return "Demo Seed";
+      return "Demo setup";
     case "operator":
       return "Operator";
     default:
-      return actorType;
+      return "Account activity";
   }
 }
 
@@ -172,7 +172,7 @@ export function redactSensitiveMetadata(value: unknown): unknown {
 
 function formatDiffScalar(val: unknown): string {
   if (val === null || val === undefined || val === "") {
-    return "null";
+    return "Not provided";
   }
   if (typeof val === "object") {
     try {

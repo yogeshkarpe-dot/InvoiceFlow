@@ -1,0 +1,248 @@
+[
+  {
+    "name": "dashboard",
+    "status": "observed",
+    "heading": [
+      "Invoice overview"
+    ],
+    "overflow": false
+  },
+  {
+    "name": "invoices",
+    "status": "observed",
+    "heading": [
+      "Invoices"
+    ],
+    "overflow": false
+  },
+  {
+    "name": "activity",
+    "status": "observed",
+    "heading": [
+      "Activity history"
+    ],
+    "overflow": false
+  },
+  {
+    "name": "login",
+    "status": "observed",
+    "heading": [
+      "Sign In"
+    ],
+    "overflow": false
+  },
+  {
+    "name": "registration",
+    "status": "observed",
+    "heading": [
+      "Create Account"
+    ],
+    "overflow": false
+  },
+  {
+    "name": "recovery",
+    "status": "observed",
+    "heading": [
+      "Forgot Password"
+    ],
+    "overflow": false
+  },
+  {
+    "name": "reset-invalid",
+    "status": "observed",
+    "heading": [
+      "Reset link expired or invalid"
+    ],
+    "overflow": false
+  },
+  {
+    "name": "reset-ready",
+    "status": "observed",
+    "heading": [
+      "Reset Password"
+    ],
+    "overflow": false
+  },
+  {
+    "name": "not-found",
+    "status": "observed",
+    "heading": [],
+    "overflow": false
+  },
+  {
+    "name": "login-validation",
+    "status": "observed",
+    "heading": [
+      "Sign In"
+    ],
+    "overflow": false
+  },
+  {
+    "name": "demo-sample-selection",
+    "status": "observed",
+    "heading": [
+      "Invoice overview"
+    ],
+    "overflow": false
+  },
+  {
+    "name": "sample-result",
+    "status": "observed",
+    "heading": [
+      "Invoice overview"
+    ],
+    "overflow": false
+  },
+  {
+    "name": "review-fields",
+    "status": "observed",
+    "heading": [
+      "INV-2026-1042 — Northstar Cloud Hosting LLC"
+    ],
+    "overflow": false
+  },
+  {
+    "name": "review-json",
+    "status": "observed",
+    "heading": [
+      "INV-2026-1042 — Northstar Cloud Hosting LLC"
+    ],
+    "overflow": false
+  },
+  {
+    "name": "review-history",
+    "status": "observed",
+    "heading": [
+      "INV-2026-1042 — Northstar Cloud Hosting LLC"
+    ],
+    "overflow": false
+  },
+  {
+    "name": "approval",
+    "status": "observed",
+    "heading": [
+      "INV-2026-1042 — Northstar Cloud Hosting LLC"
+    ],
+    "overflow": false
+  },
+  {
+    "name": "rejection",
+    "status": "observed",
+    "heading": [
+      "INV-2026-1042 — Northstar Cloud Hosting LLC"
+    ],
+    "overflow": false
+  },
+  {
+    "name": "csv",
+    "status": "observed",
+    "heading": [
+      "Invoices"
+    ],
+    "overflow": false
+  },
+  {
+    "name": "empty-search",
+    "status": "observed",
+    "heading": [
+      "Invoices"
+    ],
+    "overflow": false
+  },
+  {
+    "name": "reset-demo",
+    "status": "observed",
+    "heading": [
+      "Invoice overview"
+    ],
+    "overflow": false
+  },
+  {
+    "name": "mobile-dashboard",
+    "status": "observed",
+    "heading": [
+      "Invoice overview"
+    ],
+    "overflow": false
+  },
+  {
+    "name": "mobile-invoices",
+    "status": "observed",
+    "heading": [
+      "Invoices"
+    ],
+    "overflow": false
+  },
+  {
+    "name": "mobile-navigation",
+    "status": "observed",
+    "heading": [
+      "Invoices"
+    ],
+    "overflow": false
+  },
+  {
+    "name": "mobile-review",
+    "status": "observed",
+    "heading": [
+      "INV-2026-1042 — Northstar Cloud Hosting LLC"
+    ],
+    "overflow": false
+  },
+  {
+    "name": "private-empty",
+    "status": "observed",
+    "heading": [
+      "Invoices"
+    ],
+    "overflow": false
+  },
+  {
+    "name": "profile",
+    "status": "observed",
+    "heading": [
+      "Account settings"
+    ],
+    "overflow": false
+  },
+  {
+    "name": "enabled-upload",
+    "status": "observed",
+    "heading": [
+      "Account settings"
+    ],
+    "overflow": false
+  },
+  {
+    "name": "extraction-progress",
+    "status": "observed",
+    "heading": [
+      "Account settings"
+    ],
+    "overflow": false
+  },
+  {
+    "name": "private-extraction-result",
+    "status": "observed",
+    "heading": [
+      "Account settings"
+    ],
+    "overflow": false
+  },
+  {
+    "name": "private-mismatch-review",
+    "status": "observed",
+    "heading": [
+      "STEP8-25000 — Synthetic Integration Supplies"
+    ],
+    "overflow": false
+  },
+  {
+    "name": "private-privacy-reference",
+    "status": "observed",
+    "heading": [
+      "STEP8-25000 — Synthetic Integration Supplies"
+    ],
+    "overflow": false
+  }
+]

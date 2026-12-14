@@ -30,7 +30,7 @@ test('Step 9 hosting CSP permits lazy PDF, mobile keyboard navigation and bounde
   };
   page.on('request', capture);
   await page.goto('/login');
-  await expect(page.getByRole('button', { name: 'Sign In to Workspace', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Sign in', exact: true })).toBeVisible();
   page.off('request', capture);
   expect([...initialJs].some(name => /pdf|SpendCharts/i.test(name))).toBe(false);
   const gzipBytes = [...initialJs].reduce((sum, file) => sum +
@@ -38,7 +38,7 @@ test('Step 9 hosting CSP permits lazy PDF, mobile keyboard navigation and bounde
   expect(gzipBytes).toBeLessThan(180000);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
-  await expect(page.locator('header')).toContainText('Public Demo');
+  await expect(page.locator('header')).toContainText('Demo mode');
   const menu = page.getByRole('button', { name: 'Open navigation menu' });
   await menu.focus();
   await page.keyboard.press('Enter');
@@ -48,7 +48,7 @@ test('Step 9 hosting CSP permits lazy PDF, mobile keyboard navigation and bounde
   await expect(menu).toBeFocused();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.getByRole('button', { name: /Upload.*Try Sample/ }).click();
+  await page.getByRole('button', { name: /Invoice options/ }).click();
   await page.getByRole('button', { name: /Clean USD Invoice/ }).click();
   await page.getByRole('button', { name: /Review Invoice/ }).click();
   await expect(page.locator('canvas')).toBeVisible();
@@ -71,7 +71,7 @@ test('Step 9 backend-unavailable public demo shows recovery without false succes
   });
   await page.route('**/api/**', route => route.abort('connectionrefused'));
   await page.goto('/');
-  await expect(page.locator('header')).toContainText('Public Demo');
+  await expect(page.locator('header')).toContainText('Demo mode');
   await expect(page.locator('main')).toContainText(/Retry|try again|connection|network/i);
   expect(privateRequests).toEqual([]);
   await page.unroute('**/api/**');

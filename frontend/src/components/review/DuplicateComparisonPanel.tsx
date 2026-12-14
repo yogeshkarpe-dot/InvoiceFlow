@@ -157,8 +157,8 @@ export function DuplicateComparisonPanel({
       <AlertDescription className="space-y-3">
         <p className="text-[12px] text-text-secondary">
           {hasExactSignal
-            ? "Deterministic exact file hash or normalized vendor/invoice-number matching triggered. Review candidate records before overriding or rejecting."
-            : "Heuristic near-duplicate signals triggered (±3 day window). Standard approval is paused until you inspect the candidate and either confirm an override justification or reject the duplicate."}
+            ? "This invoice has matching details. Compare the supplier, invoice number, date and amount before deciding."
+            : "The supplier and amount match another invoice dated within three days. Compare them before approving. If both are valid, explain why you are approving this invoice."}
         </p>
 
         {matches.length > 0 && (
@@ -187,10 +187,10 @@ export function DuplicateComparisonPanel({
                           {meta.severityLabel}
                         </span>
                       </div>
-                      <p className="font-medium text-text-primary">{match.reason}</p>
+                      <p className="font-medium text-text-primary">{meta.explanation}</p>
                       <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-text-secondary">
                         <span>
-                          Candidate ID:{" "}
+                          Reference:{" "}
                           <code className="font-mono-tabular text-text-primary">
                             {match.matched_invoice_id.slice(0, 8)}…
                           </code>
@@ -281,10 +281,10 @@ export function DuplicateComparisonPanel({
                                   Invoice #
                                 </td>
                                 <td className="py-1.5 px-2 font-mono-tabular text-text-primary">
-                                  {invoice.invoice_number ?? "null"}
+                                  {invoice.invoice_number ?? "Not provided"}
                                 </td>
                                 <td className="py-1.5 pl-2 font-mono-tabular text-text-primary">
-                                  {candidateState.detail.invoice_number ?? "null"}
+                                  {candidateState.detail.invoice_number ?? "Not provided"}
                                 </td>
                               </tr>
                               <tr>
@@ -292,10 +292,10 @@ export function DuplicateComparisonPanel({
                                   Invoice Date
                                 </td>
                                 <td className="py-1.5 px-2 font-mono-tabular text-text-primary">
-                                  {invoice.invoice_date ?? "null"}
+                                  {invoice.invoice_date ?? "Not provided"}
                                 </td>
                                 <td className="py-1.5 pl-2 font-mono-tabular text-text-primary">
-                                  {candidateState.detail.invoice_date ?? "null"}
+                                  {candidateState.detail.invoice_date ?? "Not provided"}
                                 </td>
                               </tr>
                               <tr>

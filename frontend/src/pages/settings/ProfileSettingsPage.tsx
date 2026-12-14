@@ -59,7 +59,7 @@ export function ProfileSettingsPage() {
 
   React.useEffect(() => {
     setHeaderMeta({
-      title: "Profile & Security",
+      title: "Account settings",
       breadcrumbs: [{ label: "Dashboard", to: "/" }, { label: "Account" }],
     });
   }, [setHeaderMeta]);
@@ -163,7 +163,7 @@ export function ProfileSettingsPage() {
         tone: "success",
         title: "Password updated",
         description:
-          "Password rotated cleanly. Other device sessions and prior refresh tokens have been revoked.",
+          "Password changed. Other signed-in devices have been signed out.",
       });
     },
     [applyAuthBundle, toast],
@@ -174,7 +174,7 @@ export function ProfileSettingsPage() {
     toast({
       tone: "info",
       title: "Signed out everywhere",
-      description: "All active refresh sessions and access tokens were revoked.",
+      description: "You have signed out on all devices.",
     });
     navigate("/login", { replace: true });
   }, [logout, navigate, toast]);
@@ -187,12 +187,12 @@ export function ProfileSettingsPage() {
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="text-[20px] leading-[28px] font-semibold tracking-[-0.02em] text-text-primary sm:text-[22px] sm:leading-[30px]">
-              Account Profile &amp; Security
+              Account settings
             </h1>
             <Badge variant="info">Private Workspace</Badge>
           </div>
           <p className="mt-1 text-[13px] leading-[18px] text-text-secondary">
-            Manage your authenticated identity, password credentials, and active session security.
+            Update your name and password, or sign out on other devices.
           </p>
         </div>
 

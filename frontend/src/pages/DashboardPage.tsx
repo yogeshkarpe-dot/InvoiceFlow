@@ -13,9 +13,7 @@ import { KpiCardsGrid } from "@/components/dashboard/KpiCard";
 import { RecentInvoicesCard } from "@/components/dashboard/RecentInvoicesCard";
 import { FeatureErrorBoundary } from "@/components/feedback/ErrorBoundary";
 import { useShellHeader } from "@/components/layout/shell-context";
-import { Badge } from "@/components/ui/badge";
 import { ErrorState } from "@/components/ui/error-state";
-import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/contexts/auth-context";
 import { useDashboardData } from "@/hooks/useDashboardData";
 import { ApiClientError } from "@/lib/api";
@@ -40,15 +38,9 @@ function sanitizeUrlDate(raw: string | null): string {
   return /^\d{4}-\d{2}-\d{2}$/.test(trimmed) ? trimmed : "";
 }
 
-function formatConfidencePercent(value: string | null | undefined): string | null {
-  if (!value) return null;
-  const num = Number(value);
-  if (!Number.isFinite(num)) return null;
-  return `${(num * 100).toFixed(1)}%`;
-}
 
 /**
- * S-01 / R-04 Executive Dashboard (`/`).
+ * S-01 / R-04 Invoice overview (`/`).
  * Displays single-currency KPIs, Recharts spend/vendor/status charts, Needs Attention queue,
  * and Recent Invoices scoped strictly to Public Demo or Authenticated Private Workspace.
  */
@@ -66,7 +58,7 @@ export function DashboardPage() {
 
   React.useEffect(() => {
     setHeaderMeta({
-      title: "Executive Dashboard",
+      title: "Invoice overview",
       breadcrumbs: [{ label: "Dashboard" }],
     });
   }, [setHeaderMeta]);
@@ -113,11 +105,9 @@ export function DashboardPage() {
     error instanceof ApiClientError
       ? error.message
       : error
-        ? "Unable to reach the dashboard API. Check your connection and retry."
+        ? "Your overview could not be loaded. Check your connection and try again."
         : null;
   const errorCode = error instanceof ApiClientError ? error.code : undefined;
-
-  const avgConfidenceLabel = formatConfidencePercent(summary?.kpis.avg_ai_confidence);
 
   return (
     <div className="space-y-5">
@@ -126,30 +116,17 @@ export function DashboardPage() {
         <div className="space-y-1">
           <div className="flex flex-col items-start gap-1.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-2">
             <h1 className="text-[21px] leading-[28px] font-semibold tracking-[-0.02em] text-text-primary sm:text-[24px] sm:leading-[32px]">
-              Accounts Payable Overview
+              Invoice overview
             </h1>
-            {mode === "demo" && (
-              <Badge variant="warning" className="font-normal">
-                Synthetic Data
-              </Badge>
-            )}
           </div>
           <p className="text-[13px] leading-[18px] text-text-secondary">
             {mode === "demo"
-              ? "Synthetic seeded workspace — monitor validation exceptions, duplicate risks, and approved spend."
-              : "Isolated private workspace — monitor extraction checks, duplicate risks, and approved spend."}
+              ? "Sample invoices — review invoice checks, possible duplicates and approved totals."
+              : "Your workspace — review invoice checks, possible duplicates and approved totals."}
           </p>
         </div>
 
-        <div className="min-h-[24px] shrink-0">
-          {isLoading ? (
-            <Skeleton className="h-[22px] w-36 rounded-full" />
-          ) : avgConfidenceLabel ? (
-            <Badge variant="secondary" className="font-mono-tabular w-fit shrink-0">
-              Avg AI Confidence: {avgConfidenceLabel}
-            </Badge>
-          ) : null}
-        </div>
+
       </div>
 
       {/* Filter Toolbar (always interactive outside cold initial load) */}
@@ -216,6 +193,8 @@ export function DashboardPage() {
             items={summary.attention_invoices}
             needsReviewCount={summary.kpis.needs_review_count}
             activeCurrency={summary.active_currency}
+            dateFrom={summary.date_from}
+            dateTo={summary.date_to}
           />
 
           <RecentInvoicesCard

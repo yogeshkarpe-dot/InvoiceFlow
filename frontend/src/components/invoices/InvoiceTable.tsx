@@ -3,7 +3,6 @@ import { ArrowDown, ArrowUp, ArrowUpDown, RefreshCw } from "lucide-react";
 import { Link } from "react-router-dom";
 
 import { InvoiceRowActions } from "@/components/invoices/InvoiceRowActions";
-import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Pagination } from "@/components/ui/pagination";
 import {
@@ -47,12 +46,6 @@ export interface InvoiceTableProps {
   onRequestDelete: (invoice: InvoiceSummaryItem) => void;
 }
 
-function formatConfidencePercent(value: string | null): string | null {
-  if (!value) return null;
-  const num = Number.parseFloat(value);
-  if (!Number.isFinite(num)) return null;
-  return `${Math.round(num * 100)}%`;
-}
 
 interface SortableHeadButtonProps {
   column: InvoiceSortBy;
@@ -187,7 +180,6 @@ export const InvoiceTable = React.memo(function InvoiceTable({
                 inv.total_amount !== null
                   ? formatCurrency(inv.total_amount, inv.currency ?? "USD")
                   : null;
-              const confidencePct = formatConfidencePercent(inv.ai_confidence);
 
               return (
                 <TableRow key={inv.id} tone={isWarningRow ? "warning" : "default"}>
@@ -258,15 +250,6 @@ export const InvoiceTable = React.memo(function InvoiceTable({
                       {inv.duplicate_status === "potential_duplicate" && (
                         <StatusBadge domain="duplicate" value={inv.duplicate_status} />
                       )}
-                      {confidencePct && (
-                        <Badge
-                          variant="outline"
-                          shape="square"
-                          className="font-mono-tabular text-[11px] text-text-secondary"
-                        >
-                          AI {confidencePct}
-                        </Badge>
-                      )}
                     </div>
                   </TableCell>
 
@@ -291,7 +274,6 @@ export const InvoiceTable = React.memo(function InvoiceTable({
             inv.total_amount !== null
               ? formatCurrency(inv.total_amount, inv.currency ?? "USD")
               : "Not detected";
-          const confidencePct = formatConfidencePercent(inv.ai_confidence);
 
           return (
             <div
@@ -341,15 +323,6 @@ export const InvoiceTable = React.memo(function InvoiceTable({
                   {inv.duplicate_status === "potential_duplicate" && (
                     <StatusBadge domain="duplicate" value={inv.duplicate_status} />
                   )}
-                  {confidencePct && (
-                    <Badge
-                      variant="outline"
-                      shape="square"
-                      className="font-mono-tabular text-[11px] text-text-secondary"
-                    >
-                      AI {confidencePct}
-                    </Badge>
-                  )}
                 </div>
 
                 <InvoiceRowActions invoice={inv} onRequestDelete={onRequestDelete} />
@@ -365,7 +338,7 @@ export const InvoiceTable = React.memo(function InvoiceTable({
           <span>
             Workspace:{" "}
             <strong className="font-medium text-text-primary">
-              {mode === "demo" ? "Synthetic Demo" : "Private Ledger"}
+              {mode === "demo" ? "Demo invoices" : "Private Ledger"}
             </strong>
           </span>
           <div className="inline-flex items-center gap-1.5">

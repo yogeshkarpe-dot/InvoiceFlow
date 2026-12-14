@@ -64,8 +64,8 @@ export function DemoSandboxProvider({ children }: { children: React.ReactNode })
     setResetVersion((prev) => prev + 1);
     toast({
       tone: "info",
-      title: "Demo sandbox reset",
-      description: "Synthetic demo workspace restored to initial state.",
+      title: "Demo reset",
+      description: "Sample invoices restored. Your account data is unchanged.",
     });
   }, [toast]);
 
@@ -103,17 +103,16 @@ export function DemoSandboxProvider({ children }: { children: React.ReactNode })
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-[17px]">
               <RotateCcw className="size-4 text-status-warning-fg" aria-hidden="true" />
-              <span>Reset Demo Sandbox?</span>
+              <span>Reset demo?</span>
             </DialogTitle>
             <DialogDescription id="reset-demo-description" className="pt-1 text-[13px] leading-[19px]">
-              This will clear your temporary browser sandbox changes and restore the synthetic demo
-              dataset to its clean baseline.
+              Your changes in this tab will be removed and the sample invoices restored.
             </DialogDescription>
           </DialogHeader>
 
           {changeItems.length > 0 && (
             <div className="rounded-[var(--radius-sm)] border border-status-warning-border bg-status-warning-bg/70 px-3.5 py-2.5 text-[12px] leading-[18px] text-status-warning-fg">
-              <p className="font-semibold">Unsaved browser sandbox changes to discard:</p>
+              <p className="font-semibold">Demo changes to remove:</p>
               <ul className="mt-1 list-disc pl-4">
                 {changeItems.map((label) => (
                   <li key={label}>{label}</li>
@@ -123,10 +122,8 @@ export function DemoSandboxProvider({ children }: { children: React.ReactNode })
           )}
 
           <p className="text-[12px] leading-[17px] text-text-secondary">
-            Only local <code className="font-mono text-[11px]">sessionStorage</code> sandbox state in
-            this browser tab is cleared. Shared synthetic seed data and registered private accounts
-            are untouched.
-          </p>
+            Only your demo changes in this tab are removed. Your account data is unchanged.
+</p>
 
           <DialogFooter className="pt-1">
             <Button

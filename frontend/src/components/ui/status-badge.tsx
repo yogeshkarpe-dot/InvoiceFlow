@@ -38,14 +38,14 @@ const INVOICE_STATUS_MAP: Record<InvoiceStatus, StatusPresentation> = {
 
 const VALIDATION_STATUS_MAP: Record<ValidationStatus, StatusPresentation> = {
   pending: { label: "Pending Check", variant: "secondary", icon: Clock },
-  passed: { label: "Math Passed", variant: "success", icon: ShieldCheck },
+  passed: { label: "Checks passed", variant: "success", icon: ShieldCheck },
   warning: { label: "Warning", variant: "warning", icon: AlertTriangle },
-  failed: { label: "Math Error", variant: "destructive", icon: AlertCircle },
+  failed: { label: "Needs correction", variant: "destructive", icon: AlertCircle },
 };
 
 const DUPLICATE_STATUS_MAP: Record<DuplicateStatus | "exact_duplicate", StatusPresentation> = {
   none: { label: "No Duplicate", variant: "secondary", icon: CheckCircle2 },
-  potential_duplicate: { label: "Near Duplicate", variant: "warning", icon: Copy },
+  potential_duplicate: { label: "Possible duplicate", variant: "warning", icon: Copy },
   exact_duplicate: { label: "Exact Duplicate", variant: "destructive", icon: Copy },
 };
 
@@ -55,21 +55,21 @@ export function StatusBadge({ domain, value, className }: StatusBadgeProps) {
   if (domain === "invoice") {
     presentation =
       INVOICE_STATUS_MAP[value as InvoiceStatus] ?? {
-        label: value,
+        label: "Result unavailable",
         variant: "outline",
         icon: Clock,
       };
   } else if (domain === "validation") {
     presentation =
       VALIDATION_STATUS_MAP[value as ValidationStatus] ?? {
-        label: value,
+        label: "Result unavailable",
         variant: "outline",
         icon: AlertTriangle,
       };
   } else {
     presentation =
       DUPLICATE_STATUS_MAP[value as DuplicateStatus | "exact_duplicate"] ?? {
-        label: value,
+        label: "Result unavailable",
         variant: "outline",
         icon: Copy,
       };

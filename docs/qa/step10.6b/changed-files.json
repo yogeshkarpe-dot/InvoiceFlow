@@ -1,0 +1,826 @@
+[
+  {
+    "file": "backend/app/api/routes/demo.py",
+    "classification": "Modified for Step 10.6B"
+  },
+  {
+    "file": "backend/app/api/routes/health.py",
+    "classification": "Modified for Step 10.6B"
+  },
+  {
+    "file": "backend/app/api/routes/invoices.py",
+    "classification": "Modified for Step 10.6B"
+  },
+  {
+    "file": "backend/app/schemas/health.py",
+    "classification": "Modified for Step 10.6B"
+  },
+  {
+    "file": "backend/app/services/invoice_workflow.py",
+    "classification": "Modified for Step 10.6B"
+  },
+  {
+    "file": "backend/tests/test_product_content_pg.py",
+    "classification": "New Step 10.6B file/evidence"
+  },
+  {
+    "file": "docs/API_CONTRACT.md",
+    "classification": "Modified for Step 10.6B"
+  },
+  {
+    "file": "docs/DEPLOYMENT-CHECKLIST.md",
+    "classification": "Modified for Step 10.6B"
+  },
+  {
+    "file": "docs/PRODUCT-CONTENT-REMEDIATION-REPORT.md",
+    "classification": "New Step 10.6B file/evidence"
+  },
+  {
+    "file": "docs/PRODUCT-MATURITY-AUDIT.md",
+    "classification": "Preserved earlier audit/owner work; status notice added where applicable"
+  },
+  {
+    "file": "docs/PRODUCT-REMEDIATION-PLAN.md",
+    "classification": "Preserved earlier audit/owner work; status notice added where applicable"
+  },
+  {
+    "file": "docs/PRODUCT-UX-STANDARDS.md",
+    "classification": "Preserved earlier audit/owner work; status notice added where applicable"
+  },
+  {
+    "file": "docs/PRODUCTION-UAT-REPORT.md",
+    "classification": "Modified for Step 10.6B"
+  },
+  {
+    "file": "docs/PROJECT-HANDOVER.md",
+    "classification": "Preserved earlier audit/owner work; status notice added where applicable"
+  },
+  {
+    "file": "docs/TASKS.md",
+    "classification": "Preserved earlier audit/owner work; status notice added where applicable"
+  },
+  {
+    "file": "docs/UX-CONTENT-AUDIT.md",
+    "classification": "Preserved earlier audit/owner work; status notice added where applicable"
+  },
+  {
+    "file": "docs/qa/step10.6a/activity.png",
+    "classification": "Preserved earlier audit/owner work; status notice added where applicable"
+  },
+  {
+    "file": "docs/qa/step10.6a/approval.png",
+    "classification": "Preserved earlier audit/owner work; status notice added where applicable"
+  },
+  {
+    "file": "docs/qa/step10.6a/audit-validation.json",
+    "classification": "Preserved earlier audit/owner work; status notice added where applicable"
+  },
+  {
+    "file": "docs/qa/step10.6a/content-inventory.json",
+    "classification": "Preserved earlier audit/owner work; status notice added where applicable"
+  },
+  {
+    "file": "docs/qa/step10.6a/controlled-error.png",
+    "classification": "Preserved earlier audit/owner work; status notice added where applicable"
+  },
+  {
+    "file": "docs/qa/step10.6a/controlled-loading.png",
+    "classification": "Preserved earlier audit/owner work; status notice added where applicable"
+  },
+  {
+    "file": "docs/qa/step10.6a/coverage-extra.json",
+    "classification": "Preserved earlier audit/owner work; status notice added where applicable"
+  },
+  {
+    "file": "docs/qa/step10.6a/coverage.json",
+    "classification": "Preserved earlier audit/owner work; status notice added where applicable"
+  },
+  {
+    "file": "docs/qa/step10.6a/csv.png",
+    "classification": "Preserved earlier audit/owner work; status notice added where applicable"
+  },
+  {
+    "file": "docs/qa/step10.6a/dashboard.png",
+    "classification": "Preserved earlier audit/owner work; status notice added where applicable"
+  },
+  {
+    "file": "docs/qa/step10.6a/demo-sample-selection.png",
+    "classification": "Preserved earlier audit/owner work; status notice added where applicable"
+  },
+  {
+    "file": "docs/qa/step10.6a/duplicate-review.png",
+    "classification": "Preserved earlier audit/owner work; status notice added where applicable"
+  },
+  {
+    "file": "docs/qa/step10.6a/empty-search.png",
+    "classification": "Preserved earlier audit/owner work; status notice added where applicable"
+  },
+  {
+    "file": "docs/qa/step10.6a/enabled-upload.png",
+    "classification": "Preserved earlier audit/owner work; status notice added where applicable"
+  },
+  {
+    "file": "docs/qa/step10.6a/extraction-progress.png",
+    "classification": "Preserved earlier audit/owner work; status notice added where applicable"
+  },
+  {
+    "file": "docs/qa/step10.6a/filters.png",
+    "classification": "Preserved earlier audit/owner work; status notice added where applicable"
+  },
+  {
+    "file": "docs/qa/step10.6a/financial-discrepancy.png",
+    "classification": "Preserved earlier audit/owner work; status notice added where applicable"
+  },
+  {
+    "file": "docs/qa/step10.6a/invoices.png",
+    "classification": "Preserved earlier audit/owner work; status notice added where applicable"
+  },
+  {
+    "file": "docs/qa/step10.6a/issues.json",
+    "classification": "Preserved earlier audit/owner work; status notice added where applicable"
+  },
+  {
+    "file": "docs/qa/step10.6a/login-validation.png",
+    "classification": "Preserved earlier audit/owner work; status notice added where applicable"
+  },
+  {
+    "file": "docs/qa/step10.6a/login.png",
+    "classification": "Preserved earlier audit/owner work; status notice added where applicable"
+  },
+  {
+    "file": "docs/qa/step10.6a/mobile-dashboard.png",
+    "classification": "Preserved earlier audit/owner work; status notice added where applicable"
+  },
+  {
+    "file": "docs/qa/step10.6a/mobile-invoices.png",
+    "classification": "Preserved earlier audit/owner work; status notice added where applicable"
+  },
+  {
+    "file": "docs/qa/step10.6a/mobile-navigation.png",
+    "classification": "Preserved earlier audit/owner work; status notice added where applicable"
+  },
+  {
+    "file": "docs/qa/step10.6a/mobile-review.png",
+    "classification": "Preserved earlier audit/owner work; status notice added where applicable"
+  },
+  {
+    "file": "docs/qa/step10.6a/not-found.png",
+    "classification": "Preserved earlier audit/owner work; status notice added where applicable"
+  },
+  {
+    "file": "docs/qa/step10.6a/private-empty.png",
+    "classification": "Preserved earlier audit/owner work; status notice added where applicable"
+  },
+  {
+    "file": "docs/qa/step10.6a/private-extraction-result.png",
+    "classification": "Preserved earlier audit/owner work; status notice added where applicable"
+  },
+  {
+    "file": "docs/qa/step10.6a/private-mismatch-review.png",
+    "classification": "Preserved earlier audit/owner work; status notice added where applicable"
+  },
+  {
+    "file": "docs/qa/step10.6a/production-login.png",
+    "classification": "Preserved earlier audit/owner work; status notice added where applicable"
+  },
+  {
+    "file": "docs/qa/step10.6a/production-sample-selection.png",
+    "classification": "Preserved earlier audit/owner work; status notice added where applicable"
+  },
+  {
+    "file": "docs/qa/step10.6a/profile.png",
+    "classification": "Preserved earlier audit/owner work; status notice added where applicable"
+  },
+  {
+    "file": "docs/qa/step10.6a/recovery.png",
+    "classification": "Preserved earlier audit/owner work; status notice added where applicable"
+  },
+  {
+    "file": "docs/qa/step10.6a/registration.png",
+    "classification": "Preserved earlier audit/owner work; status notice added where applicable"
+  },
+  {
+    "file": "docs/qa/step10.6a/rejection-confirmation.png",
+    "classification": "Preserved earlier audit/owner work; status notice added where applicable"
+  },
+  {
+    "file": "docs/qa/step10.6a/reset-demo.png",
+    "classification": "Preserved earlier audit/owner work; status notice added where applicable"
+  },
+  {
+    "file": "docs/qa/step10.6a/reset-invalid.png",
+    "classification": "Preserved earlier audit/owner work; status notice added where applicable"
+  },
+  {
+    "file": "docs/qa/step10.6a/reset-ready.png",
+    "classification": "Preserved earlier audit/owner work; status notice added where applicable"
+  },
+  {
+    "file": "docs/qa/step10.6a/review-fields.png",
+    "classification": "Preserved earlier audit/owner work; status notice added where applicable"
+  },
+  {
+    "file": "docs/qa/step10.6a/review-history.png",
+    "classification": "Preserved earlier audit/owner work; status notice added where applicable"
+  },
+  {
+    "file": "docs/qa/step10.6a/review-json.png",
+    "classification": "Preserved earlier audit/owner work; status notice added where applicable"
+  },
+  {
+    "file": "docs/qa/step10.6a/sample-result.png",
+    "classification": "Preserved earlier audit/owner work; status notice added where applicable"
+  },
+  {
+    "file": "docs/qa/step10.6a/source-evidence.json",
+    "classification": "Preserved earlier audit/owner work; status notice added where applicable"
+  },
+  {
+    "file": "docs/qa/step10.6a/tab-keyboard.json",
+    "classification": "Preserved earlier audit/owner work; status notice added where applicable"
+  },
+  {
+    "file": "docs/qa/step10.6b/activity.png",
+    "classification": "New Step 10.6B file/evidence"
+  },
+  {
+    "file": "docs/qa/step10.6b/approval.png",
+    "classification": "New Step 10.6B file/evidence"
+  },
+  {
+    "file": "docs/qa/step10.6b/attention-destination.png",
+    "classification": "New Step 10.6B file/evidence"
+  },
+  {
+    "file": "docs/qa/step10.6b/capability-failed.png",
+    "classification": "New Step 10.6B file/evidence"
+  },
+  {
+    "file": "docs/qa/step10.6b/capability-invalid.png",
+    "classification": "New Step 10.6B file/evidence"
+  },
+  {
+    "file": "docs/qa/step10.6b/changed-files.json",
+    "classification": "New Step 10.6B file/evidence"
+  },
+  {
+    "file": "docs/qa/step10.6b/changed-files.md",
+    "classification": "New Step 10.6B file/evidence"
+  },
+  {
+    "file": "docs/qa/step10.6b/content-dispositions.json",
+    "classification": "New Step 10.6B file/evidence"
+  },
+  {
+    "file": "docs/qa/step10.6b/content-dispositions.md",
+    "classification": "New Step 10.6B file/evidence"
+  },
+  {
+    "file": "docs/qa/step10.6b/controlled-error.png",
+    "classification": "New Step 10.6B file/evidence"
+  },
+  {
+    "file": "docs/qa/step10.6b/controlled-loading.png",
+    "classification": "New Step 10.6B file/evidence"
+  },
+  {
+    "file": "docs/qa/step10.6b/coverage-extra.json",
+    "classification": "New Step 10.6B file/evidence"
+  },
+  {
+    "file": "docs/qa/step10.6b/coverage.json",
+    "classification": "New Step 10.6B file/evidence"
+  },
+  {
+    "file": "docs/qa/step10.6b/csv.png",
+    "classification": "New Step 10.6B file/evidence"
+  },
+  {
+    "file": "docs/qa/step10.6b/dashboard.png",
+    "classification": "New Step 10.6B file/evidence"
+  },
+  {
+    "file": "docs/qa/step10.6b/demo-sample-selection.png",
+    "classification": "New Step 10.6B file/evidence"
+  },
+  {
+    "file": "docs/qa/step10.6b/disabled-forgot-password.png",
+    "classification": "New Step 10.6B file/evidence"
+  },
+  {
+    "file": "docs/qa/step10.6b/disabled-login.png",
+    "classification": "New Step 10.6B file/evidence"
+  },
+  {
+    "file": "docs/qa/step10.6b/disabled-register.png",
+    "classification": "New Step 10.6B file/evidence"
+  },
+  {
+    "file": "docs/qa/step10.6b/documentation-links.json",
+    "classification": "New Step 10.6B file/evidence"
+  },
+  {
+    "file": "docs/qa/step10.6b/duplicate-review.png",
+    "classification": "New Step 10.6B file/evidence"
+  },
+  {
+    "file": "docs/qa/step10.6b/empty-search.png",
+    "classification": "New Step 10.6B file/evidence"
+  },
+  {
+    "file": "docs/qa/step10.6b/enabled-upload.png",
+    "classification": "New Step 10.6B file/evidence"
+  },
+  {
+    "file": "docs/qa/step10.6b/extraction-progress.png",
+    "classification": "New Step 10.6B file/evidence"
+  },
+  {
+    "file": "docs/qa/step10.6b/filters.png",
+    "classification": "New Step 10.6B file/evidence"
+  },
+  {
+    "file": "docs/qa/step10.6b/financial-discrepancy.png",
+    "classification": "New Step 10.6B file/evidence"
+  },
+  {
+    "file": "docs/qa/step10.6b/finding-status.json",
+    "classification": "New Step 10.6B file/evidence"
+  },
+  {
+    "file": "docs/qa/step10.6b/finding-status.md",
+    "classification": "New Step 10.6B file/evidence"
+  },
+  {
+    "file": "docs/qa/step10.6b/invoices.png",
+    "classification": "New Step 10.6B file/evidence"
+  },
+  {
+    "file": "docs/qa/step10.6b/local-session-cleanup.json",
+    "classification": "New Step 10.6B file/evidence"
+  },
+  {
+    "file": "docs/qa/step10.6b/login-validation.png",
+    "classification": "New Step 10.6B file/evidence"
+  },
+  {
+    "file": "docs/qa/step10.6b/login.png",
+    "classification": "New Step 10.6B file/evidence"
+  },
+  {
+    "file": "docs/qa/step10.6b/matrix-private-rerun.json",
+    "classification": "New Step 10.6B file/evidence"
+  },
+  {
+    "file": "docs/qa/step10.6b/matrix.json",
+    "classification": "New Step 10.6B file/evidence"
+  },
+  {
+    "file": "docs/qa/step10.6b/mobile-activity.png",
+    "classification": "New Step 10.6B file/evidence"
+  },
+  {
+    "file": "docs/qa/step10.6b/mobile-dashboard.png",
+    "classification": "New Step 10.6B file/evidence"
+  },
+  {
+    "file": "docs/qa/step10.6b/mobile-invoices.png",
+    "classification": "New Step 10.6B file/evidence"
+  },
+  {
+    "file": "docs/qa/step10.6b/mobile-navigation.png",
+    "classification": "New Step 10.6B file/evidence"
+  },
+  {
+    "file": "docs/qa/step10.6b/mobile-review.png",
+    "classification": "New Step 10.6B file/evidence"
+  },
+  {
+    "file": "docs/qa/step10.6b/not-found.png",
+    "classification": "New Step 10.6B file/evidence"
+  },
+  {
+    "file": "docs/qa/step10.6b/private-disabled-add.png",
+    "classification": "New Step 10.6B file/evidence"
+  },
+  {
+    "file": "docs/qa/step10.6b/private-disabled-empty.png",
+    "classification": "New Step 10.6B file/evidence"
+  },
+  {
+    "file": "docs/qa/step10.6b/private-empty.png",
+    "classification": "New Step 10.6B file/evidence"
+  },
+  {
+    "file": "docs/qa/step10.6b/private-extraction-result.png",
+    "classification": "New Step 10.6B file/evidence"
+  },
+  {
+    "file": "docs/qa/step10.6b/private-mismatch-review.png",
+    "classification": "New Step 10.6B file/evidence"
+  },
+  {
+    "file": "docs/qa/step10.6b/private-privacy-reference.png",
+    "classification": "New Step 10.6B file/evidence"
+  },
+  {
+    "file": "docs/qa/step10.6b/profile.png",
+    "classification": "New Step 10.6B file/evidence"
+  },
+  {
+    "file": "docs/qa/step10.6b/recovery.png",
+    "classification": "New Step 10.6B file/evidence"
+  },
+  {
+    "file": "docs/qa/step10.6b/registration.png",
+    "classification": "New Step 10.6B file/evidence"
+  },
+  {
+    "file": "docs/qa/step10.6b/rejection-confirmation.png",
+    "classification": "New Step 10.6B file/evidence"
+  },
+  {
+    "file": "docs/qa/step10.6b/rejection.png",
+    "classification": "New Step 10.6B file/evidence"
+  },
+  {
+    "file": "docs/qa/step10.6b/rendered-activity.json",
+    "classification": "New Step 10.6B file/evidence"
+  },
+  {
+    "file": "docs/qa/step10.6b/reset-demo.png",
+    "classification": "New Step 10.6B file/evidence"
+  },
+  {
+    "file": "docs/qa/step10.6b/reset-invalid.png",
+    "classification": "New Step 10.6B file/evidence"
+  },
+  {
+    "file": "docs/qa/step10.6b/reset-ready.png",
+    "classification": "New Step 10.6B file/evidence"
+  },
+  {
+    "file": "docs/qa/step10.6b/review-fields.png",
+    "classification": "New Step 10.6B file/evidence"
+  },
+  {
+    "file": "docs/qa/step10.6b/review-history.png",
+    "classification": "New Step 10.6B file/evidence"
+  },
+  {
+    "file": "docs/qa/step10.6b/review-json.png",
+    "classification": "New Step 10.6B file/evidence"
+  },
+  {
+    "file": "docs/qa/step10.6b/sample-result.png",
+    "classification": "New Step 10.6B file/evidence"
+  },
+  {
+    "file": "docs/qa/step10.6b/secret-scan.json",
+    "classification": "New Step 10.6B file/evidence"
+  },
+  {
+    "file": "docs/qa/step10.6b/source-sweep.json",
+    "classification": "New Step 10.6B file/evidence"
+  },
+  {
+    "file": "docs/qa/step10.6b/verification.json",
+    "classification": "New Step 10.6B file/evidence"
+  },
+  {
+    "file": "frontend/e2e/integration.spec.cjs",
+    "classification": "Modified for Step 10.6B"
+  },
+  {
+    "file": "frontend/e2e/release-security.spec.cjs",
+    "classification": "Modified for Step 10.6B"
+  },
+  {
+    "file": "frontend/src/App.test.tsx",
+    "classification": "Modified for Step 10.6B"
+  },
+  {
+    "file": "frontend/src/components/audit/AuditEventCard.tsx",
+    "classification": "Modified for Step 10.6B"
+  },
+  {
+    "file": "frontend/src/components/auth/AccountUserMenu.tsx",
+    "classification": "Modified for Step 10.6B"
+  },
+  {
+    "file": "frontend/src/components/auth/SessionExpiredDialog.tsx",
+    "classification": "Modified for Step 10.6B"
+  },
+  {
+    "file": "frontend/src/components/dashboard/AttentionQueueCard.tsx",
+    "classification": "Modified for Step 10.6B"
+  },
+  {
+    "file": "frontend/src/components/dashboard/DashboardStates.tsx",
+    "classification": "Modified for Step 10.6B"
+  },
+  {
+    "file": "frontend/src/components/dashboard/KpiCard.tsx",
+    "classification": "Modified for Step 10.6B"
+  },
+  {
+    "file": "frontend/src/components/dashboard/SpendCharts.tsx",
+    "classification": "Modified for Step 10.6B"
+  },
+  {
+    "file": "frontend/src/components/feedback/ErrorBoundary.tsx",
+    "classification": "Modified for Step 10.6B"
+  },
+  {
+    "file": "frontend/src/components/invoices/DeleteInvoiceDialog.tsx",
+    "classification": "Modified for Step 10.6B"
+  },
+  {
+    "file": "frontend/src/components/invoices/ExportCsvDialog.tsx",
+    "classification": "Modified for Step 10.6B"
+  },
+  {
+    "file": "frontend/src/components/invoices/InvoiceFiltersBar.tsx",
+    "classification": "Modified for Step 10.6B"
+  },
+  {
+    "file": "frontend/src/components/invoices/InvoiceManagementStates.tsx",
+    "classification": "Modified for Step 10.6B"
+  },
+  {
+    "file": "frontend/src/components/invoices/InvoiceTable.tsx",
+    "classification": "Modified for Step 10.6B"
+  },
+  {
+    "file": "frontend/src/components/layout/AuthLayout.tsx",
+    "classification": "Modified for Step 10.6B"
+  },
+  {
+    "file": "frontend/src/components/layout/MobileBottomNav.tsx",
+    "classification": "Modified for Step 10.6B"
+  },
+  {
+    "file": "frontend/src/components/layout/MobileNavDrawer.tsx",
+    "classification": "Modified for Step 10.6B"
+  },
+  {
+    "file": "frontend/src/components/layout/SidebarNav.tsx",
+    "classification": "Modified for Step 10.6B"
+  },
+  {
+    "file": "frontend/src/components/layout/TopContextBar.tsx",
+    "classification": "Modified for Step 10.6B"
+  },
+  {
+    "file": "frontend/src/components/layout/WorkspaceShellLayout.test.tsx",
+    "classification": "Modified for Step 10.6B"
+  },
+  {
+    "file": "frontend/src/components/layout/navigation-config.ts",
+    "classification": "Modified for Step 10.6B"
+  },
+  {
+    "file": "frontend/src/components/review/DuplicateComparisonPanel.tsx",
+    "classification": "Modified for Step 10.6B"
+  },
+  {
+    "file": "frontend/src/components/review/ExtractedInfoForm.tsx",
+    "classification": "Modified for Step 10.6B"
+  },
+  {
+    "file": "frontend/src/components/review/InvoiceAuditAndJsonTabs.tsx",
+    "classification": "Modified for Step 10.6B"
+  },
+  {
+    "file": "frontend/src/components/review/InvoiceDocumentViewer.tsx",
+    "classification": "Modified for Step 10.6B"
+  },
+  {
+    "file": "frontend/src/components/review/LedgerInputField.tsx",
+    "classification": "Modified for Step 10.6B"
+  },
+  {
+    "file": "frontend/src/components/review/LineItemsEditor.tsx",
+    "classification": "Modified for Step 10.6B"
+  },
+  {
+    "file": "frontend/src/components/review/ReviewStepHeader.tsx",
+    "classification": "Modified for Step 10.6B"
+  },
+  {
+    "file": "frontend/src/components/review/ValidationIssuesPanel.tsx",
+    "classification": "Modified for Step 10.6B"
+  },
+  {
+    "file": "frontend/src/components/review/WorkflowDecisionModals.tsx",
+    "classification": "Modified for Step 10.6B"
+  },
+  {
+    "file": "frontend/src/components/settings/ChangePasswordCard.tsx",
+    "classification": "Modified for Step 10.6B"
+  },
+  {
+    "file": "frontend/src/components/settings/ProfileDetailsCard.tsx",
+    "classification": "Modified for Step 10.6B"
+  },
+  {
+    "file": "frontend/src/components/ui/components.test.tsx",
+    "classification": "Modified for Step 10.6B"
+  },
+  {
+    "file": "frontend/src/components/ui/empty-state.tsx",
+    "classification": "Modified for Step 10.6B"
+  },
+  {
+    "file": "frontend/src/components/ui/error-state.tsx",
+    "classification": "Modified for Step 10.6B"
+  },
+  {
+    "file": "frontend/src/components/ui/status-badge.tsx",
+    "classification": "Modified for Step 10.6B"
+  },
+  {
+    "file": "frontend/src/components/upload/DemoSampleFixtureList.tsx",
+    "classification": "Modified for Step 10.6B"
+  },
+  {
+    "file": "frontend/src/components/upload/ExtractionProgressPanel.tsx",
+    "classification": "Modified for Step 10.6B"
+  },
+  {
+    "file": "frontend/src/components/upload/FileDropzoneCard.tsx",
+    "classification": "Modified for Step 10.6B"
+  },
+  {
+    "file": "frontend/src/components/upload/ProcessingAvailability.tsx",
+    "classification": "New Step 10.6B file/evidence"
+  },
+  {
+    "file": "frontend/src/components/upload/UploadSampleModal.test.tsx",
+    "classification": "Modified for Step 10.6B"
+  },
+  {
+    "file": "frontend/src/components/upload/UploadSampleModal.tsx",
+    "classification": "Modified for Step 10.6B"
+  },
+  {
+    "file": "frontend/src/contexts/AuthContext.test.tsx",
+    "classification": "Modified for Step 10.6B"
+  },
+  {
+    "file": "frontend/src/contexts/DemoSandboxContext.tsx",
+    "classification": "Modified for Step 10.6B"
+  },
+  {
+    "file": "frontend/src/hooks/useCapabilities.ts",
+    "classification": "New Step 10.6B file/evidence"
+  },
+  {
+    "file": "frontend/src/hooks/useInvoiceDocument.ts",
+    "classification": "Modified for Step 10.6B"
+  },
+  {
+    "file": "frontend/src/hooks/useInvoiceExtraction.ts",
+    "classification": "Modified for Step 10.6B"
+  },
+  {
+    "file": "frontend/src/hooks/useInvoiceReview.ts",
+    "classification": "Modified for Step 10.6B"
+  },
+  {
+    "file": "frontend/src/hooks/useInvoicesList.ts",
+    "classification": "Modified for Step 10.6B"
+  },
+  {
+    "file": "frontend/src/lib/api.ts",
+    "classification": "Modified for Step 10.6B"
+  },
+  {
+    "file": "frontend/src/lib/auditLog.ts",
+    "classification": "Modified for Step 10.6B"
+  },
+  {
+    "file": "frontend/src/lib/authValidation.ts",
+    "classification": "Modified for Step 10.6B"
+  },
+  {
+    "file": "frontend/src/lib/decimal.test.ts",
+    "classification": "Modified for Step 10.6B"
+  },
+  {
+    "file": "frontend/src/lib/decimal.ts",
+    "classification": "Modified for Step 10.6B"
+  },
+  {
+    "file": "frontend/src/lib/demoCsvExport.test.tsx",
+    "classification": "Modified for Step 10.6B"
+  },
+  {
+    "file": "frontend/src/lib/demoSandboxHardening.test.tsx",
+    "classification": "Modified for Step 10.6B"
+  },
+  {
+    "file": "frontend/src/lib/demoSandboxInvoices.ts",
+    "classification": "Modified for Step 10.6B"
+  },
+  {
+    "file": "frontend/src/lib/invoiceListParams.ts",
+    "classification": "Modified for Step 10.6B"
+  },
+  {
+    "file": "frontend/src/lib/invoiceReviewForm.test.ts",
+    "classification": "Modified for Step 10.6B"
+  },
+  {
+    "file": "frontend/src/lib/invoiceWorkflow.ts",
+    "classification": "Modified for Step 10.6B"
+  },
+  {
+    "file": "frontend/src/lib/productMessages.test.tsx",
+    "classification": "New Step 10.6B file/evidence"
+  },
+  {
+    "file": "frontend/src/lib/productMessages.ts",
+    "classification": "New Step 10.6B file/evidence"
+  },
+  {
+    "file": "frontend/src/lib/step711Optimizations.test.tsx",
+    "classification": "Modified for Step 10.6B"
+  },
+  {
+    "file": "frontend/src/lib/uploadValidation.test.ts",
+    "classification": "Modified for Step 10.6B"
+  },
+  {
+    "file": "frontend/src/pages/AuditLogPage.test.tsx",
+    "classification": "Modified for Step 10.6B"
+  },
+  {
+    "file": "frontend/src/pages/AuditLogPage.tsx",
+    "classification": "Modified for Step 10.6B"
+  },
+  {
+    "file": "frontend/src/pages/DashboardPage.test.tsx",
+    "classification": "Modified for Step 10.6B"
+  },
+  {
+    "file": "frontend/src/pages/DashboardPage.tsx",
+    "classification": "Modified for Step 10.6B"
+  },
+  {
+    "file": "frontend/src/pages/InvoiceReviewPage.test.tsx",
+    "classification": "Modified for Step 10.6B"
+  },
+  {
+    "file": "frontend/src/pages/InvoiceReviewPage.tsx",
+    "classification": "Modified for Step 10.6B"
+  },
+  {
+    "file": "frontend/src/pages/InvoiceWorkflows.test.tsx",
+    "classification": "Modified for Step 10.6B"
+  },
+  {
+    "file": "frontend/src/pages/InvoicesPage.test.tsx",
+    "classification": "Modified for Step 10.6B"
+  },
+  {
+    "file": "frontend/src/pages/InvoicesPage.tsx",
+    "classification": "Modified for Step 10.6B"
+  },
+  {
+    "file": "frontend/src/pages/NotFoundPage.tsx",
+    "classification": "Modified for Step 10.6B"
+  },
+  {
+    "file": "frontend/src/pages/auth/AuthPages.test.tsx",
+    "classification": "Modified for Step 10.6B"
+  },
+  {
+    "file": "frontend/src/pages/auth/ForgotPasswordPage.tsx",
+    "classification": "Modified for Step 10.6B"
+  },
+  {
+    "file": "frontend/src/pages/auth/LoginPage.tsx",
+    "classification": "Modified for Step 10.6B"
+  },
+  {
+    "file": "frontend/src/pages/auth/RegisterPage.tsx",
+    "classification": "Modified for Step 10.6B"
+  },
+  {
+    "file": "frontend/src/pages/auth/ResetPasswordPage.tsx",
+    "classification": "Modified for Step 10.6B"
+  },
+  {
+    "file": "frontend/src/pages/settings/ProfileSettingsPage.test.tsx",
+    "classification": "Modified for Step 10.6B"
+  },
+  {
+    "file": "frontend/src/pages/settings/ProfileSettingsPage.tsx",
+    "classification": "Modified for Step 10.6B"
+  },
+  {
+    "file": "frontend/src/types/api.ts",
+    "classification": "Modified for Step 10.6B"
+  }
+]

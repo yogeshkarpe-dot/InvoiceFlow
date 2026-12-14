@@ -1,6 +1,12 @@
 import * as React from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
+const WORKSPACE_CHANGE = "invoiceflow:workspace-change";
+export function requestWorkspaceChange(action: () => void) {
+  const event = new CustomEvent(WORKSPACE_CHANGE, { cancelable: true, detail: { action } });
+  if (window.dispatchEvent(event)) action();
+}
+
 export interface UnsavedNavigationGuardResult {
   dialogOpen: boolean;
   confirmLeave: () => void;
@@ -21,6 +27,7 @@ export function useUnsavedNavigationGuard(
 
   const [pendingTarget, setPendingTarget] = React.useState<string | number | null>(null);
   const allowNextNavigationRef = React.useRef(false);
+  const pendingAction = React.useRef<(() => void) | null>(null);
 
   const currentFullPath = `${location.pathname}${location.search}${location.hash}`;
 
@@ -32,12 +39,19 @@ export function useUnsavedNavigationGuard(
       event.preventDefault();
       event.returnValue = "";
     };
+    const handleWorkspaceChange = (event: Event) => {
+      event.preventDefault();
+      pendingAction.current = (event as CustomEvent<{ action: () => void }>).detail.action;
+      setPendingTarget(currentFullPath);
+    };
 
     window.addEventListener("beforeunload", handleBeforeUnload);
+    window.addEventListener(WORKSPACE_CHANGE, handleWorkspaceChange);
     return () => {
       window.removeEventListener("beforeunload", handleBeforeUnload);
+      window.removeEventListener(WORKSPACE_CHANGE, handleWorkspaceChange);
     };
-  }, [isDirty]);
+  }, [isDirty, currentFullPath]);
 
   React.useEffect(() => {
     if (!isDirty) return;
@@ -109,11 +123,14 @@ export function useUnsavedNavigationGuard(
 
   const confirmLeave = React.useCallback(() => {
     const target = pendingTarget;
+    const action = pendingAction.current;
+    pendingAction.current = null;
     setPendingTarget(null);
     allowNextNavigationRef.current = true;
     queueMicrotask(() => {
       allowNextNavigationRef.current = false;
     });
+    if (action) { action(); return; }
     if (typeof target === "number") {
       navigate(target);
       return;
@@ -124,6 +141,7 @@ export function useUnsavedNavigationGuard(
   }, [navigate, pendingTarget]);
 
   const cancelLeave = React.useCallback(() => {
+    pendingAction.current = null;
     setPendingTarget(null);
   }, []);
 

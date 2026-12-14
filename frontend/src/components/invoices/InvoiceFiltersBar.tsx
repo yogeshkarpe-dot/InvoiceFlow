@@ -264,6 +264,10 @@ export function InvoiceFiltersBar({
   }
 
   function handleRemoveChip(key: ActiveFilterChip["key"]) {
+    if (key === "flagged") {
+      onUpdateFilters({ flagged: false }, { resetPage: true });
+      return;
+    }
     if (key === "q") {
       handleClearSearch();
       return;
@@ -284,7 +288,7 @@ export function InvoiceFiltersBar({
   }
 
   const isAllQuickActive =
-    !filters.status && !filters.validation_status && !filters.duplicate_status;
+    !filters.flagged && !filters.status && !filters.validation_status && !filters.duplicate_status;
   const isPendingQuickActive =
     filters.status === "needs_review" && !filters.validation_status && !filters.duplicate_status;
   const isFlaggedQuickActive =

@@ -37,7 +37,7 @@ async function login(page, email, pass = password) {
   await page.goto('/login');
   await page.getByLabel(/Email/).fill(email);
   await page.getByLabel('Password', { exact: true }).fill(pass);
-  await page.getByRole('button', { name: 'Sign In to Workspace', exact: true }).click();
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   await expect(page.locator('header')).toContainText('Private Workspace');
 }
 async function logout(page) {
@@ -49,10 +49,10 @@ async function logout(page) {
     cookie.name === 'invoiceflow_refresh_token')).toBe(false);
   // A protected settings route may redirect to sign-in after logout; verify public mode explicitly.
   await page.goto('/');
-  await expect(page.locator('header')).toContainText('Public Demo');
+  await expect(page.locator('header')).toContainText('Demo mode');
 }
 async function uploadUi(page, name = 'valid') {
-  await page.getByRole('button', { name: /Upload.*Try Sample/ }).click();
+  await page.locator('header').getByRole('button', { name: /Invoice options/ }).click();
   await page.getByLabel('Choose invoice file (PDF, PNG, or JPEG)').setInputFiles({
     name: name + (name === 'image' ? '.png' : '.pdf'),
     mimeType: name === 'image' ? 'image/png' : 'application/pdf',
@@ -69,7 +69,7 @@ async function uploadUi(page, name = 'valid') {
     await route.continue();
   });
   const responseEvent = page.waitForResponse(r => r.url().endsWith('/invoices/upload'));
-  await page.getByRole('button', { name: /Run Live Extraction/ }).evaluate(button => {
+  await page.getByRole('button', { name: /Process invoice/ }).evaluate(button => {
     button.click();
     button.click();
   });
@@ -104,7 +104,7 @@ test('E2E-01 registration, PostgreSQL account, empty workspace, restoration and 
   await page.getByLabel('Password', { exact: true }).fill(password);
   await page.getByLabel('Confirm Password', { exact: true }).fill(password);
   const registration = page.waitForResponse(r => r.url().endsWith('/auth/register'));
-  await page.getByRole('button', { name: /Create.*Workspace/ }).click();
+  await page.getByRole('button', { name: /Create account/i }).click();
   expect((await registration).status()).toBe(201);
   await expect(page.locator('header')).toContainText('Private Workspace');
   await expect(page.locator('main')).toContainText(/No invoices|empty|first invoice/i);
@@ -139,20 +139,21 @@ test('E2E-02/03/04/06/08/09/10 private upload, correction recovery, decisions, C
   await page.getByLabel(/^Grand Total/).fill('29500.00');
   await page.getByRole('link', { name: 'Invoices', exact: true }).first().click();
   await expect(page.getByRole('dialog')).toContainText('Leave without saving changes?');
-  await page.getByRole('button', { name: 'Stay on Workbench' }).click();
+  await page.getByRole('button', { name: 'Keep editing' }).click();
   await page.getByLabel('Description', { exact: true }).first().fill('CafÃ©, "synthetic" support');
   await page.route('**/api/v1/invoices/' + extracted.invoice_id, route => route.request().method() === 'PATCH'
     ? route.fulfill({ status: 503, json: { error: { code: 'SERVICE_UNAVAILABLE', message: 'Synthetic save failure', details: null } } })
     : route.continue());
   await page.getByRole('button', { name: 'Save Changes', exact: true }).click();
-  await expect(page.locator('main')).toContainText('Synthetic save failure');
+  await expect(page.locator('main')).toContainText('This service is temporarily unavailable. Try again shortly.');
+  await expect(page.locator('main')).not.toContainText('Synthetic save failure');
   await expect(page.getByLabel(/^Grand Total/)).toHaveValue('29500.00');
   await page.unroute('**/api/v1/invoices/' + extracted.invoice_id);
   await page.getByRole('button', { name: 'Save Changes', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Approve Invoice', exact: true })).toBeEnabled();
   await page.reload();
   await expect(page.getByLabel(/^Grand Total/)).toHaveValue('29500.00');
-  await expect(page.locator('main')).toContainText('Original Document Not Stored on Server');
+  await expect(page.locator('main')).toContainText('Original file unavailable');
   await page.getByRole('button', { name: 'Approve Invoice', exact: true }).click();
   await page.getByRole('dialog').getByRole('button', { name: /Cancel/ }).click();
   expect(probe('invoice', extracted.invoice_id).status).toBe('needs_review');
@@ -162,7 +163,8 @@ test('E2E-02/03/04/06/08/09/10 private upload, correction recovery, decisions, C
       code: 'SERVICE_UNAVAILABLE', message: 'Synthetic approval failure', details: null,
     } } }));
   await page.getByRole('button', { name: 'Confirm Approval', exact: true }).click();
-  await expect(page.getByRole('dialog')).toContainText('Synthetic approval failure');
+  await expect(page.getByRole('dialog')).toContainText('This service is temporarily unavailable. Try again shortly.');
+  await expect(page.getByRole('dialog')).not.toContainText('Synthetic approval failure');
   expect(probe('invoice', extracted.invoice_id).status).toBe('needs_review');
   await page.unroute('**/api/v1/invoices/' + extracted.invoice_id + '/approve');
   await page.getByRole('button', { name: 'Confirm Approval', exact: true }).click();
@@ -174,13 +176,15 @@ test('E2E-02/03/04/06/08/09/10 private upload, correction recovery, decisions, C
   expect(stored.events.filter(e => e.type === 'invoice.approved')).toHaveLength(1);
   await page.goto('/audit');
   await expect(page.locator('main')).toContainText(/Approved|approved/);
+  await expect(page.locator('main')).not.toContainText('invoice.approved');
   await page.goto('/invoices');
   await expect(page.locator('main')).toContainText('STEP8-25000');
   await page.getByRole('button', { name: 'Export filtered invoices to CSV' }).click();
   await page.route('**/api/v1/invoices/export.csv**', route => route.fulfill({ status: 503,
     json: { error: { code: 'SERVICE_UNAVAILABLE', message: 'Synthetic CSV failure', details: null } } }));
   await page.getByRole('dialog').getByRole('button', { name: /Download|Export CSV/ }).click();
-  await expect(page.getByRole('dialog')).toContainText('Synthetic CSV failure');
+  await expect(page.getByRole('dialog')).toContainText('This service is temporarily unavailable. Try again shortly.');
+  await expect(page.getByRole('dialog')).not.toContainText('Synthetic CSV failure');
   await page.unroute('**/api/v1/invoices/export.csv**');
   const downloadEvent = page.waitForEvent('download');
   await page.getByRole('dialog').getByRole('button', { name: /Download|Export CSV/ }).click();
@@ -196,7 +200,7 @@ test('E2E-02/03/04/06/08/09/10 private upload, correction recovery, decisions, C
   await page.getByLabel('New Password', { exact: true }).fill('ChangedSynthetic2026!');
   await page.getByLabel('Confirm New Password', { exact: true }).fill('ChangedSynthetic2026!');
   const changed = page.waitForResponse(r => r.url().endsWith('/auth/change-password'));
-  await page.getByRole('button', { name: /Update Password/ }).click();
+  await page.getByRole('button', { name: /Change password/ }).click();
   expect((await changed).status()).toBe(200);
   await page.reload();
   await expect(page.locator('header')).toContainText('Private Workspace');
@@ -261,7 +265,7 @@ test('E2E-12 public demo extraction, correction, approval, export, isolation and
     if (/^\/api\/v1\/(invoices|dashboard|audit-events)/.test(pathname)) forbidden.push(pathname);
   });
   await page.goto('/');
-  await page.getByRole('button', { name: /Upload.*Try Sample/ }).click();
+  await page.locator('header').getByRole('button', { name: /Invoice options/ }).click();
   await page.getByRole('button', { name: /Clean USD Invoice/ }).click();
   await page.getByRole('button', { name: /Review Invoice/ }).click();
   await expect(page.locator('canvas')).toBeVisible();
@@ -314,17 +318,17 @@ test('controlled provider failures, invalid document, backend interruption and e
     expect((await apiUpload(request, user, name)).status()).toBe(code);
   }
   await login(page, user.email);
-  await page.getByRole('button', { name: /Upload.*Try Sample/ }).click();
+  await page.locator('header').getByRole('button', { name: /Invoice options/ }).click();
   for (const [name, status, feedback] of [
     ['timeout', 504, /timed out|timeout/i],
-    ['quota', 429, /rate limit|quota/i],
-    ['malformed', 422, /invalid|schema/i],
+    ['quota', 429, /processing limit reached/i],
+    ['malformed', 422, /could not read reliable invoice details/i],
   ]) {
     await page.getByLabel('Choose invoice file (PDF, PNG, or JPEG)').setInputFiles({
       name: name + '.pdf', mimeType: 'application/pdf', buffer: sample,
     });
     const failure = page.waitForResponse(r => r.url().endsWith('/invoices/upload'));
-    await page.getByRole('button', { name: /Run Live Extraction/ }).click();
+    await page.getByRole('button', { name: /Process invoice/ }).click();
     expect((await failure).status()).toBe(status);
     await expect(page.getByRole('dialog')).toContainText(feedback);
     await page.getByRole('button', { name: 'Back to File Selection' }).click();
@@ -332,7 +336,7 @@ test('controlled provider failures, invalid document, backend interruption and e
   await page.getByLabel('Choose invoice file (PDF, PNG, or JPEG)').setInputFiles({
     name: 'corrupt.pdf', mimeType: 'application/pdf', buffer: Buffer.from('invalid synthetic PDF'),
   });
-  await page.getByRole('button', { name: /Run Live Extraction/ }).click();
+  await page.getByRole('button', { name: /Process invoice/ }).click();
   await expect(page.getByRole('dialog')).toContainText(/invalid|corrupt|failed|format/i);
   await page.getByRole('dialog').getByRole('button', { name: 'Close', exact: true }).first().click();
   await page.route('**/api/v1/audit-events**', route => route.abort('connectionrefused'));

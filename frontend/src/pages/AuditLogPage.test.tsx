@@ -98,7 +98,7 @@ describe("AuditEventCard & S-05 AuditLogPage (/audit)", () => {
     const editedEvent = makeAuditItem({
       id: "ev-edit-1",
       event_type: "invoice.updated",
-      summary: "Updated 2 invoice field(s).",
+      summary: "Invoice details updated.",
       metadata_json: {
         changed_fields: {
           due_date: { before: null, after: "2026-12-15" },
@@ -129,9 +129,11 @@ describe("AuditEventCard & S-05 AuditLogPage (/audit)", () => {
     expect(screen.getByText("2026-12-15")).toBeInTheDocument();
     expect(screen.getByText("1390.00")).toBeInTheDocument();
     expect(screen.getByText("1300.00")).toBeInTheDocument();
+    expect(screen.queryByText("invoice.updated")).not.toBeInTheDocument();
+    expect(screen.queryByText("invoice.deleted")).not.toBeInTheDocument();
 
     // Expand details and assert sensitive metadata keys stay redacted
-    fireEvent.click(screen.getAllByRole("button", { name: /View event details/i })[0]!);
+    fireEvent.click(screen.getAllByRole("button", { name: /View technical details/i })[0]!);
     expect(screen.queryByText(/SECRET_SHOULD_NOT_SHOW/)).not.toBeInTheDocument();
 
     // Active invoice renders link; deleted invoice renders muted text without /invoices/null link
@@ -149,7 +151,7 @@ describe("AuditEventCard & S-05 AuditLogPage (/audit)", () => {
 
     const failThenPass = vi
       .spyOn(auditApi, "listAuditEvents")
-      .mockRejectedValueOnce(new ApiClientError(500, "SERVER_ERROR", "Temporary audit outage"))
+      .mockRejectedValueOnce(new ApiClientError(500, "SERVER_ERROR", "This service is temporarily unavailable. Try again shortly."))
       .mockImplementation(async (_mode, query) => ({
         items: [
           makeAuditItem({
@@ -163,7 +165,7 @@ describe("AuditEventCard & S-05 AuditLogPage (/audit)", () => {
 
     // Error state + Retry button recovers cleanly
     await screen.findByText(/Unable to load audit log/i);
-    expect(screen.getByText(/Temporary audit outage/i)).toBeInTheDocument();
+    expect(screen.getByText(/We could not complete this action/i)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /Try again|Retry/i }));
 
     await screen.findByText("INV-MES-2026-410");
@@ -212,7 +214,7 @@ describe("AuditEventCard & S-05 AuditLogPage (/audit)", () => {
             invoice_number: "INV-SANDBOX-DEL",
             event_type: "invoice.deleted",
             actor_type: "demo_visitor",
-            actor_label: "Public Demo Visitor (Sandbox)",
+            actor_label: "Demo mode Visitor (Sandbox)",
             summary: "Simulated deletion of draft invoice INV-SANDBOX-DEL.",
             created_at: "2026-12-06T12:00:00Z",
           }),
@@ -250,8 +252,8 @@ describe("AuditEventCard & S-05 AuditLogPage (/audit)", () => {
 
     renderAuditApp("/audit", true);
 
-    await screen.findByText(/Simulated deletion of draft invoice INV-SANDBOX-DEL/i);
-    expect(screen.getByText(/Approved synthetic invoice INV-2026-1004/i)).toBeInTheDocument();
+    await screen.findByText("Invoice removed from the list.");
+    expect(screen.getByText("Invoice approved.")).toBeInTheDocument();
     expect(screen.queryByText(/Should be removed/)).not.toBeInTheDocument();
     expect(listSpy).toHaveBeenCalledWith("demo", { page: 1, page_size: 100 }, expect.any(Object));
   });

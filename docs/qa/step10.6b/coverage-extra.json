@@ -1,0 +1,26 @@
+[
+  {
+    "name": "rejection-confirmation",
+    "status": "observed"
+  },
+  {
+    "name": "duplicate-review",
+    "status": "observed"
+  },
+  {
+    "name": "financial-discrepancy",
+    "status": "observed"
+  },
+  {
+    "name": "filters",
+    "status": "observed"
+  },
+  {
+    "name": "controlled-loading",
+    "status": "observed"
+  },
+  {
+    "name": "controlled-error",
+    "status": "observed"
+  }
+]

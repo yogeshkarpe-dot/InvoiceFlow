@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { AlertTriangle, CheckCircle2, Clock, FileText } from "lucide-react";
 
 import { Card } from "@/components/ui/card";
+import { buildQueryString } from "@/lib/api";
 import { formatCurrency } from "@/lib/decimal";
 import { cn } from "@/lib/utils";
 import type { DashboardSummaryResponse } from "@/types/api";
@@ -61,7 +62,7 @@ export function KpiCard({
         )}
       </div>
 
-      <p className="font-mono-tabular truncate text-[21px] leading-[30px] font-bold tracking-[-0.02em] text-text-primary sm:text-[24px] sm:leading-[32px]">
+      <p className="font-mono-tabular break-all text-[20px] leading-[30px] font-bold tracking-[-0.02em] text-text-primary sm:text-[24px] sm:leading-[32px]">
         {value}
       </p>
 
@@ -91,23 +92,16 @@ export interface KpiCardsGridProps {
 
 export function KpiCardsGrid({ summary }: KpiCardsGridProps) {
   const { kpis, active_currency, available_currencies, mode } = summary;
+  const destination = (filters: Record<string, string> = {}) => "/invoices" + buildQueryString({
+    date_from: summary.date_from || undefined, date_to: summary.date_to || undefined, ...filters,
+  });
   const currencyListLabel =
     available_currencies.length > 1
       ? available_currencies.join(" · ")
       : `${active_currency} scope`;
 
-  const workspaceSuffix = mode === "demo" ? "Synthetic demo" : "Private ledger";
-  const flaggedParts: string[] = [];
-  if (kpis.failed_count > 0) {
-    flaggedParts.push(`${kpis.failed_count} failed`);
-  }
-  if (kpis.rejected_count > 0) {
-    flaggedParts.push(`${kpis.rejected_count} rejected`);
-  }
-  const flaggedSubtext =
-    flaggedParts.length > 0
-      ? `Math/dup alerts · ${flaggedParts.join(" · ")}`
-      : "Validation errors & duplicate alerts";
+  const workspaceSuffix = mode === "demo" ? "Demo invoices" : "Your invoices";
+  const flaggedSubtext = "Calculation issues and possible duplicates";
 
   const approvedZeroSpend =
     kpis.approved_spend_amount === "0.00" || kpis.approved_spend_amount === "0";
@@ -132,7 +126,7 @@ export function KpiCardsGrid({ summary }: KpiCardsGridProps) {
         metric="Total Invoices"
         value={kpis.total_invoices.toLocaleString()}
         subtext={`${currencyListLabel} · ${workspaceSuffix}`}
-        to="/invoices"
+        to={destination()}
         icon={FileText}
         tone="default"
       />
@@ -140,23 +134,23 @@ export function KpiCardsGrid({ summary }: KpiCardsGridProps) {
         metric="Pending Review"
         value={kpis.needs_review_count.toLocaleString()}
         subtext={`${formatCurrency(kpis.needs_review_amount, active_currency)} ${active_currency} awaiting decision`}
-        to="/invoices?status=needs_review"
+        to={destination({ status: "needs_review" })}
         icon={Clock}
         tone="info"
       />
       <KpiCard
-        metric={`Approved Spend (${active_currency})`}
+        metric={`Approved invoice total (${active_currency})`}
         value={formatCurrency(kpis.approved_spend_amount, active_currency)}
         subtext={approvedSpendSubtext}
-        to={`/invoices?status=approved&currency=${encodeURIComponent(active_currency)}`}
+        to={destination({ status: "approved", currency: active_currency })}
         icon={CheckCircle2}
         tone="success"
       />
       <KpiCard
-        metric="Flagged Issues"
+        metric="Needs attention"
         value={kpis.flagged_issues_count.toLocaleString()}
         subtext={flaggedSubtext}
-        to="/invoices?validation_status=failed"
+        to={destination({ flagged: "true" })}
         icon={AlertTriangle}
         tone={kpis.flagged_issues_count > 0 ? "danger" : "default"}
       />

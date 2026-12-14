@@ -1,5 +1,4 @@
 import { LedgerInputField } from "@/components/review/LedgerInputField";
-import { Card } from "@/components/ui/card";
 import type {
   InformationalMathFeedback,
   InvoiceReviewFormDraft,
@@ -35,13 +34,13 @@ export function ExtractedInfoForm({
 
   const displaySubtotal = draft.subtotal_amount.trim()
     ? formatCurrency(draft.subtotal_amount, effectiveCurrency)
-    : "Not detected (null)";
+    : "Not provided";
   const displayTax = draft.tax_amount.trim()
     ? formatCurrency(draft.tax_amount, effectiveCurrency)
-    : "Not detected (null)";
+    : "Not provided";
   const displayDiscount = draft.discount_amount.trim()
     ? formatCurrency(draft.discount_amount, effectiveCurrency)
-    : "Not detected (null)";
+    : "Not provided";
 
   return (
     <div className="space-y-4">
@@ -49,10 +48,10 @@ export function ExtractedInfoForm({
       <div className="space-y-3">
         <div className="flex items-center justify-between gap-2">
           <h3 className="text-[13px] font-semibold tracking-tight text-text-primary">
-            Vendor &amp; Invoice Metadata
+            Invoice details
           </h3>
           <span className="text-[11px] text-text-secondary">
-            Zero values (0.00) are preserved distinctly from omitted fields (null)
+            Missing values are shown as not provided.
           </span>
         </div>
 
@@ -163,14 +162,14 @@ export function ExtractedInfoForm({
 
           <LedgerInputField
             id="review-currency"
-            label="Currency (ISO 4217)"
+            label="Currency"
             required
             mono
             value={draft.currency}
             wasOriginallyNull={!invoice.currency}
             readOnly={readOnly}
             maxLength={3}
-            placeholder="USD / EUR (or null)"
+            placeholder="Choose a currency"
             clientError={validationErrors.fieldErrors.currency}
             backendIssues={issuesByField.currency}
             onChange={(val) => onFieldChange("currency", val.toUpperCase())}
@@ -212,11 +211,11 @@ export function ExtractedInfoForm({
             Financial Summary ({effectiveCurrency ?? "Currency Unset"})
           </h3>
           <span className="text-[11px] text-text-secondary">
-            Amounts kept exact in Decimal string precision (no currency conversion)
+            Amounts are in the invoice currency. No currency conversion is applied.
           </span>
         </div>
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <LedgerInputField
             id="review-subtotal-amount"
             label="Subtotal"
@@ -268,7 +267,8 @@ export function ExtractedInfoForm({
         </div>
 
         {/* Informational Fixed-Point Reconciliation Readout (Figma S-04 bottom summary) */}
-        <Card className="bg-bg-subtle px-3.5 py-2.5 text-[12px] space-y-1 shadow-none">
+        <details className="rounded-[var(--radius-sm)] border border-border-default bg-bg-subtle px-3.5 py-2.5 text-xs space-y-2">
+          <summary className="cursor-pointer font-medium focus-visible:outline-none focus-visible:shadow-[var(--shadow-focus-cobalt)]">Calculation details</summary>
           <p className="text-text-secondary">
             Entered Summary — Subtotal:{" "}
             <span className="font-mono-tabular font-medium text-text-primary">
@@ -296,7 +296,7 @@ export function ExtractedInfoForm({
               {formatCurrency(mathFeedback.expectedTotal, effectiveCurrency)} vs Grand Total:{" "}
               {mathFeedback.extractedTotal
                 ? formatCurrency(mathFeedback.extractedTotal, effectiveCurrency)
-                : "Not detected (null)"}
+                : "Not provided"}
               {mathFeedback.hasTotalMismatch && mathFeedback.totalDeltaSigned
                 ? ` (Delta: ${mathFeedback.totalDeltaSigned})`
                 : mathFeedback.extractedTotal
@@ -305,11 +305,10 @@ export function ExtractedInfoForm({
             </p>
           ) : (
             <p className="text-[11px] text-text-secondary">
-              Informational check unavailable until subtotal or line totals are entered. Backend
-              validation runs authoritatively on save.
+              Add a subtotal or line amounts to compare totals. Save changes to check the invoice.
             </p>
           )}
-        </Card>
+        </details>
 
         <LedgerInputField
           id="review-notes"

@@ -1,3 +1,4 @@
+import { validationMessage } from "@/lib/productMessages";
 import {
   AlertCircle,
   AlertTriangle,
@@ -42,10 +43,12 @@ function formatUtcTimestamp(iso: string | null | undefined): string {
 
 function IssueRow({
   issue,
+  currency,
   canNavigate,
   onJumpToField,
 }: {
   issue: ValidationIssueResponse;
+  currency?: string | null;
   canNavigate: boolean;
   onJumpToField: (field: string) => void;
 }) {
@@ -58,11 +61,9 @@ function IssueRow({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-1.5">
           <Badge variant={isError ? "destructive" : "warning"} className="text-[10px]">
-            {isError ? "Blocking Error" : "Warning"}
+            {isError ? "Needs correction" : "Warning"}
           </Badge>
-          <span className="font-mono-tabular font-semibold text-text-primary">
-            {issue.code}
-          </span>
+
           <span className="text-text-secondary">• {target.label}</span>
         </div>
 
@@ -80,15 +81,9 @@ function IssueRow({
         )}
       </div>
 
-      <p className="text-text-primary">{issue.message}</p>
+      <p className="text-text-primary">{validationMessage(issue, currency)}</p>
 
-      {(issue.expected !== null || issue.actual !== null || issue.difference !== null) && (
-        <p className="font-mono-tabular text-[11px] text-text-secondary">
-          {issue.expected !== null && <span>Expected: {issue.expected}</span>}
-          {issue.actual !== null && <span> • Actual: {issue.actual}</span>}
-          {issue.difference !== null && <span> • Diff: {issue.difference}</span>}
-        </p>
-      )}
+
     </li>
   );
 }
@@ -120,7 +115,7 @@ export function ValidationIssuesPanel({
             data-testid="validation-counts-summary"
           >
             <AlertCircle className="size-3.5 text-status-danger-fg" aria-hidden="true" />
-            <span>Blocking Errors: {summary.blockingCount}</span>
+            <span>Needs corrections: {summary.blockingCount}</span>
           </span>
           <span className="inline-flex items-center gap-1 font-mono-tabular text-[11px] text-text-secondary">
             <AlertTriangle className="size-3.5 text-status-warning-fg" aria-hidden="true" />
@@ -130,10 +125,10 @@ export function ValidationIssuesPanel({
 
         <span className="text-[11px] text-text-secondary">
           {isDirty
-            ? "Draft modified — server check runs on Save Changes"
+            ? "Unsaved changes — save to check amounts"
             : summary.isPassedClean
-              ? "Server checks passed"
-              : "Authoritative backend evaluation"}
+              ? "Amount checks passed"
+              : "Invoice checks"}
         </span>
       </div>
 
@@ -148,8 +143,7 @@ export function ValidationIssuesPanel({
           </AlertTitle>
           <AlertDescription className="space-y-1.5">
             <p>
-              Edits (PATCH), re-validation, rejection, and deletions are blocked (409
-              CONFLICT) to preserve immutable accounting audit records.
+              This invoice is locked after approval. Its details and activity remain available.
             </p>
             {invoice.review_notes && (
               <p className="rounded-[var(--radius-xs)] border border-status-success-border bg-bg-surface/80 px-2.5 py-1.5 text-[12px] text-text-primary">
@@ -171,8 +165,7 @@ export function ValidationIssuesPanel({
           </AlertTitle>
           <AlertDescription className="space-y-1.5">
             <p>
-              This invoice is locked and read-only (409 CONFLICT). Extracted metadata, line
-              items, and audit history remain preserved.
+              Rejected invoices cannot be edited or approved. Their details and activity remain available.
             </p>
             {invoice.rejection_reason && (
               <p className="font-mono-tabular rounded-[var(--radius-xs)] border border-status-danger-border bg-bg-surface/90 px-2.5 py-1.5 text-[12px] text-text-primary">
@@ -234,6 +227,7 @@ export function ValidationIssuesPanel({
                 <IssueRow
                   key={`${issue.code}-${issue.field}-${idx}`}
                   issue={issue}
+                    currency={invoice.currency}
                   canNavigate={isEditable}
                   onJumpToField={onJumpToField}
                 />
@@ -256,6 +250,7 @@ export function ValidationIssuesPanel({
                 <IssueRow
                   key={`${issue.code}-${issue.field}-${idx}`}
                   issue={issue}
+                    currency={invoice.currency}
                   canNavigate={isEditable}
                   onJumpToField={onJumpToField}
                 />
@@ -271,7 +266,7 @@ export function ValidationIssuesPanel({
           variant="success"
           data-testid="passed-validation-alert"
         >
-          <AlertTitle>All deterministic accounting checks passed</AlertTitle>
+          <AlertTitle>Checks passed</AlertTitle>
           <AlertDescription>
             Required fields, line-item math (±$0.02), and aggregate totals (±$0.05) reconcile
             cleanly.{" "}

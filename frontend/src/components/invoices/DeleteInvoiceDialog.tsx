@@ -58,7 +58,7 @@ export function DeleteInvoiceDialog({
           </DialogTitle>
           <DialogDescription>
             {mode === "demo"
-              ? "This hides the synthetic invoice from your visitor-scoped browser sandbox. Use Reset Demo at any time to restore it."
+              ? "This removes the invoice from your demo view. Reset demo to restore it."
               : "This permanently removes the non-finalized invoice record and its line items from your private workspace while writing an append-only deletion audit event."}
           </DialogDescription>
         </DialogHeader>

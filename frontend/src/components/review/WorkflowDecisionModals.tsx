@@ -68,7 +68,7 @@ export function ApproveInvoiceDialog({
           </DialogTitle>
           <DialogDescription>
             {mode === "demo"
-              ? "Simulating approval in Public Demo Sandbox (sessionStorage only — zero backend database writes)."
+              ? "Approve this demo invoice. Changes stay in this tab. Your account data is unchanged."
               : "Approve this verified invoice and commit an immutable audit record to your Private Workspace."}
           </DialogDescription>
         </DialogHeader>
@@ -105,8 +105,7 @@ export function ApproveInvoiceDialog({
 
           <Alert variant="info">
             <AlertDescription>
-              Approval marks this invoice verified for accounting records and permanently locks
-              edits (409 Conflict). It does not execute any payment, transfer, or settlement.
+              Approved invoices cannot be edited. Approval records your decision and does not send a payment.
             </AlertDescription>
           </Alert>
 
@@ -220,7 +219,7 @@ export function DuplicateOverrideDialog({
           </DialogTitle>
           <DialogDescription>
             {mode === "demo"
-              ? "Simulating duplicate override approval in Public Demo Sandbox (session-only)."
+              ? "Approve this possible duplicate in demo mode. Your reason will appear in this tab's activity."
               : "Matches candidate records in your workspace. Explicit confirmation and justification (>= 5 characters) will be recorded in the audit log."}
           </DialogDescription>
         </DialogHeader>
@@ -394,12 +393,12 @@ export function RejectInvoiceDialog({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-status-danger-fg">
             <XCircle className="size-4 shrink-0" aria-hidden="true" />
-            <span>Reject Invoice — Permanent Terminal Lock</span>
+            <span>Reject invoice — Cannot be edited after rejection</span>
           </DialogTitle>
           <DialogDescription>
             {mode === "demo"
-              ? "Simulating permanent rejection in Public Demo Sandbox (session-only; zero backend writes)."
-              : "Once rejected, edits, re-validation, and approvals are permanently blocked (409 Conflict) while audit logs and extracted records stay preserved."}
+              ? "Reject this demo invoice? It will be locked in this tab. Reset demo to restore it."
+              : "Rejected invoices cannot be edited or approved. Their details and activity remain available."}
           </DialogDescription>
         </DialogHeader>
 

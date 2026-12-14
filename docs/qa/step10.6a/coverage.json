@@ -1,0 +1,258 @@
+[
+  {
+    "name": "dashboard",
+    "status": "observed",
+    "heading": [
+      "Accounts Payable Overview"
+    ],
+    "overflow": false
+  },
+  {
+    "name": "invoices",
+    "status": "observed",
+    "heading": [
+      "Invoice History & Queue"
+    ],
+    "overflow": false
+  },
+  {
+    "name": "activity",
+    "status": "observed",
+    "heading": [
+      "Append-Only Immutable Compliance & State Transition Log"
+    ],
+    "overflow": false
+  },
+  {
+    "name": "login",
+    "status": "observed",
+    "heading": [
+      "Sign In"
+    ],
+    "overflow": false
+  },
+  {
+    "name": "registration",
+    "status": "observed",
+    "heading": [
+      "Create Account"
+    ],
+    "overflow": false
+  },
+  {
+    "name": "recovery",
+    "status": "observed",
+    "heading": [
+      "Forgot Password"
+    ],
+    "overflow": false
+  },
+  {
+    "name": "reset-invalid",
+    "status": "observed",
+    "heading": [
+      "Reset link expired or invalid"
+    ],
+    "overflow": false
+  },
+  {
+    "name": "reset-ready",
+    "status": "observed",
+    "heading": [
+      "Reset Password"
+    ],
+    "overflow": false
+  },
+  {
+    "name": "not-found",
+    "status": "observed",
+    "heading": [],
+    "overflow": false
+  },
+  {
+    "name": "login-validation",
+    "status": "observed",
+    "heading": [
+      "Sign In"
+    ],
+    "overflow": false
+  },
+  {
+    "name": "demo-sample-selection",
+    "status": "observed",
+    "heading": [
+      "Accounts Payable Overview"
+    ],
+    "overflow": false
+  },
+  {
+    "name": "sample-result",
+    "status": "observed",
+    "heading": [
+      "Accounts Payable Overview"
+    ],
+    "overflow": false
+  },
+  {
+    "name": "review-fields",
+    "status": "observed",
+    "heading": [
+      "INV-2026-1042 — Northstar Cloud Hosting LLC"
+    ],
+    "overflow": false
+  },
+  {
+    "name": "review-json",
+    "status": "observed",
+    "heading": [
+      "INV-2026-1042 — Northstar Cloud Hosting LLC"
+    ],
+    "overflow": false
+  },
+  {
+    "name": "review-history",
+    "status": "observed",
+    "heading": [
+      "INV-2026-1042 — Northstar Cloud Hosting LLC"
+    ],
+    "overflow": false
+  },
+  {
+    "name": "approval",
+    "status": "observed",
+    "heading": [
+      "INV-2026-1042 — Northstar Cloud Hosting LLC"
+    ],
+    "overflow": false
+  },
+  {
+    "name": "rejection",
+    "status": "partial",
+    "error": "locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: /Reject Invoice/ })\u001b[22m\n"
+  },
+  {
+    "name": "csv",
+    "status": "observed",
+    "heading": [
+      "Invoice History & Queue"
+    ],
+    "overflow": false
+  },
+  {
+    "name": "empty-search",
+    "status": "observed",
+    "heading": [
+      "Invoice History & Queue"
+    ],
+    "overflow": false
+  },
+  {
+    "name": "reset-demo",
+    "status": "observed",
+    "heading": [
+      "Accounts Payable Overview"
+    ],
+    "overflow": false
+  },
+  {
+    "name": "mobile-dashboard",
+    "status": "observed",
+    "heading": [
+      "Accounts Payable Overview"
+    ],
+    "overflow": false
+  },
+  {
+    "name": "mobile-invoices",
+    "status": "observed",
+    "heading": [
+      "Invoice History & Queue"
+    ],
+    "overflow": false
+  },
+  {
+    "name": "mobile-navigation",
+    "status": "observed",
+    "heading": [
+      "Invoice History & Queue"
+    ],
+    "overflow": false
+  },
+  {
+    "name": "mobile-review",
+    "status": "observed",
+    "heading": [
+      "INV-2026-1042 — Northstar Cloud Hosting LLC"
+    ],
+    "overflow": false
+  },
+  {
+    "name": "private-empty",
+    "status": "observed",
+    "heading": [
+      "Invoice History & Queue"
+    ],
+    "overflow": false
+  },
+  {
+    "name": "profile",
+    "status": "observed",
+    "heading": [
+      "Account Profile & Security"
+    ],
+    "overflow": false
+  },
+  {
+    "name": "enabled-upload",
+    "status": "observed",
+    "heading": [
+      "Account Profile & Security"
+    ],
+    "overflow": false
+  },
+  {
+    "name": "extraction-progress",
+    "status": "observed",
+    "heading": [
+      "Account Profile & Security"
+    ],
+    "overflow": false
+  },
+  {
+    "name": "private-extraction-result",
+    "status": "observed",
+    "heading": [
+      "Account Profile & Security"
+    ],
+    "overflow": false
+  },
+  {
+    "name": "private-mismatch-review",
+    "status": "observed",
+    "heading": [
+      "STEP8-25000 — Synthetic Integration Supplies"
+    ],
+    "overflow": false
+  },
+  {
+    "name": "private-privacy-reference",
+    "status": "partial",
+    "error": "locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Clear Reference' })\u001b[22m\n"
+  },
+  {
+    "name": "production-login",
+    "status": "observed",
+    "heading": [
+      "Sign In"
+    ],
+    "overflow": false
+  },
+  {
+    "name": "production-sample-selection",
+    "status": "observed",
+    "heading": [
+      "Accounts Payable Overview"
+    ],
+    "overflow": false
+  }
+]

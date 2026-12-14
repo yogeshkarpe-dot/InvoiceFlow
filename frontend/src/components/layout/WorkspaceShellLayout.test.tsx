@@ -95,8 +95,8 @@ describe("WorkspaceShellLayout, navigation, AccountUserMenu, and mobile drawer",
 
     const sidebar = screen.getByRole("complementary", { name: "Workspace navigation" });
     expect(sidebar).toHaveClass("w-[228px]");
-    expect(within(sidebar).getByText("Demo Sandbox (Synthetic)")).toBeInTheDocument();
-    expect(within(sidebar).queryByText("Profile & Security")).not.toBeInTheDocument();
+    expect(within(screen.getByRole("banner")).getByText("Demo mode")).toBeInTheDocument();
+    expect(within(sidebar).queryByText("Account settings")).not.toBeInTheDocument();
 
     const dashboardLink = within(sidebar).getByRole("link", { name: "Dashboard" });
     expect(dashboardLink).toHaveAttribute("aria-current", "page");
@@ -105,8 +105,8 @@ describe("WorkspaceShellLayout, navigation, AccountUserMenu, and mobile drawer",
     fireEvent.click(within(sidebar).getByRole("link", { name: "Invoices" }));
     expect(screen.getByText("Invoices Page Body")).toBeInTheDocument();
     expect(
-      within(screen.getByRole("banner")).getByText("Invoice History & Ledger Queue"),
-    ).toBeInTheDocument();
+      within(screen.getByRole("banner")).getAllByText("Invoices").length,
+    ).toBe(2);
     expect(within(sidebar).getByRole("link", { name: "Invoices" })).toHaveAttribute(
       "aria-current",
       "page",
@@ -125,13 +125,13 @@ describe("WorkspaceShellLayout, navigation, AccountUserMenu, and mobile drawer",
     expect(sessionStorage.getItem(DEMO_SANDBOX_STORAGE_KEY)).toBeNull();
     expect(workspaceCache.has("demo:summary")).toBe(false);
     expect(workspaceCache.has("user:other:invoices")).toBe(true);
-    expect(screen.getByText("Demo sandbox reset")).toBeInTheDocument();
+    expect(screen.getByText("Demo reset")).toBeInTheDocument();
 
     // Open S-03 Upload & Sample Modal cleanly
     vi.spyOn(demoApi, "listDemoSamples").mockResolvedValueOnce({ items: [] });
-    fireEvent.click(screen.getByRole("button", { name: "+ Upload / Try Sample" }));
+    fireEvent.click(within(screen.getByRole("banner")).getByRole("button", { name: "Invoice options" }));
     expect(await screen.findByRole("dialog")).toHaveTextContent(
-      "Process Invoice — AI Structured Extraction",
+      "Try a sample invoice",
     );
     await waitFor(() => {
       expect(demoApi.listDemoSamples).toHaveBeenCalledTimes(1);
@@ -156,18 +156,18 @@ describe("WorkspaceShellLayout, navigation, AccountUserMenu, and mobile drawer",
 
     const sidebar = screen.getByRole("complementary", { name: "Workspace navigation" });
     expect(within(sidebar).getByText("elena@example.com")).toBeInTheDocument();
-    expect(within(sidebar).getByRole("link", { name: "Profile & Security" })).toBeInTheDocument();
+    expect(within(sidebar).getByRole("link", { name: "Account settings" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Reset Demo" })).not.toBeInTheDocument();
 
-    // Open AccountUserMenu dropdown and go to Profile & Security
+    // Open AccountUserMenu dropdown and go to Account settings
     const menuTrigger = screen.getByRole("button", { name: "Account menu for ER Elena Rostova" });
     fireEvent.keyDown(menuTrigger, { key: "Enter" });
-    fireEvent.click(screen.getByRole("menuitem", { name: /Profile & Security/i }));
+    fireEvent.click(screen.getByRole("menuitem", { name: /Account settings/i }));
 
     expect(screen.getByText("Profile Settings Body")).toBeInTheDocument();
     expect(
-      within(screen.getByRole("banner")).getByText("Account Profile & Security"),
-    ).toBeInTheDocument();
+      within(screen.getByRole("banner")).getAllByText("Account settings").length,
+    ).toBe(2);
 
     // Sign out from protected route -> clears user cache & redirects via RequireAuth to /login
     fireEvent.keyDown(screen.getByRole("button", { name: "Account menu for ER Elena Rostova" }), {
@@ -204,7 +204,7 @@ describe("WorkspaceShellLayout, navigation, AccountUserMenu, and mobile drawer",
     fireEvent.click(screen.getByRole("menuitem", { name: /Sign Out All Devices/i }));
 
     await waitFor(() => {
-      expect(within(screen.getByRole("banner")).getByText("Public Demo Sandbox")).toBeInTheDocument();
+      expect(within(screen.getByRole("banner")).getByText("Demo mode")).toBeInTheDocument();
     });
     expect(logoutSpy).toHaveBeenCalledWith(
       { revoke_all: true },
@@ -220,7 +220,7 @@ describe("WorkspaceShellLayout, navigation, AccountUserMenu, and mobile drawer",
     const drawer = screen.getByRole("dialog", { name: "Workspace Navigation Drawer" });
     expect(drawer).toBeInTheDocument();
 
-    fireEvent.click(within(drawer).getByRole("link", { name: "Audit Log" }));
+    fireEvent.click(within(drawer).getByRole("link", { name: "Activity" }));
     expect(screen.getByText("Audit Log Page Body")).toBeInTheDocument();
     expect(screen.queryByRole("dialog", { name: "Workspace Navigation Drawer" })).not.toBeInTheDocument();
 
@@ -249,6 +249,6 @@ describe("WorkspaceShellLayout, navigation, AccountUserMenu, and mobile drawer",
     fireEvent.click(within(sidebar).getByRole("link", { name: "Dashboard" }));
 
     expect(screen.queryByRole("button", { name: "Injected Header CTA" })).not.toBeInTheDocument();
-    expect(within(screen.getByRole("banner")).getByText("Executive Dashboard")).toBeInTheDocument();
+    expect(within(screen.getByRole("banner")).getByText("Invoice overview")).toBeInTheDocument();
   });
 });

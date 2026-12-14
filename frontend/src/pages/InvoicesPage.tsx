@@ -42,7 +42,7 @@ export function InvoicesPage() {
 
   React.useEffect(() => {
     setHeaderMeta({
-      title: "Invoice History & Ledger Queue",
+      title: "Invoices",
       breadcrumbs: [{ label: "Dashboard", to: "/" }, { label: "Invoices" }],
     });
   }, [setHeaderMeta]);
@@ -149,15 +149,15 @@ export function InvoicesPage() {
         setDeleteTarget(null);
         toast({
           tone: mode === "demo" ? "info" : "success",
-          title: mode === "demo" ? "Demo sandbox updated" : "Invoice deleted",
+          title: mode === "demo" ? "Demo updated" : "Invoice deleted",
           description:
             mode === "demo"
-              ? `Hidden ${invoice.invoice_number ?? "synthetic invoice"} from sandbox view. Click Reset Demo to restore.`
-              : `Deleted ${invoice.invoice_number ?? "draft invoice"} and recorded deletion audit event.`,
+              ? `Removed ${invoice.invoice_number ?? "sample invoice"} from this demo. Reset demo to restore it.`
+              : `Deleted ${invoice.invoice_number ?? "draft invoice"}. The action is recorded in activity history.`,
         });
       } catch (err: unknown) {
         const msg =
-          err instanceof Error
+          err instanceof ApiClientError
             ? err.message
             : "Unable to delete invoice right now. Please try again.";
         setDeleteError(msg);
@@ -175,16 +175,13 @@ export function InvoicesPage() {
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="text-[22px] leading-[28px] font-semibold tracking-[-0.02em] text-text-primary sm:text-[24px] sm:leading-[32px]">
-              Invoice History &amp; Queue
+              Invoices
             </h1>
-            <Badge variant={mode === "demo" ? "warning" : "info"}>
-              {mode === "demo" ? "Synthetic Data" : "Private Workspace"}
-            </Badge>
           </div>
           <p className="mt-1 text-[13px] leading-[18px] text-text-secondary">
             {mode === "demo"
-              ? "Search, filter, sort, and inspect seeded synthetic invoices in an isolated demo sandbox."
-              : "Search, filter, sort, and manage invoices belonging strictly to your authenticated workspace."}
+              ? "Find and review sample invoices."
+              : "Find and review your invoices."}
           </p>
         </div>
 
@@ -222,7 +219,7 @@ export function InvoicesPage() {
           {openUploadDialog && (
             <Button type="button" size="sm" variant="default" onClick={openUploadDialog}>
               <UploadCloud className="size-3.5" aria-hidden="true" />
-              <span>{mode === "demo" ? "Try Sample" : "Upload Invoice"}</span>
+              <span>{mode === "demo" ? "Try a sample" : "Invoice options"}</span>
             </Button>
           )}
         </div>

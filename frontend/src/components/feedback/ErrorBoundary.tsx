@@ -56,7 +56,7 @@ export class ErrorBoundary extends React.Component<
                 variant="outline"
                 onClick={() => this.setState({ hasError: false })}
               >
-                Retry Render
+                Try again
               </Button>
             </div>
           </CardContent>

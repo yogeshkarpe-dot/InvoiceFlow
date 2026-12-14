@@ -118,7 +118,7 @@ export function TopContextBar({
         {coldStartNotice && (
           <Badge variant="warning" className="hidden xl:inline-flex">
             <Loader2 className="size-3 animate-spin" aria-hidden="true" />
-            <span>Waking backend service...</span>
+            <span>Loading your workspace...</span>
           </Badge>
         )}
 
@@ -126,14 +126,14 @@ export function TopContextBar({
           <TooltipTrigger asChild>
             <span className="hidden sm:inline-flex">
               <Badge variant={mode === "user" ? "info" : "warning"}>
-                {mode === "user" ? "Private Workspace" : "Public Demo Sandbox"}
+                {mode === "user" ? "Private Workspace" : "Demo mode"}
               </Badge>
             </span>
           </TooltipTrigger>
           <TooltipContent side="bottom">
             {mode === "user"
-              ? "Authenticated workspace partitioned strictly by your user account."
-              : "Unauthenticated mode using synthetic invoices only. Edits remain isolated to your browser."}
+              ? "Your invoices are private to your account."
+              : "Sample invoices. Your changes are temporary and stay in this tab."}
           </TooltipContent>
         </Tooltip>
 
@@ -185,7 +185,7 @@ export function TopContextBar({
             className="hidden sm:inline-flex"
           >
             <Upload className="size-3.5" aria-hidden="true" />
-            <span>+ Upload / Try Sample</span>
+            <span>Invoice options</span>
           </Button>
         )}
       </div>

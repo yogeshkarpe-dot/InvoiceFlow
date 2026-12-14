@@ -1,8 +1,5 @@
-import { CheckCircle2, Info, Lock } from "lucide-react";
+import { CheckCircle2, Lock } from "lucide-react";
 
-import { Badge } from "@/components/ui/badge";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { tryParseScaledDecimal } from "@/lib/decimal";
 import { cn } from "@/lib/utils";
 import type { InvoiceDetailResponse } from "@/types/api";
 
@@ -10,15 +7,6 @@ export interface ReviewStepHeaderProps {
   invoice: InvoiceDetailResponse;
   isDirty: boolean;
   canApprove: boolean;
-}
-
-function formatConfidencePercent(rawConfidence: string | null | undefined): string | null {
-  const scaled = tryParseScaledDecimal(rawConfidence, 3);
-  if (scaled === null) return null;
-  const tenthsPercent = scaled;
-  const whole = tenthsPercent / 10n;
-  const frac = tenthsPercent < 0n ? -(tenthsPercent % 10n) : tenthsPercent % 10n;
-  return `${whole.toString()}.${frac.toString()}%`;
 }
 
 export function ReviewStepHeader({
@@ -35,7 +23,6 @@ export function ReviewStepHeader({
     !isDirty &&
     invoice.status === "needs_review" &&
     !hasBlockingErrors;
-  const confidencePct = formatConfidencePercent(invoice.ai_confidence);
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-md)] border border-border-warm bg-bg-advisory-warm px-4 py-3">
@@ -91,30 +78,7 @@ export function ReviewStepHeader({
         </span>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2">
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <div className="inline-flex items-center gap-1.5">
-              <Badge
-                variant={confidencePct ? "secondary" : "outline"}
-                className="font-mono-tabular gap-1 text-[11px]"
-              >
-                <Info className="size-3" aria-hidden="true" />
-                <span>
-                  {confidencePct
-                    ? `AI Confidence: ${confidencePct}`
-                    : "AI Confidence: Unavailable"}
-                </span>
-              </Badge>
-            </div>
-          </TooltipTrigger>
-          <TooltipContent className="max-w-[260px]">
-            {confidencePct
-              ? "Document-level extraction confidence reported by AI. Field-level confidence is not provided, and AI confidence does not guarantee accounting accuracy."
-              : "No reliable model confidence score was recorded for this invoice."}
-          </TooltipContent>
-        </Tooltip>
-      </div>
+
     </div>
   );
 }

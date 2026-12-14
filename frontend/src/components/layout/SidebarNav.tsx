@@ -221,7 +221,7 @@ export function SidebarNav({
         )}
       </nav>
 
-      {/* Bottom Workspace Isolation Banner (Figma 29:44, S-01, A-05) */}
+      {/* Bottom Your workspace Banner (Figma 29:44, S-01, A-05) */}
       <div className="shrink-0 border-t border-border-default p-3">
         {showCollapsed ? (
           <Tooltip>
@@ -232,7 +232,7 @@ export function SidebarNav({
                 aria-label={
                   mode === "user"
                     ? `Private workspace signed in as ${user?.full_name ?? "User"}`
-                    : "Public Demo Sandbox isolated synthetic workspace"
+                    : "Demo mode with sample invoices"
                 }
                 className={cn(
                   "flex h-10 w-full items-center justify-center rounded-[var(--radius-sm)] border bg-bg-surface shadow-[var(--shadow-subtle)] focus-visible:outline-none focus-visible:shadow-[var(--shadow-focus-cobalt)]",
@@ -251,11 +251,11 @@ export function SidebarNav({
             <TooltipContent side="right">
               {mode === "user"
                 ? `Private Workspace: ${user?.full_name ?? "Authenticated"} (${user?.email ?? ""})`
-                : "Demo Sandbox (Synthetic · v1.0 MVP)"}
+                : "Demo mode"}
             </TooltipContent>
           </Tooltip>
         ) : (
-          <div className="rounded-[var(--radius-md)] border border-border-default bg-bg-surface p-3 shadow-[var(--shadow-subtle)]">
+          <div className="px-1 py-2">
             {mode === "user" && user ? (
               <div className="space-y-0.5">
                 <p className="text-[11px] leading-[14px] text-text-secondary">Signed in as</p>
@@ -268,14 +268,9 @@ export function SidebarNav({
               </div>
             ) : (
               <div className="space-y-1.5">
-                <p className="text-[10px] leading-[14px] font-medium tracking-[0.04em] text-text-secondary uppercase">
-                  Workspace Isolation
-                </p>
-                <p className="text-[12px] leading-[17px] font-semibold text-status-warning-fg">
-                  Demo Sandbox (Synthetic)
-                </p>
+
                 <p className="text-[11px] leading-[14px] text-text-muted">
-                  Browser-isolated edits · Accounts start empty
+                  Changes stay in this tab · Accounts start empty
                 </p>
                 <Link
                   to="/register"

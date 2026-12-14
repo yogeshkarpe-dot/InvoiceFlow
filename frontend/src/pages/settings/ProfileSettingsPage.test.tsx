@@ -107,7 +107,7 @@ function renderSettingsShell(options?: {
   );
 }
 
-describe("Step 7.10 — Account Profile & Security Settings (A-05 / R-06)", () => {
+describe("Step 7.10 — Account settings Settings (A-05 / R-06)", () => {
   beforeEach(() => {
     sessionStorage.clear();
     localStorage.clear();
@@ -126,25 +126,25 @@ describe("Step 7.10 — Account Profile & Security Settings (A-05 / R-06)", () =
   it("1 & 2. fetches canonical GET /auth/profile, populates read-only email & timestamps, and retries cleanly on error", async () => {
     const profileSpy = vi
       .spyOn(authApi, "getProfile")
-      .mockRejectedValueOnce(new ApiClientError(503, "SERVICE_UNAVAILABLE", "Database warming up"))
+      .mockRejectedValueOnce(new ApiClientError(503, "SERVICE_UNAVAILABLE", "This service is temporarily unavailable. Try again shortly."))
       .mockResolvedValueOnce(makeProfile({ full_name: "Maya Canonical" }));
 
     renderSettingsShell();
 
     expect(await screen.findByText("Unable to load account profile")).toBeInTheDocument();
-    expect(screen.getByText("Database warming up")).toBeInTheDocument();
+    expect(screen.getByText("This service is temporarily unavailable. Try again shortly.")).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: /Try again/i }));
 
     expect(await screen.findByDisplayValue("Maya Canonical")).toBeInTheDocument();
-    const emailInput = screen.getByLabelText("Email Address (Read-only in MVP)") as HTMLInputElement;
+    const emailInput = screen.getByLabelText("Email address") as HTMLInputElement;
     expect(emailInput.value).toBe("maya.patel@company.com");
     expect(emailInput).toBeDisabled();
     expect(emailInput).toHaveAttribute("readonly");
     expect(screen.getByText(/Created:/i)).toBeInTheDocument();
     expect(screen.getByText(/Last Sign-In:/i)).toBeInTheDocument();
     expect(screen.getByText(/Password Updated:/i)).toBeInTheDocument();
-    expect(screen.getByText(/Access Token Expires:/i)).toBeInTheDocument();
+    expect(screen.queryByText(/Access Token Expires:/i)).not.toBeInTheDocument();
     expect(profileSpy).toHaveBeenCalledTimes(2);
   });
 
@@ -179,7 +179,7 @@ describe("Step 7.10 — Account Profile & Security Settings (A-05 / R-06)", () =
       expect(updateSpy).toHaveBeenCalledWith({ full_name: "Maya R. Patel" });
     });
 
-    await screen.findByText(/Display name updated cleanly across your active workspace session/i);
+    await screen.findByText("Display name updated.");
     expect(nameInput.value).toBe("Maya R. Patel");
     expect(saveButton).toBeDisabled();
     expect(screen.getByTestId("probe-user")).toHaveTextContent("Maya R. Patel");
@@ -198,7 +198,7 @@ describe("Step 7.10 — Account Profile & Security Settings (A-05 / R-06)", () =
   it("5. keeps dirty unsaved name intact on PATCH /auth/profile failure and surfaces server error", async () => {
     vi.spyOn(authApi, "getProfile").mockResolvedValueOnce(makeProfile());
     vi.spyOn(authApi, "updateProfile").mockRejectedValueOnce(
-      new ApiClientError(500, "INTERNAL_SERVER_ERROR", "Temporary write error"),
+      new ApiClientError(500, "INTERNAL_SERVER_ERROR", "We could not complete this action. Check the invoice before trying again."),
     );
 
     renderSettingsShell();
@@ -208,7 +208,7 @@ describe("Step 7.10 — Account Profile & Security Settings (A-05 / R-06)", () =
     fireEvent.click(screen.getByRole("button", { name: /Save Profile Changes/i }));
 
     expect(await screen.findByText("Profile update failed")).toBeInTheDocument();
-    expect(screen.getByText("Temporary write error")).toBeInTheDocument();
+    expect(screen.getByText("We could not complete this action. Please try again shortly.")).toBeInTheDocument();
     expect(nameInput.value).toBe("Edited Draft Name");
     expect(screen.getByTestId("probe-user")).toHaveTextContent("Maya Patel");
   });
@@ -233,7 +233,7 @@ describe("Step 7.10 — Account Profile & Security Settings (A-05 / R-06)", () =
     const currentInput = (await screen.findByLabelText("Current Password")) as HTMLInputElement;
     const newInput = screen.getByLabelText("New Password") as HTMLInputElement;
     const confirmInput = screen.getByLabelText("Confirm New Password") as HTMLInputElement;
-    const submitBtn = screen.getByRole("button", { name: /Update Password & Rotate Tokens/i });
+    const submitBtn = screen.getByRole("button", { name: /Change password/i });
 
     // 1) Client-side validation catches weak + mismatched password without network request
     fireEvent.change(currentInput, { target: { value: "OldPass123" } });
@@ -289,7 +289,7 @@ describe("Step 7.10 — Account Profile & Security Settings (A-05 / R-06)", () =
     const currentInput = (await screen.findByLabelText("Current Password")) as HTMLInputElement;
     const newInput = screen.getByLabelText("New Password") as HTMLInputElement;
     const confirmInput = screen.getByLabelText("Confirm New Password") as HTMLInputElement;
-    const submitBtn = screen.getByRole("button", { name: /Update Password & Rotate Tokens/i });
+    const submitBtn = screen.getByRole("button", { name: /Change password/i });
 
     fireEvent.change(currentInput, { target: { value: "OldPass123" } });
     fireEvent.change(newInput, { target: { value: "RotatedPass2026" } });
@@ -309,7 +309,7 @@ describe("Step 7.10 — Account Profile & Security Settings (A-05 / R-06)", () =
     });
     resolveChange(rotatedBundle);
 
-    await screen.findByText(/Password & tokens rotated/i);
+    expect((await screen.findAllByText(/Password changed/i)).length).toBeGreaterThan(0);
     expect(currentInput.value).toBe("");
     expect(newInput.value).toBe("");
     expect(confirmInput.value).toBe("");

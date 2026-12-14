@@ -72,7 +72,7 @@ function AuditLogSkeleton() {
 }
 
 /**
- * S-05: Global Audit Log (/audit).
+ * S-05: Activity (/audit).
  * Chronological workspace-isolated compliance & state-transition log with server-side search,
  * event/actor/date filters, structured field diffs, DemoSandbox parity, and pagination.
  */
@@ -84,8 +84,8 @@ export function AuditLogPage() {
 
   React.useEffect(() => {
     setHeaderMeta({
-      title: "Ledger Audit Trail",
-      breadcrumbs: [{ label: "Dashboard", to: "/" }, { label: "Audit Log" }],
+      title: "Activity",
+      breadcrumbs: [{ label: "Dashboard", to: "/" }, { label: "Activity" }],
     });
   }, [setHeaderMeta]);
 
@@ -245,16 +245,13 @@ export function AuditLogPage() {
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="text-[20px] leading-[28px] font-semibold tracking-[-0.02em] text-text-primary sm:text-[22px] sm:leading-[30px]">
-              Append-Only Immutable Compliance &amp; State Transition Log
+              Activity history
             </h1>
-            <Badge variant={mode === "demo" ? "warning" : "info"}>
-              {mode === "demo" ? "Synthetic Data" : "Private Workspace"}
-            </Badge>
           </div>
           <p className="mt-1 text-[13px] leading-[18px] text-text-secondary">
             {mode === "demo"
-              ? "Inspect seeded synthetic invoice compliance events merged live with your browser sandbox mutations."
-              : "Chronological ledger-level trail of uploads, edits, deterministic validations, duplicate overrides, approvals, rejections, and deletions."}
+              ? "See changes made to sample invoices in this tab."
+              : "See who changed an invoice, what changed and when."}
           </p>
         </div>
 
@@ -312,7 +309,7 @@ export function AuditLogPage() {
                     updateFilters({ q: searchDraft }, { resetPage: true });
                   }
                 }}
-                placeholder="Search Invoice UUID / # / vendor..."
+                placeholder="Search invoice number, vendor or activity..."
                 aria-label="Search audit events"
                 className="pl-8 pr-8"
               />
@@ -502,7 +499,7 @@ export function AuditLogPage() {
             title="No audit events recorded yet"
             description={
               mode === "demo"
-                ? "Synthetic demo events were cleared in this browser session. Reset the demo sandbox or explore invoices to generate new events."
+                ? "No demo activity yet. Try a sample invoice or reset the demo."
                 : "Upload, edit, validate, or review an invoice to populate your immutable compliance audit log."
             }
             action={

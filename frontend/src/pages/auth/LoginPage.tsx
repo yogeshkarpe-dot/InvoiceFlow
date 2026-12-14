@@ -1,3 +1,4 @@
+import { ProcessingAvailability } from "@/components/upload/ProcessingAvailability";
 import * as React from "react";
 import { ArrowRight } from "lucide-react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
@@ -101,7 +102,7 @@ export function LoginPage() {
           Sign In
         </h1>
         <CardDescription>
-          Access your isolated workspace, Gemini extraction queue, and persistent audit ledger.
+          <ProcessingAvailability />
         </CardDescription>
       </CardHeader>
 
@@ -181,7 +182,7 @@ export function LoginPage() {
               </p>
             ) : (
               <p id="login-session-hint" className="text-[12px] leading-[16px] text-text-muted">
-                Session expires in 15m (auto-refreshes up to 7d via HttpOnly cookie).
+                You may be asked to sign in again to continue.
               </p>
             )}
           </div>
@@ -193,7 +194,7 @@ export function LoginPage() {
                 <span>Signing in...</span>
               </>
             ) : (
-              <span>Sign In to Workspace</span>
+              <span>Sign in</span>
             )}
           </Button>
         </form>

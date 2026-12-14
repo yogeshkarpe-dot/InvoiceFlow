@@ -86,7 +86,7 @@ export function InvoiceDocumentViewer({
               : sourceKind === "image"
                 ? `Source Image (${effectiveMimeType?.replace("image/", "").toUpperCase() ?? "IMG"}) • ${effectiveFilename}`
                 : sourceKind === "demo_facsimile"
-                  ? `Synthetic Facsimile • ${effectiveFilename}`
+                  ? `Sample document • ${effectiveFilename}`
                   : effectiveFilename}
           </p>
         </div>
@@ -249,12 +249,10 @@ export function InvoiceDocumentViewer({
                 />
                 <div className="space-y-1">
                   <h3 className="text-[14px] font-semibold text-text-primary">
-                    Original Document Not Stored on Server (persisted_original_file = false)
+                    Original file unavailable
                   </h3>
                   <p className="text-[13px] leading-[19px] text-text-secondary">
-                    To satisfy zero-storage privacy and free-tier memory constraints, raw uploaded
-                    bytes were discarded after AI extraction. Document integrity is verified by its
-                    SHA-256 fingerprint:
+                    InvoiceFlow does not keep original uploads. Attach a copy for comparison; it stays in this browser and is not uploaded.
                   </p>
                 </div>
               </div>
@@ -266,12 +264,6 @@ export function InvoiceDocumentViewer({
                     {invoice.mime_type} • {formatFileSize(invoice.file_size_bytes)}
                   </span>
                 </div>
-                <p
-                  className="font-mono-tabular break-all text-[11px] text-brand-primary"
-                  data-testid="document-sha256"
-                >
-                  SHA-256: {invoice.file_sha256}
-                </p>
               </div>
 
               {localAttachError && (
@@ -324,7 +316,7 @@ export function InvoiceDocumentViewer({
                       {invoice.vendor_name_extracted ?? invoice.vendor?.name ?? "Unknown Vendor"}
                     </p>
                     <Badge variant="secondary" className="text-[10px]">
-                      Synthetic Facsimile
+                      Sample document
                     </Badge>
                   </div>
                   <p className="text-[12px] text-text-secondary">
@@ -446,17 +438,14 @@ export function InvoiceDocumentViewer({
       {/* Document Footer Digest */}
       {invoice && (
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius-xs)] bg-bg-muted/80 px-3 py-2 text-[11px] text-text-secondary">
-          <span className="font-mono-tabular">
-            SHA-256 Digest: {invoice.file_sha256.slice(0, 12)}...{invoice.file_sha256.slice(-6)}
-          </span>
           <span>
             {isLocalReference
-              ? "Local file reference (browser memory only)"
+              ? "Local reference only - not uploaded"
               : isInSessionUpload
-                ? "In-session upload preview (memory only, not persisted)"
+                ? "Temporary file preview - original not retained"
                 : mode === "demo"
-                  ? "Public Demo synthetic fixture"
-                  : "Authorized private workspace metadata"}
+                  ? "Sample invoice"
+                  : "Invoice details"}
           </span>
         </div>
       )}

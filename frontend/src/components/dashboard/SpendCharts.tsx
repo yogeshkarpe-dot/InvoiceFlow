@@ -214,10 +214,10 @@ export const SpendCharts = React.memo(function SpendCharts({
       aria-label="Financial and status visualizations"
       className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-12"
     >
-      {/* 1. Monthly Approved Spend Trend */}
+      {/* 1. Monthly Approved invoice total Trend */}
       <Card className="flex flex-col xl:col-span-5">
         <CardHeader className="pb-2">
-          <CardTitle as="h2">Monthly Approved Spend ({activeCurrency})</CardTitle>
+          <CardTitle as="h2">Monthly Approved invoice total ({activeCurrency})</CardTitle>
         </CardHeader>
         <CardContent className="flex-1">
           {monthlyData.length === 0 ? (

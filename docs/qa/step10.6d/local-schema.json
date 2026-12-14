@@ -1,0 +1,131 @@
+{
+  "target": "Dedicated loopback invoiceflow_step8_e2e; no production target",
+  "head": "0003_user_auth_workspaces",
+  "expected_heads": [
+    "0003_user_auth_workspaces"
+  ],
+  "history": [
+    "0003_user_auth_workspaces",
+    "0002_nullable_line_total",
+    "0001_initial_schema"
+  ],
+  "tables": [
+    "alembic_version",
+    "invoice_line_items",
+    "invoice_documents",
+    "refresh_tokens",
+    "users",
+    "password_reset_tokens",
+    "vendors",
+    "invoices",
+    "audit_events"
+  ],
+  "demo_counts": {
+    "vendors": 6,
+    "invoices": 8,
+    "line_items": 14,
+    "demo_audits": 22
+  },
+  "numeric_columns": {
+    "invoices": {
+      "subtotal_amount": "NUMERIC(14, 2)",
+      "tax_amount": "NUMERIC(14, 2)",
+      "discount_amount": "NUMERIC(14, 2)",
+      "total_amount": "NUMERIC(14, 2)",
+      "ai_confidence": "NUMERIC(4, 3)"
+    },
+    "invoice_line_items": {
+      "quantity": "NUMERIC(12, 4)",
+      "unit_price": "NUMERIC(14, 4)",
+      "tax_amount": "NUMERIC(14, 2)",
+      "line_total": "NUMERIC(14, 2)"
+    }
+  },
+  "ownership_constraints": {
+    "invoices": {
+      "checks": [
+        {
+          "name": "ck_invoices_ai_confidence",
+          "sqltext": "ai_confidence IS NULL OR ai_confidence >= 0::numeric AND ai_confidence <= 1::numeric",
+          "comment": null
+        },
+        {
+          "name": "ck_invoices_currency_len",
+          "sqltext": "currency IS NULL OR char_length(currency) = 3",
+          "comment": null
+        },
+        {
+          "name": "ck_invoices_duplicate_status",
+          "sqltext": "duplicate_status::text = ANY (ARRAY['none'::character varying, 'potential_duplicate'::character varying]::text[])",
+          "comment": null
+        },
+        {
+          "name": "ck_invoices_file_sha256_len",
+          "sqltext": "char_length(file_sha256) = 64",
+          "comment": null
+        },
+        {
+          "name": "ck_invoices_file_size_bytes",
+          "sqltext": "file_size_bytes > 0 AND file_size_bytes <= 5242880",
+          "comment": null
+        },
+        {
+          "name": "ck_invoices_source_type",
+          "sqltext": "source_type::text = ANY (ARRAY['upload'::character varying, 'demo_seed'::character varying, 'demo_sample'::character varying]::text[])",
+          "comment": null
+        },
+        {
+          "name": "ck_invoices_status",
+          "sqltext": "status::text = ANY (ARRAY['uploaded'::character varying, 'extracting'::character varying, 'needs_review'::character varying, 'approved'::character varying, 'rejected'::character varying, 'failed'::character varying]::text[])",
+          "comment": null
+        },
+        {
+          "name": "ck_invoices_validation_status",
+          "sqltext": "validation_status::text = ANY (ARRAY['pending'::character varying, 'passed'::character varying, 'warning'::character varying, 'failed'::character varying]::text[])",
+          "comment": null
+        },
+        {
+          "name": "ck_invoices_workspace_owner",
+          "sqltext": "is_demo = true AND user_id IS NULL OR is_demo = false AND user_id IS NOT NULL",
+          "comment": null
+        }
+      ],
+      "foreign_key_names": [
+        "fk_invoices_dup_same_demo",
+        "fk_invoices_dup_same_owner",
+        "fk_invoices_user_id",
+        "fk_invoices_vendor_same_demo",
+        "fk_invoices_vendor_same_owner",
+        "invoices_duplicate_of_invoice_id_fkey",
+        "invoices_vendor_id_fkey"
+      ],
+      "indexes": [
+        "ix_invoices_workspace_date",
+        "ix_invoices_workspace_sha256",
+        "ix_invoices_workspace_status_created",
+        "ix_invoices_workspace_vendor_invnum",
+        "uq_invoices_demo_vendor_invnum",
+        "uq_invoices_id_is_demo",
+        "uq_invoices_id_owner",
+        "uq_invoices_user_vendor_invnum"
+      ]
+    },
+    "invoice_line_items": {
+      "checks": [
+        {
+          "name": "ck_line_items_order_positive",
+          "sqltext": "line_order >= 1",
+          "comment": null
+        }
+      ],
+      "foreign_key_names": [
+        "invoice_line_items_invoice_id_fkey"
+      ],
+      "indexes": [
+        "ix_line_items_invoice_order"
+      ]
+    }
+  },
+  "migration_model_diff_from_deployed": [],
+  "result": "PASS"
+}

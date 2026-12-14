@@ -1,0 +1,60 @@
+{
+  "environment": "Windows Chrome, local production preview and deterministic isolated loopback PostgreSQL; no production test",
+  "backend": {
+    "passed": 158,
+    "intentional_skips": 1
+  },
+  "frontend": {
+    "passed": 153,
+    "files": 23
+  },
+  "browser_groups_passed": 8,
+  "core_states": 31,
+  "extra_states": 6,
+  "matrix_checks": 78,
+  "matrix_page_errors": [],
+  "interaction_results": [
+    {
+      "name": "keyboard-review-tabs",
+      "status": "PASS"
+    },
+    {
+      "name": "workspace-switch-cancel",
+      "status": "PASS"
+    },
+    {
+      "name": "workspace-switch-confirm",
+      "status": "PASS"
+    },
+    {
+      "name": "cold-start-43s-loading",
+      "status": "PASS"
+    },
+    {
+      "name": "controlled-cold-start-timing",
+      "status": "PASS",
+      "elapsed_ms": 43610,
+      "requests": 1
+    },
+    {
+      "name": "cold-start-43s-recovered",
+      "status": "PASS"
+    }
+  ],
+  "static_checks": [
+    "TypeScript PASS",
+    "ESLint PASS",
+    "Ruff PASS",
+    "Build PASS",
+    "git diff --check PASS"
+  ],
+  "documentation_links": {
+    "scope": "New C report and current status/standard sections",
+    "broken": []
+  },
+  "limitations": [
+    "Figma access denied",
+    "Targeted keyboard/reflow checks; no comprehensive WCAG certification",
+    "No production release or new exact-SHA CI in this local-only milestone"
+  ]
+}

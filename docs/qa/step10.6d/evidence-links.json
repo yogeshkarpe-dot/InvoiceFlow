@@ -1,0 +1,27 @@
+{
+  "scope": "All changed and proposed untracked Markdown documents, including A/B/C historical evidence links; relative file existence only, not remote URL or fragment validation",
+  "documents": [
+    "docs/API_CONTRACT.md",
+    "docs/DEPLOYMENT-CHECKLIST.md",
+    "docs/PRODUCT-CONTENT-REMEDIATION-REPORT.md",
+    "docs/PRODUCT-MATURITY-AUDIT.md",
+    "docs/PRODUCT-RELEASE-CANDIDATE-REPORT.md",
+    "docs/PRODUCT-REMEDIATION-PLAN.md",
+    "docs/PRODUCT-UX-REMEDIATION-REPORT.md",
+    "docs/PRODUCT-UX-STANDARDS.md",
+    "docs/PRODUCTION-UAT-REPORT.md",
+    "docs/PROJECT-HANDOVER.md",
+    "docs/TASKS.md",
+    "docs/UX-CONTENT-AUDIT.md",
+    "docs/qa/step10.6b/changed-files.md",
+    "docs/qa/step10.6b/content-dispositions.md",
+    "docs/qa/step10.6b/finding-status.md",
+    "docs/qa/step10.6c/changed-files.md",
+    "docs/qa/step10.6c/finding-status.md",
+    "docs/qa/step10.6d/finding-status.md",
+    "docs/qa/step10.6d/release-inventory.md"
+  ],
+  "relative_links_checked": 518,
+  "broken": [],
+  "result": "PASS"
+}

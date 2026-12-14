@@ -13,4 +13,5 @@ class HealthResponse(BaseModel):
     demo_seeded: bool
     gemini_configured: bool
     live_extraction_enabled: bool = False
+    password_recovery_available: bool = False
     timestamp: datetime

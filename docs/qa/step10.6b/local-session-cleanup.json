@@ -1,0 +1,7 @@
+{
+  "scope": "Dedicated loopback _e2e database; named synthetic local audit/content accounts only. Existing application logout service; no financial record update and no production connection.",
+  "accounts_checked": 12,
+  "refresh_sessions_revoked": 0,
+  "remaining_active_refresh_sessions": 0,
+  "result": "PASS"
+}

@@ -213,6 +213,7 @@ export function applyDemoSandboxToInvoiceList(
   const maxScaled = query.max_amount ? tryParseScaledDecimal(query.max_amount, 2) : null;
 
   const filtered = Array.from(mergedById.values()).filter((item) => {
+    if (query.flagged && item.validation_status !== "failed" && item.duplicate_status !== "potential_duplicate") return false;
     if (query.status && item.status !== query.status) return false;
     if (query.validation_status && item.validation_status !== query.validation_status) return false;
     if (query.duplicate_status && item.duplicate_status !== query.duplicate_status) return false;
@@ -482,7 +483,7 @@ export function recordDemoSandboxExtraction(
         event_type: "invoice.extracted",
         actor_type: "system",
         actor_label: extraction.metadata.model,
-        summary: `Replayed synthetic fixture (${extraction.metadata.original_filename}) into Demo Sandbox.`,
+        summary: `Sample invoice added: ${extraction.metadata.original_filename}.`,
         metadata_json: {
           demo_asset_key: extraction.demo_asset_key,
           validation_status: extraction.validation_status,
@@ -636,7 +637,7 @@ function buildSimulatedUpdatedDetail(
       event_type: "invoice.updated",
       actor_type: "demo_visitor",
       actor_label: "Public Demo Visitor",
-      summary: `Simulated update of ${Object.keys(changedFields).length} field(s) in session sandbox.`,
+      summary: `Updated ${Object.keys(changedFields).length} invoice detail(s) in demo mode.`,
       metadata_json: { changed_fields: changedFields },
       created_at: nowIso,
     });

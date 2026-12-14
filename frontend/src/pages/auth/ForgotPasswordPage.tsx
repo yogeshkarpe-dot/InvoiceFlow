@@ -1,3 +1,4 @@
+import { useCapabilities } from "@/hooks/useCapabilities";
 import * as React from "react";
 import { ArrowLeft, MailCheck } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -26,6 +27,7 @@ import { forgotPassword } from "@/services/authApi";
  * Enforces anti-enumeration UX by presenting the same confirmation guidance regardless of account existence.
  */
 export function ForgotPasswordPage() {
+  const capability = useCapabilities();
   const [email, setEmail] = React.useState("");
   const [emailError, setEmailError] = React.useState<string | null>(null);
   const [formError, setFormError] = React.useState<string | null>(null);
@@ -39,7 +41,7 @@ export function ForgotPasswordPage() {
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (submittingRef.current) {
+    if (submittingRef.current || capability.status !== "ready" || !capability.passwordRecovery) {
       return;
     }
 
@@ -74,6 +76,12 @@ export function ForgotPasswordPage() {
       submittingRef.current = false;
       setIsSubmitting(false);
     }
+  }
+
+  if (capability.status !== "ready" || !capability.passwordRecovery) {
+    return <Card><CardHeader><h1>Forgot password</h1><CardDescription>
+      {capability.status === "loading" ? "Checking password recovery availability..." : capability.status === "unavailable" ? "Password recovery availability could not be checked. Please try again later." : "Password recovery is unavailable on this demo. You can return to sign in or explore sample invoices."}
+    </CardDescription></CardHeader><CardContent><Link to="/login">Back to sign in</Link><Link to="/" className="ml-4">Try demo</Link></CardContent></Card>;
   }
 
   if (submittedState) {

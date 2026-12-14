@@ -310,10 +310,11 @@ describe("Step 7.8 — Validation Summary, Duplicate Resolution, Approval & Reje
     renderWorkbench(["/invoices/inv-wf-1"]);
 
     expect(
-      await screen.findByText(/Blocking Errors: 1/i),
+      await screen.findByText(/Needs corrections: 1/i),
     ).toBeInTheDocument();
     expect(screen.getByText(/Warnings: 1/i)).toBeInTheDocument();
-    expect(screen.getByText("TOTAL_MISMATCH")).toBeInTheDocument();
+    expect(screen.getAllByText(/Invoice total does not match/).length).toBeGreaterThan(0);
+    expect(screen.queryByText("TOTAL_MISMATCH")).not.toBeInTheDocument();
 
     // Blocking errors disable Approve Invoice immediately
     const approveBtn = screen.getByRole("button", { name: "Approve Invoice" });
@@ -322,7 +323,8 @@ describe("Step 7.8 — Validation Summary, Duplicate Resolution, Approval & Reje
     // Editing locally keeps server error visible (backend remains authoritative)
     const totalInput = screen.getByLabelText(/^Grand Total/) as HTMLInputElement;
     fireEvent.change(totalInput, { target: { value: "1100.00" } });
-    expect(screen.getByText("TOTAL_MISMATCH")).toBeInTheDocument();
+    expect(screen.getAllByText(/Invoice total does not match/).length).toBeGreaterThan(0);
+    expect(screen.queryByText("TOTAL_MISMATCH")).not.toBeInTheDocument();
     expect(approveBtn).toBeDisabled();
 
     // Switching to Audit Trail then clicking "Go to field" jumps back to Extracted Fields and focuses the remounted input
@@ -340,8 +342,8 @@ describe("Step 7.8 — Validation Summary, Duplicate Resolution, Approval & Reje
     await waitFor(() =>
       expect(screen.queryByText("TOTAL_MISMATCH")).not.toBeInTheDocument(),
     );
-    expect(screen.getByText("DUE_BEFORE_INVOICE_DATE")).toBeInTheDocument();
-    expect(screen.getByText(/Blocking Errors: 0/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/The due date is before the invoice date/).length).toBeGreaterThan(0);
+    expect(screen.getByText(/Needs corrections: 0/i)).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "Approve Invoice" }),
     ).toBeEnabled();
@@ -394,7 +396,7 @@ describe("Step 7.8 — Validation Summary, Duplicate Resolution, Approval & Reje
     renderWorkbench(["/invoices/inv-dup-child"]);
 
     await screen.findByTestId("duplicate-detection-alert");
-    expect(screen.getByText(/Near Duplicate Heuristic/i)).toBeInTheDocument();
+    expect(screen.getByText(/Possible duplicate/i)).toBeInTheDocument();
     expect(screen.getByText(/Not Confirmed Automatically/i)).toBeInTheDocument();
 
     // Side-by-side candidate comparison fetches authorized candidate cleanly
@@ -500,7 +502,7 @@ describe("Step 7.8 — Validation Summary, Duplicate Resolution, Approval & Reje
     // Cancel path does not hit API
     fireEvent.click(screen.getByRole("button", { name: "Approve Invoice" }));
     const dialog1 = await screen.findByTestId("approve-confirmation-dialog");
-    expect(within(dialog1).getByText(/does not execute any payment/i)).toBeInTheDocument();
+    expect(within(dialog1).getByText(/does not send a payment/i)).toBeInTheDocument();
     fireEvent.click(within(dialog1).getByRole("button", { name: "Cancel" }));
     expect(approveSpy).not.toHaveBeenCalled();
 
@@ -509,8 +511,8 @@ describe("Step 7.8 — Validation Summary, Duplicate Resolution, Approval & Reje
     const dialog2 = await screen.findByTestId("approve-confirmation-dialog");
     fireEvent.click(within(dialog2).getByRole("button", { name: "Confirm Approval" }));
     await waitFor(() => expect(approveSpy).toHaveBeenCalledTimes(1));
-    await within(dialog2).findByText(/deterministic validation has errors/i);
-    await screen.findByText("TOTAL_MISMATCH");
+    await within(dialog2).findByText(/Correct the invoice amount errors before approving/i);
+    expect((await screen.findAllByText(/Invoice total does not match/)).length).toBeGreaterThan(0);
 
     // Close dialog cleanly, reload a passing snapshot via Refresh button isn't even needed if we test clean double-click next:
     fireEvent.click(within(dialog2).getByRole("button", { name: "Cancel" }));
@@ -609,7 +611,8 @@ describe("Step 7.8 — Validation Summary, Duplicate Resolution, Approval & Reje
     expect(confirmRejBtn).toBeEnabled();
     fireEvent.click(confirmRejBtn);
     await waitFor(() => expect(rejectSpy).toHaveBeenCalledTimes(1));
-    await within(rejModal).findByText("Temporary network timeout");
+    await within(rejModal).findByText("Unable to reject invoice.");
+    expect(screen.queryByText("Temporary network timeout")).not.toBeInTheDocument();
     expect((textarea as HTMLTextAreaElement).value).toBe(
       "Corrupt scan cannot be reconciled",
     );
@@ -628,7 +631,7 @@ describe("Step 7.8 — Validation Summary, Duplicate Resolution, Approval & Reje
     ).not.toBeInTheDocument();
   });
 
-  it("18 & 19: isolates unauthorized 404 private invoices and keeps Public Demo approve/reject mutations strictly in sessionStorage without calling private APIs", async () => {
+  it("18 & 19: isolates unauthorized 404 private invoices and keeps Demo mode approve/reject mutations strictly in sessionStorage without calling private APIs", async () => {
     // 18. Private 404 isolation
     vi.spyOn(invoicesApi, "getInvoiceDetail").mockRejectedValueOnce(
       new ApiClientError(404, "NOT_FOUND", "Invoice not found"),
@@ -641,7 +644,7 @@ describe("Step 7.8 — Validation Summary, Duplicate Resolution, Approval & Reje
     workspaceCache.clearAll();
     sessionStorage.clear();
 
-    // 19. Public Demo Sandbox approve + reject sync Detail, List, and Dashboard KPIs without calling /invoices/*/approve or /reject
+    // 19. Demo mode approve + reject sync Detail, List, and Dashboard KPIs without calling /invoices/*/approve or /reject
     const demoDetail = makeInvoiceDetail({
       id: "demo-seed-1",
       is_demo: true,
@@ -663,7 +666,7 @@ describe("Step 7.8 — Validation Summary, Duplicate Resolution, Approval & Reje
       contentType: "application/pdf",
     });
     vi.spyOn(invoicesApi, "getDemoAssetBlob").mockRejectedValue(
-      new ApiClientError(404, "NOT_FOUND", "Synthetic demo asset omitted"),
+      new ApiClientError(404, "NOT_FOUND", "Demo invoices asset omitted"),
     );
     const privateApproveSpy = vi.spyOn(invoicesApi, "approveInvoice");
     const privateRejectSpy = vi.spyOn(invoicesApi, "rejectInvoice");
@@ -681,7 +684,7 @@ describe("Step 7.8 — Validation Summary, Duplicate Resolution, Approval & Reje
     fireEvent.click(screen.getByRole("button", { name: "Approve Invoice" }));
     const demoApproveDialog = await screen.findByTestId("approve-confirmation-dialog");
     expect(
-      within(demoApproveDialog).getByText(/zero backend database writes/i),
+      within(demoApproveDialog).getByText(/your account data is unchanged/i),
     ).toBeInTheDocument();
     fireEvent.change(within(demoApproveDialog).getByLabelText(/Approval Notes/i), {
       target: { value: "Approved in visitor sandbox" },

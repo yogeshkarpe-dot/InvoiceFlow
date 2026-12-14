@@ -434,7 +434,7 @@ export function useInvoiceReview(invoiceId: string | undefined): UseInvoiceRevie
         dispatch({
           type: "FETCH_ERROR",
           scope: scopeIdentity,
-          error: err instanceof Error ? err : new Error("Unable to load invoice details."),
+          error: err instanceof ApiClientError ? err : new Error("Unable to load invoice details."),
         });
       });
 
@@ -500,7 +500,7 @@ export function useInvoiceReview(invoiceId: string | undefined): UseInvoiceRevie
         dispatch({ type: "SAVE_SUCCESS", scope: scopeIdentity, invoice: updatedDemo });
         toast({
           tone: updatedDemo.validation_status === "failed" ? "warning" : "success",
-          title: "Demo sandbox corrections saved",
+          title: "Changes saved in demo mode",
           description:
             updatedDemo.validation_status === "passed"
               ? "Server sandbox validation passed cleanly."
@@ -526,7 +526,7 @@ export function useInvoiceReview(invoiceId: string | undefined): UseInvoiceRevie
         description:
           updated.validation_status === "passed"
             ? "Deterministic validation passed with zero blocking errors."
-            : "Corrections persisted. Review remaining deterministic validation alerts.",
+            : "Changes saved. Review any remaining invoice issues.",
       });
       return true;
     } catch (err: unknown) {
@@ -552,7 +552,7 @@ export function useInvoiceReview(invoiceId: string | undefined): UseInvoiceRevie
       }
 
       const message =
-        err instanceof Error
+        err instanceof ApiClientError
           ? err.message
           : "Unable to save corrections. Your unsaved edits remain intact.";
       dispatch({ type: "SAVE_ERROR", scope: scopeIdentity, message });
@@ -593,7 +593,7 @@ export function useInvoiceReview(invoiceId: string | undefined): UseInvoiceRevie
         dispatch({ type: "REVALIDATE_DONE", scope: scopeIdentity, invoice: updatedDemo });
         toast({
           tone: validateResp.validation_status === "passed" ? "success" : "warning",
-          title: "Sandbox validation complete",
+          title: "Checks complete",
           description: `Validation status: ${validateResp.validation_status}.`,
         });
         return;
@@ -614,14 +614,14 @@ export function useInvoiceReview(invoiceId: string | undefined): UseInvoiceRevie
       toast({
         tone: updated.validation_status === "passed" ? "success" : "warning",
         title: "Validation refreshed",
-        description: `Deterministic status: ${updated.validation_status}.`,
+        description: updated.validation_status === "passed" ? "No issues found. Review the invoice before approving." : "Review the highlighted issues before approving.",
       });
     } catch (err: unknown) {
       if (!mountedRef.current) return;
       dispatch({
         type: "REVALIDATE_DONE",
         scope: scopeIdentity,
-        error: err instanceof Error ? err.message : "Could not run validation.",
+        error: err instanceof ApiClientError ? err.message : "Could not run validation.",
       });
     }
   }, [cacheKey, currentDraft, currentInvoice, invoiceId, isFinalized, mode, scopeIdentity, state.isRevalidating, toast, userId]);
@@ -652,7 +652,7 @@ export function useInvoiceReview(invoiceId: string | undefined): UseInvoiceRevie
         type: "SAVE_ERROR",
         scope: scopeIdentity,
         message:
-          err instanceof Error ? err.message : "Could not refresh baseline from server.",
+          err instanceof ApiClientError ? err.message : "Could not refresh baseline from server.",
       });
     }
   }, [cacheKey, invoiceId, mode, scopeIdentity, toast]);
@@ -697,7 +697,7 @@ export function useInvoiceReview(invoiceId: string | undefined): UseInvoiceRevie
           type: "DECISION_ERROR",
           scope: scopeIdentity,
           message:
-            "Save Changes first so deterministic validation verifies your edits before approval.",
+            "Save your changes so the amounts can be checked before approving.",
         });
         return false;
       }
@@ -720,7 +720,7 @@ export function useInvoiceReview(invoiceId: string | undefined): UseInvoiceRevie
           toast({
             tone: "success",
             title: "Simulated Demo Approval",
-            description: `${updatedDemo.invoice_number ?? updatedDemo.original_filename} marked Approved in browser Demo Sandbox (no database write).`,
+            description: `${updatedDemo.invoice_number ?? updatedDemo.original_filename} approved in demo mode.`,
           });
           return true;
         }
@@ -770,7 +770,7 @@ export function useInvoiceReview(invoiceId: string | undefined): UseInvoiceRevie
           }
         }
         const message =
-          err instanceof Error ? err.message : "Unable to approve invoice.";
+          err instanceof ApiClientError ? err.message : "Unable to approve invoice.";
         if (!mountedRef.current) return false;
         dispatch({
           type: "DECISION_ERROR",
@@ -838,7 +838,7 @@ export function useInvoiceReview(invoiceId: string | undefined): UseInvoiceRevie
           toast({
             tone: "info",
             title: "Simulated Demo Rejection",
-            description: `${updatedDemo.invoice_number ?? updatedDemo.original_filename} locked as Rejected in browser Demo Sandbox.`,
+            description: `${updatedDemo.invoice_number ?? updatedDemo.original_filename} rejected in demo mode.`,
           });
           return true;
         }
@@ -888,7 +888,7 @@ export function useInvoiceReview(invoiceId: string | undefined): UseInvoiceRevie
           }
         }
         const message =
-          err instanceof Error ? err.message : "Unable to reject invoice.";
+          err instanceof ApiClientError ? err.message : "Unable to reject invoice.";
         if (!mountedRef.current) return false;
         dispatch({
           type: "DECISION_ERROR",

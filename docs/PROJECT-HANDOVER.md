@@ -1,5 +1,64 @@
 # InvoiceFlow AI project handover
 
+## Current publication gate — owner confirmation received
+
+2026-12-13: Owner explicitly confirmed the following live settings in chat. **Owner-confirmed evidence only; no authenticated dashboard inspection was performed.** Render connected branch `release/portfolio-v1-verified`, auto-deploy **Off**, deployed short SHA `bfe43db`; Cloudflare production branch `release/portfolio-v1-verified`, preview deployments **Disabled**. The short deployed SHA is consistent with the previously approved full bfe43db4c94c4984b3a6cd29d1f300caef173ed5; it is not an independent runtime attestation.
+
+These settings establish isolation for publishing the new, unmerged `release/portfolio-v1-ux` branch: neither existing production branch/ref is moved; Render does not auto-deploy; Pages previews are disabled. Repository CI has test jobs only. No provider setting is changed and no production deployment is authorized. The owner has authorized the exact candidate commit/publication and matching remote CI. Prior isolation blockers below are historical and are superseded by this explicit confirmation.
+
+The four checkpoint documentation updates are included intentionally: this report, deployment checklist, project handover and task tracker. Application/test/evidence contents remain unchanged from D.1 acceptance. The original manifest is preserved privately; only those four document hashes are refreshed in the 347-file/34-exclusion proposal. The two inventory files describe themselves without self-hashing. No extra paths are added.
+
+Next: create the new candidate branch at current base c188705fbfe641f01b1b455d24589c25a5609409, stage exactly the reviewed paths, validate staged diff/whitespace/secrets/exclusions, then commit `fix: refine product usability, content and financial workflows`. Record the resulting full SHA afterward. GitHub CLI currently reports unauthenticated; Git push authentication is checked only after the authorized local commit. If it fails, preserve the commit and supply its exact push command. A new branch push alone does not trigger the main-only push workflow; an unmerged PR targeting main is needed for the three required jobs.
+
+Production gate remains closed: no Render deployment, Pages promotion, main merge, environment/database change, paid resource or live Gemini request. No new candidate remote CI/preview success is claimed before publication. Step 10.6D.3 and 10.7 have not started. Immediate rollback ref remains release/portfolio-v1-verified at bfe43db4c94c4984b3a6cd29d1f300caef173ed5; original fallback remains release/portfolio-v1 at 927bdce62e042ad35e3340ad65de2d4f66445886.
+
+
+## Current publication checkpoint — Step 10.6D.2 (2026-12-13)
+
+**BLOCKED before staging/publication; NO-GO for Step 10.6D.3.** Owner authorized the exact reviewed candidate commit/publication, conditional on inventory and production deployment isolation. The pre-update inventory verification passed: 347 included files, 34 exclusions, zero content-hash mismatches or unlisted paths. No application change was made in D.2.
+
+Production isolation cannot currently be established: Render/Cloudflare authenticated tools are absent and both browser/native computer-use access paths returned an unavailable native-pipe error. Repository `render.yaml` says auto-deploy off but still names main; this is not a live service attestation. Prior owner-confirmed release settings are historical, not a current dashboard inspection. GitHub CLI also reports not logged in. The candidate branch `release/portfolio-v1-ux` is available but not created or published.
+
+No staging, commit, push, PR, merge, tag, deployment, environment change, production-data change or Gemini request occurred. Existing release refs remain bfe43db4c94c4984b3a6cd29d1f300caef173ed5 (immediate rollback) and 927bdce62e042ad35e3340ad65de2d4f66445886 (older fallback); local/remote main remain c188705fbfe641f01b1b455d24589c25a5609409. No candidate SHA, matching remote CI or preview result exists yet.
+
+Resume after read-only owner evidence confirms the actual Render deployed branch/auto-deploy value, Pages production branch, and previews disabled or isolated from production runtime bindings. Do not change dashboard settings under this authorization. GitHub authentication must also be restored for publication/PR creation. Existing conditional authorization persists; production deployment still requires a separate later gate.
+
+The four D.2 status-document updates are **post-preflight, uncommitted metadata**, separate from the previously hash-verified B/C/D.1 application candidate. The original manifest remains frozen; refresh/review the expected documentation hashes before any later staging. See the [candidate publication checkpoint](PRODUCT-RELEASE-CANDIDATE-REPORT.md#step-106d2-publication-checkpoint).
+
+
+## Current release gate — Step 10.6D.1 (2026-12-13)
+
+Local product acceptance and the combined B/C release inventory are prepared for owner review. See the [candidate report](PRODUCT-RELEASE-CANDIDATE-REPORT.md) and [exact included/excluded file list](qa/step10.6d/release-inventory.md). Feature scope remains frozen. Two acceptance-only presentation corrections remove an exposed stale-update code and an obsolete public file-check promise; no concurrency/business/security rule changed.
+
+- Fresh verification: 158 backend passes + one intentional live-provider skip; 153 frontend passes; eight browser groups. TypeScript/ESLint/Ruff/build, local migration head, whitespace, evidence links and known-secret checks pass. 37 states / 78 responsive-capability checks; controlled 43-second recovery uses one request.
+- Remote main/local base is c188705fbfe641f01b1b455d24589c25a5609409. Both release refs are unchanged. Immediate rollback is bfe43db4c94c4984b3a6cd29d1f300caef173ed5 on release/portfolio-v1-verified; older fallback remains 927bdce62e042ad35e3340ad65de2d4f66445886 on release/portfolio-v1.
+- Read-only production health/TLS/schema/integrity checks preserve demo 6/8/14/22, the two private verification invoices, no originals and zero active sessions. Exact Render revision/runtime/Free-Singapore settings retain prior owner-confirmed provenance; HTTP does not attest the SHA.
+- Proposed commit: `fix: refine product usability, content and financial workflows`. No candidate commit or new branch exists. Establish the exact branch name after the SHA exists; publish only with owner approval and run all three checks for that exact head. Existing workflow needs a PR targeting main for a new release branch; pushing the branch alone is insufficient.
+- **GO to request inventory/commit/publication/CI approval; NO-GO for production deployment or final closure until separate gates pass.** No staging, commit, push, tag, PR, deployment, production write or live Gemini call performed. Step 10.6D.2 / D.3 / 10.7 not started.
+- Accepted pytest Moderate advisory remains mitigated, not resolved; no dependency upgrade. Hosted live extraction stays disabled; original discard/recovery/free-tier limits remain. Future rollout is backend first; immediate rollback restores matching Pages first, then Render, without database downgrade/reset/reseed.
+
+Historical entries below retain their original milestone context. Owner and previous working changes are preserved.
+
+
+## Latest local milestone — Step 10.6C (2026-12-13)
+
+**Local UX refinement complete; GO for owner review of Step 10.6D. Step 10.6D has not started and final release closure remains paused.** No commit, push, deployment, production write or real Gemini request occurred. Prior owner and Step 10.6B changes remain uncommitted and preserved.
+
+- UX-018, UX-033, UX-063 and UX-060 are resolved and verified: persistent workspace identity, guarded sample-context switching, removal of the unused public chooser, and linked keyboard-accessible review tabs.
+- All 61 original confirmed findings have final resolved dispositions. UX-024 is adopted selectively without a table rewrite; UX-042/061/062 are implemented with financial precision and controls preserved. All 127 B content dispositions remain accounted for.
+- Backend: 158 passed, one intentional live skip; frontend: 153 passed; eight grouped browser tests passed. TypeScript, ESLint, Ruff, production build and whitespace checks pass. 37 captured states and 78 responsive/capability checks pass; controlled 43-second recovery uses one request. Known-secret scan passes; local QA sessions revoked.
+- No backend source/schema/dependency/hosting change in C. Production remains at its prior approved release; no local candidate is claimed deployed. Future publication requires separate authorization and fresh exact-SHA CI for the combined B/C candidate.
+- Figma access unavailable; existing specifications/tokens/screenshots used. No pixel-equivalence or comprehensive WCAG claim.
+
+See the [UX remediation report](PRODUCT-UX-REMEDIATION-REPORT.md), [complete finding ledger](qa/step10.6c/finding-status.md), [file inventory](qa/step10.6c/changed-files.md) and [evidence](qa/step10.6c/). Historical entries below apply to their stated milestones.
+
+
+## Latest handover — Step 10.6B (2026-12-13)
+
+Local content/correctness candidate is ready for owner review; historical deployment notes below are preserved. Main base: `c188705fbfe641f01b1b455d24589c25a5609409`. Deployed application remains `bfe43db4c94c4984b3a6cd29d1f300caef173ed5`; this step made no commit/push/deployment or production write. All six High audit findings resolved; 57/61 confirmed findings verified, three partial, one deferred; four additional recommendations deferred. All 127 content occurrences have dispositions. Regression: 158 backend passes + one intentional live-AI skip, 150 frontend passes, eight browser groups; static checks/build pass. See [report](PRODUCT-CONTENT-REMEDIATION-REPORT.md), [remaining finding ledger](qa/step10.6b/finding-status.md), and [evidence](qa/step10.6b/).
+
+No schema migration or dependency added. Any future release must deploy the backend before the frontend for the additive attention filter/recovery capability, after owner review and green remote CI. Keep hosted live extraction off and preserve credentials/data. **GO only for separately authorized Step 10.6C within the portfolio scope.** Final closure, Step 10.7 and Step 11 remain paused. No accessibility certification or commercial readiness claim.
+
 **Current status (2026-12-11): Step 10.1 preparation complete; Step 10.2 not started.** The historical Step 9 handover below is preserved. Current configuration/limitations and actual checks are in [preparation report](DEPLOYMENT-PREPARATION-REPORT.md), [runbook](DEPLOYMENT.md) and [checklist](DEPLOYMENT-CHECKLIST.md). Render Free blocks standard SMTP; recovery defaults to honest uniform503, live extraction stays off, originals are discarded. Latest committed CI is green at3bd04d5, but new changes require reviewed commit and green remote CI. No cloud resource, commit/push or deployment was performed.
 
 Updated 2026-12-10. Step 9 local QA/security hardening is complete; release classification is **BLOCKED for durable/confidential private use**, with the synthetic public demo ready with documented limitations. See [release report](RELEASE-READINESS-REPORT.md), [deployment prerequisites](DEPLOYMENT-PREREQUISITES.md), [testing](TESTING.md), and preserved [Step 8 live results](INTEGRATION-TEST-REPORT.md). Step 10 has not started.
@@ -151,3 +210,6 @@ Step 10.6 final review completed 2026-12-12. No new confirmed Critical/High secu
 
 
 Step 10.7 engineering closure prepared for v1.0.0. Final README, changelog, documentation index and acceptance matrix are complete. Backend153 passed/one live skip, frontend140, browser8, TypeScript/ESLint/Ruff/build passed. Production and rollback refs and retained synthetic data preserved. Proposed docs-only commit and annotated documentation-inclusive tag await separate approval; no commit/push/tag/release created. See [final release report](FINAL-RELEASE-REPORT.md). GO for engineering closure within portfolio limits. Step 11 is not authorized or started.
+
+
+Step10.6A product maturity audit ? final release closure is PAUSED for owner review. Analysis only, no application source or production changes. Ten customer routes and37 captured states reviewed;61 confirmed product/content issues (6High,47Medium,8Low) plus4 separate UX recommendations. The127-occurrence content inventory and6 P0/47 P1/12 P2 plan preserve security/financial contracts. See [product audit](PRODUCT-MATURITY-AUDIT.md), [content inventory](UX-CONTENT-AUDIT.md), [UX standards](PRODUCT-UX-STANDARDS.md) and [remediation plan](PRODUCT-REMEDIATION-PLAN.md). Do not resume Step10.7 or publish v1.0.0 until owner accepts the implementation scope and subsequent evidence. No commits, pushes, deployments, Gemini calls or production writes.

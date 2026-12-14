@@ -74,6 +74,7 @@ function buildCacheKey(
   }
 
   return `${scopePrefix}:${JSON.stringify({
+    flagged: query.flagged ?? false,
     q: query.q ?? "",
     status: query.status ?? "",
     validation_status: query.validation_status ?? "",

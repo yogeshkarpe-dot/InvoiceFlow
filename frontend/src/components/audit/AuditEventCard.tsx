@@ -1,3 +1,4 @@
+import { activitySummary } from "@/lib/productMessages";
 import * as React from "react";
 import {
   AlertTriangle,
@@ -59,7 +60,7 @@ function renderEventIcon(eventType: string) {
 
 /**
  * Shared append-only audit entry card used cleanly across both S-04 Workbench Audit Tab
- * and S-05 Global Audit Log (/audit), matching Figma S-05 layout and structured diff rules.
+ * and S-05 Activity (/audit), matching Figma S-05 layout and structured diff rules.
  */
 export function AuditEventCard({
   event,
@@ -82,6 +83,10 @@ export function AuditEventCard({
   const badgeMeta = getAuditEventBadgeMeta(event.event_type);
   const invoiceLabel = resolveAuditInvoiceLabel(event);
   const isDeletedEvent = event.event_type === "invoice.deleted";
+  const actorLabel = event.actor_type === "system" ? "Automatic check"
+    : event.actor_type === "demo_visitor" ? "Demo visitor"
+    : event.actor_type === "demo_seed" ? "Demo setup"
+    : event.actor_label || getAuditActorLabel(event.actor_type);
   const canNavigateToInvoice =
     showInvoiceLink && Boolean(event.invoice_id) && !isDeletedEvent;
 
@@ -115,9 +120,6 @@ export function AuditEventCard({
       <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap items-center gap-2">
           {renderEventIcon(event.event_type)}
-          <span className="font-mono-tabular text-[12px] font-medium text-brand-primary">
-            {event.event_type}
-          </span>
           <Badge variant={badgeMeta.variant} shape="square" className="text-[11px]">
             {badgeMeta.label}
           </Badge>
@@ -152,7 +154,7 @@ export function AuditEventCard({
 
         <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-text-secondary">
           <span className="font-medium text-text-secondary">
-            {event.actor_label} ({getAuditActorLabel(event.actor_type)})
+            {actorLabel}
           </span>
           <span aria-hidden="true">•</span>
           <time
@@ -166,7 +168,7 @@ export function AuditEventCard({
 
       {/* Primary human-readable summary */}
       <p className="mt-1.5 text-[13px] leading-[19px] text-text-primary">
-        {event.summary}
+        {activitySummary(event)}
       </p>
 
       {/* Highlighted decision context */}
@@ -232,12 +234,12 @@ export function AuditEventCard({
             {detailsExpanded ? (
               <>
                 <ChevronUp className="size-3" aria-hidden="true" />
-                <span>Hide event details</span>
+                <span>Hide technical details</span>
               </>
             ) : (
               <>
                 <ChevronDown className="size-3" aria-hidden="true" />
-                <span>View event details</span>
+                <span>View technical details</span>
               </>
             )}
           </button>

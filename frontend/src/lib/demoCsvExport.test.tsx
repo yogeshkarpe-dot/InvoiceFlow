@@ -218,6 +218,7 @@ describe("demoCsvExport utilities & M-04 ExportCsvDialog", () => {
     });
 
     await screen.findByText(/4 matching invoices/i);
+    expect(screen.getByText(/They are not measured accuracy/)).toBeInTheDocument();
     expect(screen.getByText(/Status: Pending Review/i)).toBeInTheDocument();
     expect(screen.getByText(/Currency: EUR/i)).toBeInTheDocument();
 
@@ -280,7 +281,7 @@ describe("demoCsvExport utilities & M-04 ExportCsvDialog", () => {
     expect(screen.getByRole("button", { name: /Download CSV/i })).toBeDisabled();
   });
 
-  it("generates sanitized client-side CSV in Public Demo mode without calling user /export.csv", async () => {
+  it("generates sanitized client-side CSV in Demo mode mode without calling user /export.csv", async () => {
     const exportSpy = vi.spyOn(invoicesApi, "exportInvoicesCsv");
     const blobSpy = vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:demo-csv");
     const revokeSpy = vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => {});
