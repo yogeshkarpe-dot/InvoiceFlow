@@ -1,5 +1,16 @@
 # Portfolio operations runbook
 
+## Current operational release — 2026-12-14
+
+- Application: **ae46dd0cae9e90020e840f5922b3636f01933bfd**, production branch `release/portfolio-v1-ux`.
+- Frontend: https://invoiceflow-b6x.pages.dev; backend: https://invoiceflow-api-k49h.onrender.com.
+- Exact-head CI: [run 49148136234](https://github.com/yogeshkarpe-dot/InvoiceFlow/actions/runs/49148136234), all three required jobs successful. [Current production acceptance](PRODUCT-PRODUCTION-ACCEPTANCE-REPORT.md) supersedes prior authentication holds.
+- Immediate rollback: **bfe43db4c94c4984b3a6cd29d1f300caef173ed5**, `release/portfolio-v1-verified`; original fallback **927bdce62e042ad35e3340ad65de2d4f66445886**, `release/portfolio-v1`.
+- Restore the immediate rollback backend first, then matching Pages production assets, only after incident assessment/authorization. Preserve secrets, exact origins, pool 2+1, live-off policy and database. No database downgrade/reset/reseed. Verify health dependency fields, proxy, authentication and demo after restoration. The older version lacks the latest product wording/navigation corrections; disclose those trade-offs.
+- Render exact SHA/runtime/Free-Singapore settings remain owner-confirmed; API behavior, Pages asset identity and production acceptance are independently evidenced. Provider usage/backup restoration remain unverified; health is not a runtime SHA attestation.
+- The following dated measurements/provider limits and earlier incident procedures are retained. Their former current SHA is historical. No keep-alive, automatic redeployment, paid resource or new monitoring service was introduced.
+
+
 2026-12-12 ? Current approved bfe43db4c94c4984b3a6cd29d1f300caef173ed5 on release/portfolio-v1-verified. Rollback release/portfolio-v1 remains 927bdce62e042ad35e3340ad65de2d4f66445886. Public frontend https://invoiceflow-b6x.pages.dev, backend https://invoiceflow-api-k49h.onrender.com. **GO for separately authorized Step 10.7.** No changes were deployed during this review.
 
 ## Configuration and evidence

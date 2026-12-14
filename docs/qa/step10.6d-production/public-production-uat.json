@@ -1,0 +1,114 @@
+{
+  "results": [
+    {
+      "name": "production dashboard and professional customer copy",
+      "status": "PASS"
+    },
+    {
+      "name": "flagged KPI destination includes both issue types",
+      "status": "PASS"
+    },
+    {
+      "name": "invoice search and empty recovery",
+      "status": "PASS"
+    },
+    {
+      "name": "sample selection has no actionable live upload or false processing claim",
+      "status": "PASS"
+    },
+    {
+      "name": "browser-local financial correction and unsaved-navigation protection",
+      "status": "PASS"
+    },
+    {
+      "name": "approval dialog keyboard dismissal and local approval",
+      "status": "PASS"
+    },
+    {
+      "name": "demo changes isolated from a second visitor",
+      "status": "PASS"
+    },
+    {
+      "name": "activity and CSV include local decision",
+      "status": "PASS"
+    },
+    {
+      "name": "second sample rejection remains browser-local",
+      "status": "PASS"
+    },
+    {
+      "name": "demo reset restores baseline",
+      "status": "PASS"
+    },
+    {
+      "name": "auth and recovery routes truthfully describe hosted capabilities",
+      "status": "PASS"
+    },
+    {
+      "name": "seven viewport reflow and linked keyboard review tabs",
+      "status": "PASS"
+    },
+    {
+      "name": "bounded dashboard error and manual recovery",
+      "status": "PASS"
+    },
+    {
+      "name": "no persistent mutation calls or unexpected browser errors",
+      "status": "PASS"
+    }
+  ],
+  "pageErrors": [],
+  "unexpectedNetworkErrors": [],
+  "blockedPersistentRequests": [],
+  "assetPaths": [
+    "/assets/AuditEventCard-9vYoGjEz.js",
+    "/assets/AuditLogPage-CXVAMANz.js",
+    "/assets/BrandLogo-BIXcuOfp.js",
+    "/assets/ForgotPasswordPage-CEYBI8d-.js",
+    "/assets/InvoiceReviewPage-Dx5Ii9-q.js",
+    "/assets/InvoicesPage-BtAqjf-m.js",
+    "/assets/LoginPage-DjN6Wz8U.js",
+    "/assets/PasswordRequirements-BFJuWXNt.js",
+    "/assets/RegisterPage-CxoKvrfV.js",
+    "/assets/ResetPasswordPage-DvudGK54.js",
+    "/assets/SpendCharts-Bcn1bYTe.js",
+    "/assets/UploadSampleModal-I3TlLhNj.js",
+    "/assets/alert-Ib3kMcmj.js",
+    "/assets/arrow-left-DOws-ZbH.js",
+    "/assets/auditLog-BNhJhK1S.js",
+    "/assets/authValidation-D-673NwI.js",
+    "/assets/button-DVReftI9.js",
+    "/assets/check-oTigbQEZ.js",
+    "/assets/chevron-up-DJGRW8Tw.js",
+    "/assets/circle-331Men_m.js",
+    "/assets/decimal-PXDa64ss.js",
+    "/assets/demoSandboxInvoices-CwW-aT8i.js",
+    "/assets/dist-B6CugeaK.js",
+    "/assets/external-link-CPVm7UTq.js",
+    "/assets/geist-latin-400-normal-B40WzpMT.woff2",
+    "/assets/geist-latin-500-normal-CTWBw9NS.woff2",
+    "/assets/geist-latin-600-normal-CSETrqM2.woff2",
+    "/assets/index-CG7EPfUh.css",
+    "/assets/index-COmJK84m.js",
+    "/assets/inter-latin-400-normal-C38fXH4l.woff2",
+    "/assets/inter-latin-500-normal-Cerq10X2.woff2",
+    "/assets/inter-latin-600-normal-LgqL8muc.woff2",
+    "/assets/inter-latin-700-normal-Yt3aPRUw.woff2",
+    "/assets/jetbrains-mono-latin-400-normal-V6pRDFza.woff2",
+    "/assets/jetbrains-mono-latin-500-normal-BWZEU5yA.woff2",
+    "/assets/jetbrains-mono-latin-700-normal-BYuf6tUa.woff2",
+    "/assets/password-input-DPnDpZE7.js",
+    "/assets/pdf-B6WRkujM.js",
+    "/assets/pdf.worker.min-CIqJB0yW.mjs",
+    "/assets/pdf.worker.min-UqOn5EDC.js",
+    "/assets/react-vendor-Chmak6LL.js",
+    "/assets/rolldown-runtime-BLXQ4ufn.js",
+    "/assets/select-BYb48ZWZ.js",
+    "/assets/skeleton-Ck5knYQN.js",
+    "/assets/useCapabilities-BDcvtsGZ.js",
+    "/assets/useInvoicesList-CnWtypaZ.js",
+    "/assets/useUnsavedNavigationGuard-9vndmbR-.js",
+    "/assets/utils-C-P_nyly.js"
+  ],
+  "privateAuthentication": "BLOCKED: existing credentials unavailable; no reset/account creation authorized"
+}

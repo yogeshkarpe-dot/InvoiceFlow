@@ -1,0 +1,29 @@
+{
+  "scope": "Existing old production frontend against owner-confirmed new backend; fresh anonymous Chrome context; every non-GET/HEAD blocked; no credentials, samples, auth submissions or financial writes",
+  "results": [
+    {
+      "check": "desktop dashboard loads old production assets with new backend",
+      "result": "PASS"
+    },
+    {
+      "check": "invoice list loads and mobile layout remains contained",
+      "result": "PASS"
+    },
+    {
+      "check": "tablet review direct navigation and PDF",
+      "result": "PASS"
+    },
+    {
+      "check": "activity route loads",
+      "result": "PASS"
+    },
+    {
+      "check": "sign-in and recovery entry routes render without submission",
+      "result": "PASS"
+    }
+  ],
+  "pageErrors": [],
+  "unexpectedNetworkErrors": [],
+  "nonReadRequestsBlocked": [],
+  "newFrontendAcceptance": false
+}

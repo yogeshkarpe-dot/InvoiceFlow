@@ -1,0 +1,87 @@
+{
+  "observed_at_utc": "2026-12-13T19:22:10.802497+00:00",
+  "owner_confirmed_backend_sha": "ae46dd0cae9e90020e840f5922b3636f01933bfd",
+  "dashboard_independently_inspected": false,
+  "results": [
+    {
+      "check": "deployed capability and database readiness",
+      "result": "PASS",
+      "live_extraction": false,
+      "password_recovery": false
+    },
+    {
+      "check": "flagged union and dashboard destination",
+      "result": "PASS",
+      "kpi": 2,
+      "destination": 2,
+      "possible_duplicate_included": true
+    },
+    {
+      "check": "flagged pagination",
+      "result": "PASS",
+      "unique_count": 2
+    },
+    {
+      "check": "date filter consistency",
+      "result": "PASS",
+      "count": 0
+    },
+    {
+      "check": "pending and currency-scoped approved links",
+      "result": "PASS",
+      "pending": 3,
+      "approved_usd": "14690.00"
+    },
+    {
+      "check": "old frontend read APIs and sample PDF",
+      "result": "PASS",
+      "detail": true,
+      "audit": true,
+      "samples": 4,
+      "pdf": true
+    },
+    {
+      "check": "private data requires authentication",
+      "result": "PASS",
+      "statuses": [
+        401,
+        401,
+        401
+      ],
+      "private_no_store": true
+    },
+    {
+      "check": "invalid bearer rejected",
+      "result": "PASS",
+      "status": 401
+    },
+    {
+      "check": "negative origin and double-submit CSRF",
+      "result": "PASS",
+      "statuses": [
+        403,
+        403
+      ],
+      "real_authentication_material_used": false
+    },
+    {
+      "check": "financial fingerprints and counts unchanged",
+      "result": "PASS",
+      "fingerprints": 8,
+      "public_counts": [
+        6,
+        8,
+        14,
+        22
+      ],
+      "private_invoices": 2,
+      "originals": 0,
+      "active_sessions": 0,
+      "head": "0003_user_auth_workspaces"
+    }
+  ],
+  "result": "PASS",
+  "private_positive_auth": "Not tested; no securely available account credentials/session established; no reset or account creation authorized",
+  "request_scope": "Bounded GETs plus two rejected refresh requests with fictional/missing cookies; no valid sessions, uploads, AI, email or financial mutations",
+  "new_frontend_deployed": false
+}

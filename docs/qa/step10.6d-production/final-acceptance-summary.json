@@ -1,0 +1,63 @@
+{
+  "authorized_sha": "ae46dd0cae9e90020e840f5922b3636f01933bfd",
+  "frontend_deployment_url": "https://8caba07e.invoiceflow-b6x.pages.dev",
+  "frontend_identity": "Independent GitHub head check plus production/deployment HTML and 12 entry asset byte matches",
+  "backend_identity": "Owner-confirmed exact SHA and Live; independent health/capability behavior",
+  "public_browser_checks": {
+    "passed": 14,
+    "failed": 0
+  },
+  "responsive_data_route_checks": 21,
+  "viewports": [
+    [
+      1920,
+      1080
+    ],
+    [
+      1440,
+      900
+    ],
+    [
+      1366,
+      768
+    ],
+    [
+      1024,
+      768
+    ],
+    [
+      768,
+      1024
+    ],
+    [
+      390,
+      844
+    ],
+    [
+      360,
+      800
+    ]
+  ],
+  "console_routes_checked": 9,
+  "console_events": [],
+  "deployed_assets_scanned": 40,
+  "financial_integrity": "PASS: eight fingerprints and counts match pre-deployment",
+  "production_authentication": "PASS",
+  "production_session_lifecycle": "PASS",
+  "read_only_private_workspace": "PASS",
+  "password_reset_or_new_account_authorized": "Password reset of existing identified synthetic account only; no new account",
+  "remaining_confirmed_release_regressions": [],
+  "step_10_6d_3": "COMPLETE within accepted portfolio scope",
+  "step_10_7": "GO; not started",
+  "production_rollback_recommended": false,
+  "authenticated_acceptance": "PASS",
+  "final_recommendation": "GO for Step 10.7 within accepted portfolio scope; not started",
+  "authenticated_evidence": "authenticated-production-uat.json",
+  "final_cleanup": {
+    "unrevoked_sessions": 0,
+    "unused_reset_tokens": 0,
+    "all_eight_financial_fingerprints_unchanged": true
+  },
+  "production_test_sessions": "Created only for existing verification account; all revoked after testing",
+  "prior_blocker": "Unavailable credentials; resolved by explicit owner-authorized existing-account reset"
+}

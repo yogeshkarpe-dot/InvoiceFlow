@@ -1,0 +1,110 @@
+{
+  "candidate_sha": "ae46dd0cae9e90020e840f5922b3636f01933bfd",
+  "head_check_status": "success",
+  "deployment_url": "https://8caba07e.invoiceflow-b6x.pages.dev",
+  "production_entry_sha256": "5a653cc518793501f2d1a522561bbea7c0f4cf7505b4deb30bf178863e98bbe4",
+  "entry_bytes_match": true,
+  "assets": [
+    {
+      "path": "/assets/index-COmJK84m.js",
+      "bytes": 156586,
+      "sha256": "a2035d9c0d82d8595b0957a642c9b141e064caf2e133ccf7f5a859fdc0b82a5d",
+      "deployment_bytes_equal": true,
+      "known_secret_match": false
+    },
+    {
+      "path": "/assets/rolldown-runtime-BLXQ4ufn.js",
+      "bytes": 779,
+      "sha256": "a48dc314a578fa826f7bf2a99d74dd7a1459021e1a723eaf44bf290ec0e676d6",
+      "deployment_bytes_equal": true,
+      "known_secret_match": false
+    },
+    {
+      "path": "/assets/react-vendor-Chmak6LL.js",
+      "bytes": 272056,
+      "sha256": "542a18c3ef1768bed6607e4882be83ec6fa09ab36cd016c5b6b2f7e7a76140b8",
+      "deployment_bytes_equal": true,
+      "known_secret_match": false
+    },
+    {
+      "path": "/assets/utils-C-P_nyly.js",
+      "bytes": 33585,
+      "sha256": "75c8927c44c15836b6d779d95fa24ffb37aacc344c1b506b925946654c7391ef",
+      "deployment_bytes_equal": true,
+      "known_secret_match": false
+    },
+    {
+      "path": "/assets/button-DVReftI9.js",
+      "bytes": 5071,
+      "sha256": "2729da334ebc429f8e28cdbf938bdf472c2c08e3cf4d1b7d5acb4810477aa4b7",
+      "deployment_bytes_equal": true,
+      "known_secret_match": false
+    },
+    {
+      "path": "/assets/dist-B6CugeaK.js",
+      "bytes": 20802,
+      "sha256": "c68f57bf02883b220271b9b52ff92cd42cafa5145da1f042b40d25b5dc5cfa2b",
+      "deployment_bytes_equal": true,
+      "known_secret_match": false
+    },
+    {
+      "path": "/assets/BrandLogo-BIXcuOfp.js",
+      "bytes": 2560,
+      "sha256": "22a3af4b06aea36d388da18bcfde12bfa62ba839651a418908bd5e275b421ec4",
+      "deployment_bytes_equal": true,
+      "known_secret_match": false
+    },
+    {
+      "path": "/assets/decimal-PXDa64ss.js",
+      "bytes": 1923,
+      "sha256": "54c8f7fbf6b96044bfc0a949d52a882bac13e9ff12901f486d2bcd4ab1154b66",
+      "deployment_bytes_equal": true,
+      "known_secret_match": false
+    },
+    {
+      "path": "/assets/alert-Ib3kMcmj.js",
+      "bytes": 18032,
+      "sha256": "68dbfba0ab0c65a28f9249a98a1d0044d18d9d5d472eb77ee3770b243336c98c",
+      "deployment_bytes_equal": true,
+      "known_secret_match": false
+    },
+    {
+      "path": "/assets/skeleton-Ck5knYQN.js",
+      "bytes": 3148,
+      "sha256": "ba5835da10cdf2eb68058af69cfc5cab5b99ed69f3cde947791cb72278aa6e66",
+      "deployment_bytes_equal": true,
+      "known_secret_match": false
+    },
+    {
+      "path": "/assets/useCapabilities-BDcvtsGZ.js",
+      "bytes": 771,
+      "sha256": "33ea942c22708326b0f7b48ba1bd20bf8a24fd6d9157cd6253cf4635afc1e95a",
+      "deployment_bytes_equal": true,
+      "known_secret_match": false
+    },
+    {
+      "path": "/assets/index-CG7EPfUh.css",
+      "bytes": 62221,
+      "sha256": "d0a7be3911f8490b8391ad8b22f7b3dc2a4192948ce0c719acc68ecc544e2298",
+      "deployment_bytes_equal": true,
+      "known_secret_match": false
+    }
+  ],
+  "deployment_health": {
+    "status": 200,
+    "database": "ok",
+    "live_extraction_enabled": false,
+    "password_recovery_available": false
+  },
+  "production_headers": {
+    "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+    "x-frame-options": "DENY",
+    "x-content-type-options": "nosniff",
+    "referrer-policy": "no-referrer",
+    "strict-transport-security": "max-age=31536000",
+    "cache-control": "public, max-age=0, must-revalidate"
+  },
+  "exact_backend_sha_evidence": "Owner-confirmed; health corroborates behavior, not SHA",
+  "private_dashboard_inspected": false,
+  "result": "PASS"
+}

@@ -1,0 +1,59 @@
+{
+  "scope": "Fresh anonymous read-only Chrome console sweep of public/protected entry routes; no submissions or account activity",
+  "pages": [
+    {
+      "path": "/",
+      "heading": [
+        "Invoice overview"
+      ]
+    },
+    {
+      "path": "/invoices",
+      "heading": [
+        "Invoices"
+      ]
+    },
+    {
+      "path": "/audit",
+      "heading": [
+        "Activity history"
+      ]
+    },
+    {
+      "path": "/login",
+      "heading": [
+        "Sign In"
+      ]
+    },
+    {
+      "path": "/register",
+      "heading": [
+        "Create Account"
+      ]
+    },
+    {
+      "path": "/forgot-password",
+      "heading": [
+        "Forgot password"
+      ]
+    },
+    {
+      "path": "/reset-password",
+      "heading": [
+        "Reset link expired or invalid"
+      ]
+    },
+    {
+      "path": "/settings/profile",
+      "heading": [
+        "Sign In"
+      ]
+    },
+    {
+      "path": "/not-a-route",
+      "heading": []
+    }
+  ],
+  "events": [],
+  "result": "PASS"
+}

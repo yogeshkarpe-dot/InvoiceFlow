@@ -1,5 +1,142 @@
 # 3-Day Implementation Plan & Task Order — InvoiceFlow AI
 
+## Step 10.7A — final documentation and closure preparation
+
+2026-12-14: **Implementation and portfolio production acceptance complete; v1.0.0 publication pending.** Approved production application ae46dd0cae9e90020e840f5922b3636f01933bfd remains unchanged. Final product README, prepared changelog/release notes, documentation index, handover and [closure report](FINAL-RELEASE-CLOSURE-REPORT.md) are ready for owner review.
+
+- [x] Reuse exact-revision local/CI/production evidence; distinguish historical performance/security assessments and owner-confirmed settings.
+- [x] Prepare documentation-only staging inventory, main integration, CI, version and rollback plan.
+- [x] Preserve prior acceptance reports and sanitized production evidence; do not stage source-status noise or excluded local artifacts.
+- [ ] Owner authorize Step 10.7B inventory/commit/publication/integration actions explicitly.
+- [ ] Commit documentation on a separate branch, run matching CI, integrate approved PRs and verify final main revision/tree equivalence.
+- [ ] Owner approve licensing decision, final annotated v1.0.0 target and GitHub Release publication.
+
+No staging, commit, push, merge, tag, release publication, infrastructure/configuration change, production financial write or Gemini request occurred. All three release/rollback branches remain preserved. Step 10.7B has not begun. Earlier checkpoints below retain historical status, not current blockers.
+
+
+## Step 10.6D.3 authenticated acceptance completed — 2026-12-14
+
+**PASS; GO for Step 10.7 within accepted portfolio limitations, pending owner direction.** The previous unavailable-credentials hold is superseded. Explicitly authorized reset of the uniquely identified existing synthetic account enabled successful login/refresh/cookie/CSRF/private read/logout/revocation checks. Final scoped cleanup: zero unrevoked verification sessions and zero unused reset tokens. All eight financial fingerprints, both retained invoices, public counts 6/8/14/22 and migration head 0003_user_auth_workspaces remain unchanged. No other account, financial records, deployment settings or application code changed. No live Gemini calls, merge, commit, push or tag. Account-only password/session/reset/audit changes are separately documented. See [final authenticated acceptance and evidence](PRODUCT-PRODUCTION-ACCEPTANCE-REPORT.md). Deployed application remains ae46dd0cae9e90020e840f5922b3636f01933bfd; these documentation updates remain uncommitted. Existing deployment evidence provenance and accepted limitations still apply. Step 10.7 has not begun.
+
+Earlier checkpoint entries below are historical and do not override this closeout.
+
+## Current production acceptance — deployed candidate; authenticated gate BLOCKED
+
+2026-12-14: Both services are owner-reported deployed at **ae46dd0cae9e90020e840f5922b3636f01933bfd**. Pages production identity is independently corroborated by its exact-head GitHub check, deployment `https://8caba07e.invoiceflow-b6x.pages.dev`, and byte-equal production/deployment HTML plus 12 entry assets. Production now serves index-COmJK84m.js; same-origin health reaches the updated live-off backend. Render exact SHA/Live/runtime/infrastructure settings remain **owner-confirmed**, not independently dashboard-inspected.
+
+Independent production evidence passes: 14 public browser groups (samples, correction/validation, local approval/rejection, audit/CSV, reset, second-visitor isolation, capability messaging, keyboard/focus, error recovery); seven viewport checks over three data routes (21 route/size combinations); nine-route console sweep with no events; 40 deployed JS/CSS/worker resources scanned with no known-secret/pattern matches; HTTPS/security/negative-auth/CSRF checks; eight public/private financial fingerprints unchanged against pre-deployment. Demo counts 6/8/14/22, private invoices two unchanged, originals zero, active sessions zero, migration head0003 unchanged. No persistent mutation endpoint was called by demo browser workflows.
+
+**Required positive authentication, refresh/session/cookie lifecycle, logout/revocation and private workspace acceptance remain BLOCKED.** The owner explicitly confirms existing credentials are unavailable; no account creation or password reset is authorized. No credentials were requested in chat, no account/reset was created, no session opened and no private invoice modified. Prior local/CI/historical auth evidence is retained but is not relabeled as fresh candidate production acceptance.
+
+See [production acceptance report](PRODUCT-PRODUCTION-ACCEPTANCE-REPORT.md) and [final evidence summary](qa/step10.6d-production/final-acceptance-summary.json). **NO-GO for Step 10.7/final closure; Step 10.6D.3 is partially complete due to the required evidence gap.** No demonstrated availability/security/data defect justifies rollback. One Low residual demo-toast wording observation is documented for future polish, not a redesign or security blocker.
+
+Candidate CI remains three required jobs SUCCESS in run49148136234; PR#1 remains open/unmerged. Main and both rollback refs remain unchanged (bfe43db immediate;927bdce original). No app/config source change, commit, push, merge, tag, secret change, infrastructure purchase, financial record write or live Gemini request occurred. All reporting updates are uncommitted and outside the deployed/CI-verified application. Do not reset credentials, create accounts, waive blocked tests or start final closure without a separately authorized resolution of the gate. Historical checkpoints below retain their context.
+
+
+## Current checkpoint — Render verified; GO for manual Pages production deployment
+
+2026-12-14: Owner confirms existing Render service Live on `release/portfolio-v1-ux`, full SHA **ae46dd0cae9e90020e840f5922b3636f01933bfd**, with production settings/infrastructure unchanged. This is **owner-confirmed deployment identity**, not an independently read dashboard/runtime SHA. HTTPS health, new capability behavior, financial filters, security denials and database integrity are independently verified.
+
+**Backend gate PASS. GO for the already-authorized manual Cloudflare Pages production deployment of the same exact SHA. NO-GO for Step 10.7/final closure; candidate frontend deployment and final production acceptance are pending.** Do not merge PR #1 or advance either rollback branch.
+
+Independent checks: health and same-origin API 200/database ok; live extraction false; new password recovery availability false; flagged destination exactly two matching KPI and including possible duplicate; pagination/date/currency/Decimal totals consistent. Direct missing/invalid proxy 403; private unauthenticated/invalid-token requests 401/private-no-store; foreign-origin and wrong-CSRF refresh requests 403 before session rotation. No valid credentials or real sessions used. Browser read-only compatibility passes dashboard/list/review/PDF/activity/auth-entry routes at desktop/tablet/mobile, with no unexpected page/network errors or mutation requests. Existing production frontend assets remain unchanged; old copy/UX is not misrepresented as candidate product acceptance.
+
+Read-only post-test SQL verifies all eight public/private financial fingerprints equal the pre-deployment baseline, head 0003_user_auth_workspaces unchanged, public 6/8/14/22, private invoices 2 unchanged, originals 0 and active sessions 0. No migration, seed, financial write, account creation/reset, Gemini call or provider-setting change was executed. Positive authenticated lifecycle awaits securely available existing-account credentials/session; do not reset or create accounts without separate authorization.
+
+See [production acceptance report](PRODUCT-PRODUCTION-ACCEPTANCE-REPORT.md) for precise Pages production instructions and evidence links. Current preview still fails closed; do not promote/retry the unconfigured preview as a substitute for a fresh Production Git build. Preserve Production BACKEND_ORIGIN/encrypted PROXY_SHARED_SECRET and existing build settings. Return the actual production deployment URL/full SHA/build-success evidence for same-origin, browser and post-deployment integrity verification. These reporting changes remain uncommitted, outside the deployed/CI-verified application SHA.
+
+Earlier checkpoints below retain their historical context.
+
+
+## Current deployment checkpoint — Step 10.6D.3 (2026-12-14)
+
+Owner authorized controlled production deployment of **ae46dd0cae9e90020e840f5922b3636f01933bfd**, branch `release/portfolio-v1-ux`, backend first. Fresh exact-head PR/CI checks still pass; PR #1 remains unmerged. **Dashboard control is unavailable, so no deployment was performed. Stop at manual Render action; do not change Cloudflare production yet.**
+
+See [production acceptance report](PRODUCT-PRODUCTION-ACCEPTANCE-REPORT.md) for the exact existing-service Render instructions and all pending acceptance gates. [Pre-deployment baseline](qa/step10.6d-production/pre-deployment-baseline.json): production HTML unchanged; frontend/backend/same-origin health 200; database healthy/live extraction false; direct missing/invalid proxy 403; unauthenticated private 401. Read-only Neon head 0003_user_auth_workspaces, demo 6 vendors / 8 invoices / 14 lines / 22 audits, two private verification records unchanged, originals 0, active sessions 0; prior public fingerprints match. New full public/private financial hashes saved for post-deployment comparison. No production migrations/seeding/writes or Gemini call.
+
+Both browser and native dashboard discovery fail with native pipe unavailable; no authenticated provider connector exists. Render exact runtime/config/Free-Singapore and branch controls retain prior owner-confirmed provenance. Pages preview discrepancy remains: candidate preview exists despite earlier disabled-preview statement; preview API fails closed, production assets are still old. No preview secrets were copied and no preview was promoted.
+
+Manual owner action now: existing Render service only; preserve Free/Singapore/one instance/Python3.12.13/root ./commands/health/origins/secrets/live-off, Auto-Deploy Off; select candidate branch and Manual Deploy → Deploy a specific commit → full ae46dd0 SHA. Return non-secret Live deployment SHA/event/runtime/startup evidence. No Pages action until backend smoke passes. No new account/password reset is authorized; positive production authentication and candidate browser UAT are pending, not represented by old/local tests.
+
+**GO for the already-authorized manual backend deployment; NO-GO for Step 10.7/final closure. Step 10.6D.3 is incomplete.** Rollbacks remain bfe43db4c94c4984b3a6cd29d1f300caef173ed5 (immediate) and 927bdce62e042ad35e3340ad65de2d4f66445886 (original); main remains c188705fbfe641f01b1b455d24589c25a5609409. No commit/push/merge/tag/provider configuration change or paid resource occurred. These documentation/status additions are uncommitted and outside the CI-verified application SHA; previous working changes are preserved.
+
+Historical entries below retain their stated context.
+
+
+## Current release gate — Step 10.6D.2 remote verification complete
+
+2026-12-14: **GO for separately authorized Step 10.6D.3 within the accepted portfolio scope. Step 10.6D.3 has not started.** Owner manually published the candidate and opened [PR #1](https://github.com/yogeshkarpe-dot/InvoiceFlow/pull/1). Public GitHub API independently verifies the PR is OPEN and UNMERGED, source `release/portfolio-v1-ux`, target `main`, exact head `ae46dd0cae9e90020e840f5922b3636f01933bfd`. Live remote refs and local HEAD match that candidate. GitHub CLI remains unauthenticated; public read-only API access was sufficient and no authentication bypass or remote mutation was needed.
+
+### Exact-SHA CI evidence
+
+[CI run 49148136234](https://github.com/yogeshkarpe-dot/InvoiceFlow/actions/runs/49148136234), event `pull_request`, attempt 1, head SHA `ae46dd0cae9e90020e840f5922b3636f01933bfd`: **completed / success**. It started 2026-12-13 18:39:04 UTC and completed 18:41:17 UTC (2026-12-14 00:11:17 IST). Individual job/check records all report the same candidate SHA:
+
+| Required job | Actual conclusion | Evidence |
+|---|---|---|
+| Backend Lint, Migrate & Test | **SUCCESS** | [Job 151188533553](https://github.com/yogeshkarpe-dot/InvoiceFlow/actions/runs/49148136234/job/151188533553) |
+| Frontend Typecheck, Test & Build | **SUCCESS** | [Job 151188533262](https://github.com/yogeshkarpe-dot/InvoiceFlow/actions/runs/49148136234/job/151188533262) |
+| Browser Integration (Synthetic) | **SUCCESS** | [Job 151188533557](https://github.com/yogeshkarpe-dot/InvoiceFlow/actions/runs/49148136234/job/151188533557) |
+
+API step records confirm successful backend lint, migration, synthetic seed and pytest; frontend install/typecheck/ESLint/test/build; and browser install/preparation/build/deterministic-server/preview/E2E steps. These are the new candidate's checks, not an older green run. Public raw Actions log download returned 403, so remote numeric test totals were **not independently extracted**. Retained local candidate baseline is 158 backend passes + one intentional live-provider skip, 153 frontend passes and eight browser groups; those numbers are not relabeled as retrieved remote log results. The accepted pytest advisory remains mitigated, not resolved.
+
+### Cloudflare preview and production isolation
+
+The exact-SHA **Cloudflare Pages** check also reports completed/success and “Deployed successfully,” with [deployment preview](https://13486490.invoiceflow-b6x.pages.dev) and branch preview `https://release-portfolio-v1-ux.invoiceflow-b6x.pages.dev`. The deployment preview responds 200. Its `/api/v1/health` returns **502 PROXY_MISCONFIGURED**, `Cache-Control: no-store`: the current preview API fails closed and does not forward through a valid runtime proxy configuration. No auth/private-record or mutation probe was sent; actual binding values and private dashboard settings remain uninspected. This is not functional preview acceptance, and no production credentials should be copied into preview to eliminate this expected guardrail.
+
+**Recorded discrepancy:** earlier owner evidence said previews Disabled, but an actual candidate preview now exists according to Cloudflare's GitHub check and HTTPS response. Do not continue describing the disabled setting as independently verified or the preview as skipped. The cause/timing of the setting discrepancy is unverified; owner should reconcile preview branch policy before further publication. No provider configuration was changed here. The observed fail-closed API and unchanged production entry provide scoped evidence of isolation for this publication; they do not certify every private dashboard setting.
+
+Production `https://invoiceflow-b6x.pages.dev` still returns 200 with the exact pre-publication HTML hash `13ccf2d137f64cd92343b9c4833bb6051a6959ad02cb1e62d990f27d37c8fd69` and prior `/assets/index-DFCJMlkG.js` entry. Preview HTML differs (`5a653cc518793501f2d1a522561bbea7c0f4cf7505b4deb30bf178863e98bbe4`). No promotion is inferred from preview success. The exact Render runtime SHA/auto-deploy/Free-Singapore settings retain prior **owner-confirmed** provenance; Git refs and Pages bytes do not independently attest Render's runtime.
+
+### Reference integrity, documentation and remaining gate
+
+Live remote verification, repeated after CI inspection:
+
+- `release/portfolio-v1-ux`: `ae46dd0cae9e90020e840f5922b3636f01933bfd`.
+- `main`: unchanged at `c188705fbfe641f01b1b455d24589c25a5609409`; PR base SHA matches this revision.
+- Immediate deployed/rollback ref `release/portfolio-v1-verified`: unchanged at `bfe43db4c94c4984b3a6cd29d1f300caef173ed5`.
+- Original fallback `release/portfolio-v1`: unchanged at `927bdce62e042ad35e3340ad65de2d4f66445886`.
+
+Candidate commit remains `fix: refine product usability, content and financial workflows`, parent c188705fbfe641f01b1b455d24589c25a5609409, 347 reviewed files. No CI correction or new application commit was necessary. Local application/configuration content matches the candidate; existing excluded/status-only owner paths are preserved.
+
+This section and corresponding report/checklist/handover/tasks updates are **post-commit, uncommitted documentation**, outside the CI-verified ae46dd0 revision. No pending documentation was committed or pushed. Raw public API evidence remains ignored in `.integration/rc-remote-ci.json`, `.integration/rc-cloudflare-check.json` and `.integration/rc-preview-isolation.json`; the non-secret observed results and primary links are recorded above. No new report/evidence path is silently added to the candidate.
+
+The publication and three required CI gates are satisfied. **GO to request separate owner authorization for Step 10.6D.3 production deployment planning/execution under its defined scope.** This recommendation is not deployment permission and does not certify the new revision in production. Reconcile the preview-policy discrepancy and retain fail-closed preview behavior. Later authorized production work must preserve secrets/origins/live-off/database/rollback refs, deploy backend before frontend, verify exact matching deployment SHAs and repeat affected production smoke checks. Do not merge this PR or promote previews under the current authorization.
+
+This verification was read-only against GitHub and public HTML/preview health. No production database connection/write, new account/invoice, live Gemini request, paid resource, environment change, Render deployment, Pages promotion, main merge, tag, commit or push was performed. Step 10.6D.3 and Step 10.7 are not started. Historical checkpoints below retain their original context.
+
+
+## Latest publication result — local commit preserved, push blocked
+
+2026-12-13: Owner-confirmed deployment isolation is accepted with explicit provenance: Render branch `release/portfolio-v1-verified`, auto-deploy Off, deployed short SHA bfe43db; Cloudflare production branch `release/portfolio-v1-verified`, preview deployments Disabled. No dashboard was independently inspected and no provider setting was changed.
+
+Authorized local candidate commit created:
+
+- Branch: `release/portfolio-v1-ux`.
+- Full SHA: `ae46dd0cae9e90020e840f5922b3636f01933bfd`.
+- Parent: `c188705fbfe641f01b1b455d24589c25a5609409`.
+- Message: `fix: refine product usability, content and financial workflows`.
+- Inventory: exactly 347 reviewed files, 19,764 insertions / 864 deletions. Four checkpoint documentation updates were intentionally reviewed and included; only their expected hashes were refreshed. All 34 excluded paths remained outside staging/commit.
+- Staged checks: actual staged blobs matched the approved current canonical contents; staged whitespace PASS; no configured-secret or bounded credential-pattern matches; no excluded file staged. No application code changed during publication preparation.
+
+Push attempted with interactive prompts disabled and failed: Git could not obtain the HTTPS username/credentials. GitHub CLI also reports unauthenticated. The completed local commit is preserved; no remote candidate branch/PR/CI/preview success exists. No force-push, main merge, tag, production deployment, environment or database change occurred. The owner-confirmed disabled-preview policy means no preview is expected from publication unless separately changed, which is outside this step.
+
+From this repository, after restoring GitHub/Git authentication, the exact manual push command is:
+
+```powershell
+git push --set-upstream origin release/portfolio-v1-ux
+```
+
+Verify the remote branch resolves to the full SHA above. This repository runs the required workflow for PRs targeting main (or pushes to main), not an isolated release-branch push. Create an **unmerged** PR from this branch to `main` after publication; do not merge it. All three required candidate checks remain **NOT RUN / publication blocked**: Backend Lint, Migrate & Test; Frontend Typecheck, Test & Build; Browser Integration (Synthetic). No CI run URL is available for this commit. Older successful runs are not substituted. Resume already-authorized remote verification after publication/authentication is available.
+
+Rollback refs preserved: `release/portfolio-v1-verified` at bfe43db4c94c4984b3a6cd29d1f300caef173ed5 is the immediate deployed rollback; `release/portfolio-v1` at 927bdce62e042ad35e3340ad65de2d4f66445886 is the original fallback. Local and remote main remain c188705fbfe641f01b1b455d24589c25a5609409. The new branch did not overwrite either release ref.
+
+**Provenance:** this latest section and the corresponding checklist/handover/tasks sections are post-commit, uncommitted documentation updates. They are not included in ae46dd0 and are not remotely CI-verified. No extra commit is created merely to record its own SHA. Application/configuration content remains identical to ae46dd0; preserved status-only owner paths and excluded baseline.json remain outside the commit. The staging index is empty after the commit.
+
+**NO-GO for Step 10.6D.3** while publication and exact-SHA CI remain pending. Production deployment still requires a separate future authorization; it is not requested or performed on the basis of an unpublished commit. Accepted portfolio limits and mitigated, unresolved pytest advisory remain unchanged. Step 10.7 is not started.
+
+Historical checkpoints below retain their stated context.
+
+
 ## Current publication gate — owner confirmation received
 
 2026-12-13: Owner explicitly confirmed the following live settings in chat. **Owner-confirmed evidence only; no authenticated dashboard inspection was performed.** Render connected branch `release/portfolio-v1-verified`, auto-deploy **Off**, deployed short SHA `bfe43db`; Cloudflare production branch `release/portfolio-v1-verified`, preview deployments **Disabled**. The short deployed SHA is consistent with the previously approved full bfe43db4c94c4984b3a6cd29d1f300caef173ed5; it is not an independent runtime attestation.
